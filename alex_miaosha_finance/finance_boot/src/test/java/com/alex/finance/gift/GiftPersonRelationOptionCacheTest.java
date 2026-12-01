@@ -1,6 +1,5 @@
 package com.alex.finance.gift;
 
-import com.alex.api.finance.gift.person.vo.GiftPersonRelationItemVo;
 import com.alex.api.finance.gift.person.vo.GiftPersonRelationOptionRowVo;
 import com.alex.api.finance.gift.person.vo.GiftPersonRelationOptionsVo;
 import com.alex.api.user.userInfo.vo.TUserVo;
@@ -23,7 +22,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;

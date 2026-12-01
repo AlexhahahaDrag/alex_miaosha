@@ -12,7 +12,6 @@ import com.alex.user.permissionInfo.service.impl.PermissionInfoServiceImp;
 import com.alex.user.rbac.service.PermissionContextCacheService;
 import com.alex.user.rolePermissionInfo.service.RolePermissionInfoService;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

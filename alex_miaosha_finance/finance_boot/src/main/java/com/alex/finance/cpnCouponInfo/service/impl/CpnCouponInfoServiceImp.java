@@ -25,28 +25,30 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletResponse;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * <p>
- * @description:  消费券信息表服务实现类
- * @author:       alex
- * @createDate:   2025-12-17 17:54:42
- * @version:      1.0.0
+ * 
+ * @description: 消费券信息表服务实现类
+ * @author: alex
+ * @createDate: 2025-12-17 17:54:42
+ * @version: 1.0.0
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, CpnCouponInfo> implements CpnCouponInfoService {
+public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, CpnCouponInfo>
+        implements CpnCouponInfoService {
 
     private final CpnCouponInfoMapper cpnCouponInfoMapper;
     private final com.alex.finance.cpnCouponInfo.service.CouponAiService couponAiService;
 
     @Override
-    public com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanVo generateAiPlan(com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanReq req) {
+    public com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanVo generateAiPlan(
+            com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanReq req) {
         return couponAiService.generatePlan(req);
     }
 
@@ -92,7 +94,7 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
 
     @Override
     public Boolean deleteCpnCouponInfo(String ids) {
-        if(StringUtils.isEmpty(ids)) {
+        if (StringUtils.isEmpty(ids)) {
             return true;
         }
         List<String> idArr = Arrays.asList(ids.split(","));
@@ -128,7 +130,7 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
         final long MINUTES_PER_HOUR = 60L;
         final long MINUTES_PER_DAY = 24L * MINUTES_PER_HOUR;
 
-        long minutes = Duration.between(now, endDate).toMinutes();
+        long minutes = minutesUntil(endDate, now);
         if (minutes <= 0L) {
             return "已过期";
         }
@@ -166,7 +168,7 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
         final long MINUTES_PER_DAY = 24L * MINUTES_PER_HOUR;
         final long THREE_DAYS_MINUTES = 3L * MINUTES_PER_DAY;
 
-        long minutes = Duration.between(now, endDate).toMinutes();
+        long minutes = minutesUntil(endDate, now);
         if (minutes <= 0L) {
             return 0;
         }
@@ -179,6 +181,10 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
         return 3;
     }
 
+    private long minutesUntil(LocalDateTime endDate, LocalDateTime now) {
+        return Duration.between(now.atZone(DateUtils.DEFAULT_ZONE), endDate.atZone(DateUtils.DEFAULT_ZONE)).toMinutes();
+    }
+
     /**
      * AI Agent：导入消费券信息表
      * 
@@ -189,43 +195,43 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
     @Transactional(rollbackFor = Exception.class)
     public Boolean importCpnCouponInfo(MultipartFile file) {
         log.info("开始导入消费券信息表");
-        
+
         // 验证文件
         if (file == null || file.isEmpty()) {
             log.warn("上传的文件为空");
             throw new FinanceException(ResultEnum.PARAM_ERROR.getCode(), "上传的文件不能为空");
         }
-        
+
         String fileName = file.getOriginalFilename();
         if (fileName == null || (!fileName.endsWith(".xlsx") && !fileName.endsWith(".xls"))) {
             log.warn("文件格式不正确: {}", fileName);
             throw new FinanceException(ResultEnum.PARAM_ERROR.getCode(), "只支持 .xlsx 或 .xls 格式的Excel文件");
         }
-        
+
         // 解析Excel文件
         List<CpnCouponInfoImportVo> excelInfo = getExcelInfo(file);
         if (excelInfo == null || excelInfo.isEmpty()) {
             log.warn("Excel文件内容为空");
             return true;
         }
-        
+
         log.info("Excel读取数据成功: 共{}条记录", excelInfo.size());
-        
+
         // 转换为实体并保存
         List<CpnCouponInfo> cpnCouponInfoList = excelInfo.stream()
                 .map(this::convertImportVoToEntity)
                 .filter(Objects::nonNull)
                 .toList();
-        
+
         if (cpnCouponInfoList.isEmpty()) {
             log.warn("没有有效的导入数据");
             return false;
         }
-        
+
         // 批量保存
-        this.saveBatch(cpnCouponInfoList);
+        cpnCouponInfoList.forEach(cpnCouponInfoMapper::insert);
         log.info("导入消费券信息表成功: 导入{}条记录", cpnCouponInfoList.size());
-        
+
         return true;
     }
 
@@ -241,7 +247,7 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
             // 直接下载预设的模版文件
             String templatePath = "templates/cpn_coupon_info_template.xlsx";
             ClassPathResource resource = new ClassPathResource(templatePath);
-            
+
             if (!resource.exists()) {
                 log.warn("模版文件不存在: path={}", templatePath);
                 response.setStatus(404);
@@ -249,18 +255,15 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
                 response.getWriter().write("{\"code\":\"404\",\"message\":\"模版文件不存在\"}");
                 return;
             }
-            
+
             // 设置响应头 - 必须在写入数据前设置
-            response.setHeader("Access-Control-Allow-Origin", "*");
-            response.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-            response.setHeader("Access-Control-Allow-Headers", "Content-Type");
             response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
             response.setHeader("Content-Disposition", "attachment;filename=cpn_coupon_info_template.xlsx");
             response.setHeader("Pragma", "no-cache");
             response.setHeader("Cache-Control", "no-cache");
             // 设置文件长度，防止 Excel 文件打开报错
             response.setContentLength((int) resource.getFile().length());
-            
+
             // 读取文件并写入响应流
             // 注意：不能在 try-with-resources 中关闭 response.getOutputStream()
             try (java.io.InputStream inputStream = resource.getInputStream()) {
@@ -322,18 +325,19 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
         if (importVo == null) {
             return null;
         }
-        
+
         CpnCouponInfo entity = new CpnCouponInfo();
         entity.setCouponName(importVo.getCouponName());
         entity.setTotalQuantity(importVo.getTotalQuantity() == null ? 1 : importVo.getTotalQuantity());
         entity.setUnitValue(importVo.getUnitValue());
         entity.setMinSpend(importVo.getMinSpend());
-        
+
         // 解析日期时间字符串
         try {
             // AI Agent：有效期开始时间不填写时，默认为当前时间
             if (StringUtils.isNotEmpty(importVo.getStartDate())) {
-                entity.setStartDate(LocalDateTime.parse(importVo.getStartDate(), DateUtils.FORMATTER_YYYY_MM_DD_HH_MM_SS));
+                entity.setStartDate(
+                        LocalDateTime.parse(importVo.getStartDate(), DateUtils.FORMATTER_YYYY_MM_DD_HH_MM_SS));
             } else {
                 entity.setStartDate(DateUtils.now());
             }
@@ -341,14 +345,14 @@ public class CpnCouponInfoServiceImp extends ServiceImpl<CpnCouponInfoMapper, Cp
                 entity.setEndDate(LocalDateTime.parse(importVo.getEndDate(), DateUtils.FORMATTER_YYYY_MM_DD_HH_MM_SS));
             }
         } catch (Exception e) {
-            log.warn("日期解析失败: startDate={}, endDate={}, error={}", 
+            log.warn("日期解析失败: startDate={}, endDate={}, error={}",
                     importVo.getStartDate(), importVo.getEndDate(), e.getMessage());
             // 日期解析失败时，如果开始时间为空，设置为当前时间
             if (entity.getStartDate() == null) {
                 entity.setStartDate(DateUtils.now());
             }
         }
-        
+
         return entity;
     }
 }

@@ -19,14 +19,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,23 +43,61 @@ import java.util.regex.Pattern;
 public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER = DateUtils.FORMATTER_YYYY_MM_DD_HH_MM_SS;
+    private static final String SCENE_AUTO_DETECT = "AUTO_DETECT";
+    private static final String SCENE_DAILY_EXPENSE = "DAILY_EXPENSE";
+    private static final String SCENE_SHOP_RECEIPT = "SHOP_RECEIPT";
+    private static final String SCENE_PREPAID_CARD = "PREPAID_CARD";
+    private static final String DIR_EXPENSE = "expense";
+    private static final String STAGE_COMPLETE = "COMPLETE";
+    private static final String ENGINE_LOCAL_FALLBACK = "LOCAL_REGEX_FALLBACK";
+    private static final String SOURCE_PREPAID_CARD = "prepaid_card";
+    private static final String SOURCE_PREPAID_CARD_NAME = "预付卡";
 
-    // 金额提取正则 (如 128元, 35.5块, 100.00, ¥88, ￥99)
-    private static final Pattern AMOUNT_PATTERN = Pattern.compile("(?<!\\d)(?:[¥￥$]|RMB|rmb)?\\s*(\\d+(?:\\.\\d{1,2})?)\\s*(?:元|块|RMB|rmb)?");
+    // 金额提取正则 (线性扫描无回溯)
+    private static final Pattern AMOUNT_PATTERN = Pattern.compile("\\d+(?:\\.\\d{1,2})?");
+    private static final Pattern QUANTITY_PATTERN = Pattern.compile("[x*X]?(\\d+)");
 
-    // 小票单品条目提取正则 (如 "鲜牛奶 1 16.80" 或 "汉堡 x2 32.00")
-    private static final Pattern RECEIPT_LINE_PATTERN = Pattern.compile("^([\\u4e00-\\u9fa5a-zA-Z0-9\\s（）()\\-+]{2,20}?)\\s+(?:[x*X])?\\s*(\\d+)?\\s*(?:[¥￥])?\\s*(\\d+(?:\\.\\d{1,2})?)$");
-
-    @Autowired(required = false)
-    private AiAnalyzeApi aiAnalyzeApi;
-
-    @Autowired(required = false)
-    private UserUtils userUtils;
-
-    @Autowired(required = false)
-    private PrepaidCardInfoTMapper prepaidCardInfoTMapper;
-
+    private final AiAnalyzeApi aiAnalyzeApi;
+    private final UserUtils userUtils;
+    private final PrepaidCardInfoTMapper prepaidCardInfoTMapper;
     private final ObjectMapper objectMapper = new ObjectMapper();
+
+    private record UserContext(Long belongTo, String belongToName) {
+    }
+
+    private record LabelRule(String code, String name, String... keywords) {
+        boolean matches(String text) {
+            for (String kw : keywords) {
+                if (text.contains(kw)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    private static final List<LabelRule> PAYMENT_SOURCE_RULES = List.of(
+            new LabelRule("zfb", "支付宝", "支付宝", "zfb", "花呗"),
+            new LabelRule("xj", "现金", "现金", "现钞"),
+            new LabelRule("yhk", "银行卡", "银行卡", "招商", "工行", "建行", "农行", "刷卡"),
+            new LabelRule("mt", "美团", "美团"),
+            new LabelRule(SOURCE_PREPAID_CARD, SOURCE_PREPAID_CARD_NAME, "预付卡", "储值卡", "星礼卡", "会员卡")
+    );
+
+    private static final List<LabelRule> INCOME_CATEGORY_RULES = List.of(
+            new LabelRule("salary", "工资收入", "工资", "薪水", "薪酬"),
+            new LabelRule("financial", "理财收益", "理财", "基金", "股票", "收益", "利息")
+    );
+
+    private static final List<LabelRule> EXPENSE_CATEGORY_RULES = List.of(
+            new LabelRule("catering", "餐饮美食", "吃", "饭", "餐", "外卖", "咖啡", "奶茶", "肯德基", "麦当劳", "星巴克", "火锅", "烧烤", "酒"),
+            new LabelRule("traffic", "交通出行", "打车", "滴滴", "地铁", "公交", "加油", "停车", "高铁", "机票", "出行"),
+            new LabelRule("daily", "日用百货", "超市", "便利店", "小票", "买菜", "纸巾", "洗发", "日用", "山姆", "沃尔玛"),
+            new LabelRule("shopping", "服饰美容", "衣服", "裤", "鞋", "护肤", "口红", "购物"),
+            new LabelRule("recreation", "文娱休闲", "电影", "游戏", "KTV", "旅游", "门票"),
+            new LabelRule("medical", "医疗保健", "药", "医院", "挂号", "诊所", "体检"),
+            new LabelRule("housing", "居家生活", "房租", "物业", "水电", "燃气", "宽带")
+    );
 
     @Override
     public UniversalFinanceAiParseVo parseLedger(UniversalFinanceAiParseReq req) {
@@ -68,39 +106,18 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
         }
 
         String rawText = req.getText().trim();
-        String requestedScene = StringUtils.isNotBlank(req.getScene()) ? req.getScene().trim().toUpperCase() : "AUTO_DETECT";
+        String requestedScene = normalizeScene(req.getScene());
 
         UniversalFinanceAiParseVo vo = new UniversalFinanceAiParseVo();
-        boolean aiParsed = false;
+        boolean aiParsed = tryExtractWithAi(rawText, requestedScene, vo, "");
 
-        // 1. 优先尝试调用 AI 大模型抽取
-        if (aiAnalyzeApi != null) {
-            try {
-                aiParsed = extractWithAi(rawText, requestedScene, vo);
-            } catch (Exception e) {
-                log.warn("UniversalFinanceAiService AI parse failed, fallback to rule engine: {}", e.getMessage());
-            }
-        }
-
-        // 2. 若未成功使用 AI 抽取到核心要素（金额或分类），执行本地规则与正则兜底抽取
         if (!aiParsed || vo.getAmount() == null) {
             extractWithLocalRules(rawText, requestedScene, vo);
         }
 
-        // 3. 补齐用户信息与预付卡实体关联匹配
         fillBelongToAndUser(req, vo);
         matchPrepaidCardIfApplicable(rawText, vo);
-
-        // 4. 默认时间与兜底
-        if (StringUtils.isBlank(vo.getInfoDate())) {
-            vo.setInfoDate(DateUtils.now().format(DATE_TIME_FORMATTER));
-        }
-        if (StringUtils.isBlank(vo.getIncomeAndExpenses())) {
-            vo.setIncomeAndExpenses("expense");
-        }
-        if (StringUtils.isBlank(vo.getTargetScene())) {
-            vo.setTargetScene("DAILY_EXPENSE");
-        }
+        applyDefaultFallbacks(vo);
 
         return vo;
     }
@@ -108,116 +125,132 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
     @Override
     public SseEmitter parseLedgerStream(UniversalFinanceAiParseReq req) {
         SseEmitter emitter = new SseEmitter(60_000L);
-
-        // 主线程提前获取用户信息上下文以防异步子线程 ThreadLocal 丢失
-        Long belongTo = req != null ? req.getBelongTo() : null;
-        String belongToName = null;
-        if (belongTo == null && userUtils != null) {
-            try {
-                TUserVo loginUser = userUtils.getLoginUser();
-                if (loginUser != null) {
-                    belongTo = loginUser.getId();
-                    belongToName = StringUtils.isNotBlank(loginUser.getNickName()) ? loginUser.getNickName() : loginUser.getUsername();
-                }
-            } catch (Exception ignored) {
-            }
-        }
-
-        final Long finalBelongTo = belongTo;
-        final String finalBelongToName = belongToName;
-
-        CompletableFuture.runAsync(() -> {
-            try {
-                if (req == null || StringUtils.isBlank(req.getText())) {
-                    UniversalFinanceAiParseVo defaultVo = buildDefaultVo(req);
-                    if (finalBelongTo != null) {
-                        defaultVo.setBelongTo(finalBelongTo);
-                        defaultVo.setBelongToName(finalBelongToName);
-                    }
-                    sendStage(emitter, "COMPLETE", 100, "输入为空，已赋予默认初始化结构", defaultVo);
-                    emitter.complete();
-                    return;
-                }
-
-                String rawText = req.getText().trim();
-                String requestedScene = StringUtils.isNotBlank(req.getScene()) ? req.getScene().trim().toUpperCase() : "AUTO_DETECT";
-
-                // 阶段 1: 场景判别
-                sendStage(emitter, "SCENE_ANALYSIS", 15, "正在分析记账场景与语境特征...", null);
-
-                UniversalFinanceAiParseVo vo = new UniversalFinanceAiParseVo();
-                boolean aiParsed = false;
-
-                // 阶段 2: 提取金额与收支
-                sendStage(emitter, "EXTRACTING_AMOUNT", 40, "正在提取收支金额与关键语义要素...", null);
-
-                if (aiAnalyzeApi != null) {
-                    try {
-                        aiParsed = extractWithAi(rawText, requestedScene, vo);
-                    } catch (Exception e) {
-                        log.warn("UniversalFinanceAiService Stream AI parse failed, fallback to rule engine: {}", e.getMessage());
-                    }
-                }
-
-                if (!aiParsed || vo.getAmount() == null) {
-                    extractWithLocalRules(rawText, requestedScene, vo);
-                }
-
-                // 阶段 3: 条目明细与分类拆解
-                sendStage(emitter, "STRUCTURING_ITEMS", 70, "正在解析条目明细与消费类别...", vo);
-
-                // 阶段 4: 支付账户与实体匹配
-                sendStage(emitter, "MATCHING_ENTITIES", 90, "正在匹配支付账户与归属人...", vo);
-                if (finalBelongTo != null) {
-                    vo.setBelongTo(finalBelongTo);
-                    vo.setBelongToName(finalBelongToName);
-                } else {
-                    fillBelongToAndUser(req, vo);
-                }
-                matchPrepaidCardIfApplicable(rawText, vo);
-
-                // 默认时间与兜底
-                if (StringUtils.isBlank(vo.getInfoDate())) {
-                    vo.setInfoDate(DateUtils.now().format(DATE_TIME_FORMATTER));
-                }
-                if (StringUtils.isBlank(vo.getIncomeAndExpenses())) {
-                    vo.setIncomeAndExpenses("expense");
-                }
-                if (StringUtils.isBlank(vo.getTargetScene())) {
-                    vo.setTargetScene("DAILY_EXPENSE");
-                }
-
-                // 阶段 5: 完成并推送最终结构
-                sendStage(emitter, "COMPLETE", 100, "智能记账解析完成", vo);
-                try {
-                    emitter.send(SseEmitter.event().name("complete").data(
-                            UniversalFinanceAiStageVo.builder()
-                                    .stage("COMPLETE")
-                                    .progress(100)
-                                    .message("智能记账解析完成")
-                                    .partialData(vo)
-                                    .build()
-                    ));
-                } catch (Exception ignored) {
-                }
-                emitter.complete();
-            } catch (Exception e) {
-                log.error("UniversalFinanceAiService parseLedgerStream error", e);
-                try {
-                    UniversalFinanceAiParseVo fallbackVo = buildDefaultVo(req);
-                    if (finalBelongTo != null) {
-                        fallbackVo.setBelongTo(finalBelongTo);
-                        fallbackVo.setBelongToName(finalBelongToName);
-                    }
-                    sendStage(emitter, "COMPLETE", 100, "解析已降级为本地规则完成", fallbackVo);
-                    emitter.complete();
-                } catch (Exception ex) {
-                    emitter.completeWithError(ex);
-                }
-            }
-        });
-
+        UserContext userCtx = resolveInitialUser(req);
+        CompletableFuture.runAsync(() -> runStreamParsing(emitter, req, userCtx));
         return emitter;
+    }
+
+    private UserContext resolveInitialUser(UniversalFinanceAiParseReq req) {
+        Long belongTo = req != null ? req.getBelongTo() : null;
+        if (belongTo != null || userUtils == null) {
+            return new UserContext(belongTo, null);
+        }
+        try {
+            TUserVo loginUser = userUtils.getLoginUser();
+            if (loginUser != null) {
+                String name = StringUtils.isNotBlank(loginUser.getNickName())
+                        ? loginUser.getNickName()
+                        : loginUser.getUsername();
+                return new UserContext(loginUser.getId(), name);
+            }
+        } catch (Exception e) {
+            log.debug("Resolve initial login user failed: {}", e.getMessage());
+        }
+        return new UserContext(null, null);
+    }
+
+    private void runStreamParsing(SseEmitter emitter, UniversalFinanceAiParseReq req, UserContext userCtx) {
+        try {
+            if (req == null || StringUtils.isBlank(req.getText())) {
+                UniversalFinanceAiParseVo defaultVo = buildDefaultVo(req);
+                applyUserContext(defaultVo, userCtx);
+                sendStage(emitter, STAGE_COMPLETE, 100, "输入为空，已赋予默认初始化结构", defaultVo);
+                emitter.complete();
+                return;
+            }
+
+            String rawText = req.getText().trim();
+            String requestedScene = normalizeScene(req.getScene());
+
+            sendStage(emitter, "SCENE_ANALYSIS", 15, "正在分析记账场景与语境特征...", null);
+
+            UniversalFinanceAiParseVo vo = new UniversalFinanceAiParseVo();
+            sendStage(emitter, "EXTRACTING_AMOUNT", 40, "正在提取收支金额与关键语义要素...", null);
+
+            boolean aiParsed = tryExtractWithAi(rawText, requestedScene, vo, "Stream ");
+            if (!aiParsed || vo.getAmount() == null) {
+                extractWithLocalRules(rawText, requestedScene, vo);
+            }
+
+            sendStage(emitter, "STRUCTURING_ITEMS", 70, "正在解析条目明细与消费类别...", vo);
+            sendStage(emitter, "MATCHING_ENTITIES", 90, "正在匹配支付账户与归属人...", vo);
+
+            if (userCtx.belongTo() != null) {
+                applyUserContext(vo, userCtx);
+            } else {
+                fillBelongToAndUser(req, vo);
+            }
+            matchPrepaidCardIfApplicable(rawText, vo);
+            applyDefaultFallbacks(vo);
+
+            sendStage(emitter, STAGE_COMPLETE, 100, "智能记账解析完成", vo);
+            sendCompleteEvent(emitter, vo);
+            emitter.complete();
+        } catch (Exception e) {
+            handleStreamError(emitter, req, userCtx, e);
+        }
+    }
+
+    private String normalizeScene(String scene) {
+        return StringUtils.isNotBlank(scene) ? scene.trim().toUpperCase() : SCENE_AUTO_DETECT;
+    }
+
+    private boolean tryExtractWithAi(String rawText, String requestedScene, UniversalFinanceAiParseVo vo, String logPrefix) {
+        if (aiAnalyzeApi == null) {
+            return false;
+        }
+        try {
+            return extractWithAi(rawText, requestedScene, vo);
+        } catch (Exception e) {
+            log.warn("UniversalFinanceAiService {}AI parse failed, fallback to rule engine: {}", logPrefix, e.getMessage());
+            return false;
+        }
+    }
+
+    private void applyDefaultFallbacks(UniversalFinanceAiParseVo vo) {
+        if (StringUtils.isBlank(vo.getInfoDate())) {
+            vo.setInfoDate(DateUtils.now().format(DATE_TIME_FORMATTER));
+        }
+        if (StringUtils.isBlank(vo.getIncomeAndExpenses())) {
+            vo.setIncomeAndExpenses(DIR_EXPENSE);
+        }
+        if (StringUtils.isBlank(vo.getTargetScene())) {
+            vo.setTargetScene(SCENE_DAILY_EXPENSE);
+        }
+    }
+
+    private void applyUserContext(UniversalFinanceAiParseVo vo, UserContext userCtx) {
+        if (userCtx.belongTo() != null) {
+            vo.setBelongTo(userCtx.belongTo());
+            vo.setBelongToName(userCtx.belongToName());
+        }
+    }
+
+    private void sendCompleteEvent(SseEmitter emitter, UniversalFinanceAiParseVo vo) {
+        try {
+            emitter.send(SseEmitter.event().name("complete").data(
+                    UniversalFinanceAiStageVo.builder()
+                            .stage(STAGE_COMPLETE)
+                            .progress(100)
+                            .message("智能记账解析完成")
+                            .partialData(vo)
+                            .build()
+            ));
+        } catch (Exception e) {
+            log.debug("Send SSE complete event failed: {}", e.getMessage());
+        }
+    }
+
+    private void handleStreamError(SseEmitter emitter, UniversalFinanceAiParseReq req, UserContext userCtx, Exception e) {
+        log.error("UniversalFinanceAiService parseLedgerStream error", e);
+        try {
+            UniversalFinanceAiParseVo fallbackVo = buildDefaultVo(req);
+            applyUserContext(fallbackVo, userCtx);
+            sendStage(emitter, STAGE_COMPLETE, 100, "解析已降级为本地规则完成", fallbackVo);
+            emitter.complete();
+        } catch (Exception ex) {
+            emitter.completeWithError(ex);
+        }
     }
 
     private void sendStage(SseEmitter emitter, String stage, int progress, String message, UniversalFinanceAiParseVo partialData) {
@@ -264,166 +297,115 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
                 + "当前基准时间：" + DateUtils.now().format(DATE_TIME_FORMATTER) + "\n"
                 + "用户记账文本：\"\"\"" + rawText + "\"\"\"";
 
+        JsonNode root = callAiForJson(prompt);
+        if (root == null) {
+            return false;
+        }
+        applyAiJsonToVo(root, vo);
+        vo.setParseEngine("AI_DEEPSEEK");
+        vo.setReasoning("AI 大模型深度语义解析成功");
+        return true;
+    }
+
+    private JsonNode callAiForJson(String prompt) {
         AiAnalyzeReq aiReq = new AiAnalyzeReq();
         aiReq.setBizType("universal-finance-parse");
         aiReq.setContent(prompt);
         aiReq.setDepth(1);
 
         Result<AiAnalyzeResp> result = aiAnalyzeApi.chat(aiReq);
-        if (result != null && result.getData() != null && StringUtils.isNotBlank(result.getData().getSummary())) {
-            String summary = result.getData().getSummary().trim();
-            if (summary.startsWith("```")) {
-                int firstBrace = summary.indexOf("{");
-                int lastBrace = summary.lastIndexOf("}");
-                if (firstBrace >= 0 && lastBrace > firstBrace) {
-                    summary = summary.substring(firstBrace, lastBrace + 1);
-                }
-            }
-            try {
-                JsonNode root = objectMapper.readTree(summary);
-                if (root != null && root.isObject()) {
-                    if (root.hasNonNull("targetScene")) {
-                        vo.setTargetScene(root.get("targetScene").asText().trim());
-                    }
-                    if (root.hasNonNull("incomeAndExpenses")) {
-                        vo.setIncomeAndExpenses(root.get("incomeAndExpenses").asText().trim());
-                    }
-                    if (root.hasNonNull("amount")) {
-                        vo.setAmount(new BigDecimal(root.get("amount").asText()));
-                    }
-                    if (root.hasNonNull("name")) {
-                        vo.setName(root.get("name").asText().trim());
-                    }
-                    if (root.hasNonNull("typeCode")) {
-                        vo.setTypeCode(root.get("typeCode").asText().trim());
-                    }
-                    if (root.hasNonNull("typeName")) {
-                        vo.setTypeName(root.get("typeName").asText().trim());
-                    }
-                    if (root.hasNonNull("fromSource")) {
-                        vo.setFromSource(root.get("fromSource").asText().trim());
-                    }
-                    if (root.hasNonNull("fromSourceName")) {
-                        vo.setFromSourceName(root.get("fromSourceName").asText().trim());
-                    }
-                    if (root.hasNonNull("infoDate")) {
-                        vo.setInfoDate(root.get("infoDate").asText().trim());
-                    }
-                    if (root.hasNonNull("prepaidCardName")) {
-                        vo.setPrepaidCardName(root.get("prepaidCardName").asText().trim());
-                    }
-                    if (root.hasNonNull("description")) {
-                        vo.setDescription(root.get("description").asText().trim());
-                    }
-                    if (root.has("receiptItems") && root.get("receiptItems").isArray()) {
-                        List<UniversalFinanceAiParseVo.ReceiptItemVo> items = new ArrayList<>();
-                        for (JsonNode itemNode : root.get("receiptItems")) {
-                            UniversalFinanceAiParseVo.ReceiptItemVo item = new UniversalFinanceAiParseVo.ReceiptItemVo();
-                            if (itemNode.hasNonNull("itemName")) {
-                                item.setItemName(itemNode.get("itemName").asText().trim());
-                            }
-                            if (itemNode.hasNonNull("unitPrice")) {
-                                item.setUnitPrice(new BigDecimal(itemNode.get("unitPrice").asText()));
-                            }
-                            if (itemNode.hasNonNull("quantity")) {
-                                item.setQuantity(itemNode.get("quantity").asInt(1));
-                            }
-                            if (itemNode.hasNonNull("subtotal")) {
-                                item.setSubtotal(new BigDecimal(itemNode.get("subtotal").asText()));
-                            }
-                            items.add(item);
-                        }
-                        vo.setReceiptItems(items);
-                    }
-                    vo.setParseEngine("AI_DEEPSEEK");
-                    vo.setReasoning("AI 大模型深度语义解析成功");
-                    return true;
-                }
-            } catch (Exception e) {
-                log.warn("Failed to parse AI JSON response: {}, raw: {}", e.getMessage(), summary);
-            }
+        if (result == null || result.getData() == null || StringUtils.isBlank(result.getData().getSummary())) {
+            return null;
         }
-        return false;
+        String summary = stripMarkdownFence(result.getData().getSummary().trim());
+        try {
+            JsonNode root = objectMapper.readTree(summary);
+            return (root != null && root.isObject()) ? root : null;
+        } catch (Exception e) {
+            log.warn("Failed to parse AI JSON response: {}, raw: {}", e.getMessage(), summary);
+            return null;
+        }
+    }
+
+    private String stripMarkdownFence(String summary) {
+        if (!summary.startsWith("```")) {
+            return summary;
+        }
+        int firstBrace = summary.indexOf('{');
+        int lastBrace = summary.lastIndexOf('}');
+        return (firstBrace >= 0 && lastBrace > firstBrace)
+                ? summary.substring(firstBrace, lastBrace + 1)
+                : summary;
+    }
+
+    private void applyAiJsonToVo(JsonNode root, UniversalFinanceAiParseVo vo) {
+        vo.setTargetScene(readText(root, "targetScene", vo.getTargetScene()));
+        vo.setIncomeAndExpenses(readText(root, "incomeAndExpenses", vo.getIncomeAndExpenses()));
+        if (root.hasNonNull("amount")) {
+            vo.setAmount(new BigDecimal(root.get("amount").asText()));
+        }
+        vo.setName(readText(root, "name", vo.getName()));
+        vo.setTypeCode(readText(root, "typeCode", vo.getTypeCode()));
+        vo.setTypeName(readText(root, "typeName", vo.getTypeName()));
+        vo.setFromSource(readText(root, "fromSource", vo.getFromSource()));
+        vo.setFromSourceName(readText(root, "fromSourceName", vo.getFromSourceName()));
+        vo.setInfoDate(readText(root, "infoDate", vo.getInfoDate()));
+        vo.setPrepaidCardName(readText(root, "prepaidCardName", vo.getPrepaidCardName()));
+        vo.setDescription(readText(root, "description", vo.getDescription()));
+        if (root.has("receiptItems") && root.get("receiptItems").isArray()) {
+            vo.setReceiptItems(parseReceiptItemsFromJson(root.get("receiptItems")));
+        }
+    }
+
+    private String readText(JsonNode root, String field, String fallback) {
+        return root.hasNonNull(field) ? root.get(field).asText().trim() : fallback;
+    }
+
+    private List<UniversalFinanceAiParseVo.ReceiptItemVo> parseReceiptItemsFromJson(JsonNode itemsNode) {
+        List<UniversalFinanceAiParseVo.ReceiptItemVo> items = new ArrayList<>();
+        for (JsonNode itemNode : itemsNode) {
+            UniversalFinanceAiParseVo.ReceiptItemVo item = new UniversalFinanceAiParseVo.ReceiptItemVo();
+            item.setItemName(readText(itemNode, "itemName", null));
+            if (itemNode.hasNonNull("unitPrice")) {
+                item.setUnitPrice(new BigDecimal(itemNode.get("unitPrice").asText()));
+            }
+            if (itemNode.hasNonNull("quantity")) {
+                item.setQuantity(itemNode.get("quantity").asInt(1));
+            }
+            if (itemNode.hasNonNull("subtotal")) {
+                item.setSubtotal(new BigDecimal(itemNode.get("subtotal").asText()));
+            }
+            items.add(item);
+        }
+        return items;
     }
 
     /**
      * 本地规则与正则抽取引擎 (100% 可用保底)
      */
     private void extractWithLocalRules(String rawText, String requestedScene, UniversalFinanceAiParseVo vo) {
-        vo.setParseEngine("LOCAL_REGEX_FALLBACK");
+        vo.setParseEngine(ENGINE_LOCAL_FALLBACK);
 
-        // 1. 判断场景
-        String scene = requestedScene;
-        if ("AUTO_DETECT".equals(scene)) {
-            if (rawText.contains("小票") || rawText.contains("收银") || rawText.contains("单价") || rawText.contains("数量") || rawText.contains("合计")) {
-                scene = "SHOP_RECEIPT";
-            } else if (rawText.contains("卡") && (rawText.contains("充值") || rawText.contains("余额") || rawText.contains("刷卡") || rawText.contains("扣款"))) {
-                scene = "PREPAID_CARD";
-            } else {
-                scene = "DAILY_EXPENSE";
-            }
-        }
+        String scene = detectScene(rawText, requestedScene);
         vo.setTargetScene(scene);
 
-        // 2. 收支方向判断
-        boolean isIncome = rawText.contains("收入") || rawText.contains("到账") || rawText.contains("入账")
-                || rawText.contains("工资") || rawText.contains("奖金") || rawText.contains("利息")
-                || rawText.contains("分红") || rawText.contains("收益") || rawText.contains("报销款");
-        vo.setIncomeAndExpenses(isIncome ? "income" : "expense");
+        boolean isIncome = isIncomeText(rawText);
+        vo.setIncomeAndExpenses(isIncome ? "income" : DIR_EXPENSE);
 
-        // 3. 抽取金额
         if (vo.getAmount() == null) {
-            Matcher m = AMOUNT_PATTERN.matcher(rawText);
-            BigDecimal maxAmount = null;
-            while (m.find()) {
-                try {
-                    BigDecimal val = new BigDecimal(m.group(1));
-                    if (maxAmount == null || val.compareTo(maxAmount) > 0) {
-                        maxAmount = val;
-                    }
-                } catch (Exception ignored) {
-                }
-            }
-            vo.setAmount(maxAmount != null ? maxAmount : BigDecimal.ZERO);
+            vo.setAmount(extractMaxAmount(rawText));
         }
 
-        // 4. 抽取支付渠道
-        String fromSource = "wx";
-        String fromSourceName = "微信";
-        if (rawText.contains("支付宝") || rawText.contains("zfb") || rawText.contains("花呗")) {
-            fromSource = "zfb";
-            fromSourceName = "支付宝";
-        } else if (rawText.contains("现金") || rawText.contains("现钞")) {
-            fromSource = "xj";
-            fromSourceName = "现金";
-        } else if (rawText.contains("银行卡") || rawText.contains("招商") || rawText.contains("工行") || rawText.contains("建行") || rawText.contains("农行") || rawText.contains("刷卡")) {
-            fromSource = "yhk";
-            fromSourceName = "银行卡";
-        } else if (rawText.contains("美团")) {
-            fromSource = "mt";
-            fromSourceName = "美团";
-        } else if (rawText.contains("预付卡") || rawText.contains("储值卡") || rawText.contains("星礼卡") || rawText.contains("会员卡")) {
-            fromSource = "prepaid_card";
-            fromSourceName = "预付卡";
-        }
-        vo.setFromSource(fromSource);
-        vo.setFromSourceName(fromSourceName);
-
-        // 5. 分类映射
+        detectPaymentSource(rawText, vo);
         matchCategory(rawText, isIncome, vo);
 
-        // 6. 名称提取
         if (StringUtils.isBlank(vo.getName())) {
             vo.setName(extractName(rawText, vo.getTypeName()));
         }
-
-        // 7. 时间抽取
         if (StringUtils.isBlank(vo.getInfoDate())) {
             vo.setInfoDate(extractDate(rawText));
         }
-
-        // 8. 若为小票场景，解析单品条目
-        if ("SHOP_RECEIPT".equals(scene) && (vo.getReceiptItems() == null || vo.getReceiptItems().isEmpty())) {
+        if (SCENE_SHOP_RECEIPT.equals(scene) && (vo.getReceiptItems() == null || vo.getReceiptItems().isEmpty())) {
             List<UniversalFinanceAiParseVo.ReceiptItemVo> items = extractReceiptItems(rawText);
             if (!items.isEmpty()) {
                 vo.setReceiptItems(items);
@@ -434,55 +416,80 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
         vo.setDescription(rawText);
     }
 
-    private void matchCategory(String text, boolean isIncome, UniversalFinanceAiParseVo vo) {
-        if (isIncome) {
-            if (text.contains("工资") || text.contains("薪水") || text.contains("薪酬")) {
-                vo.setTypeCode("salary");
-                vo.setTypeName("工资收入");
-            } else if (text.contains("理财") || text.contains("基金") || text.contains("股票") || text.contains("收益") || text.contains("利息")) {
-                vo.setTypeCode("financial");
-                vo.setTypeName("理财收益");
-            } else {
-                vo.setTypeCode("other_income");
-                vo.setTypeName("其他收入");
-            }
-            return;
+    private String detectScene(String rawText, String requestedScene) {
+        if (!SCENE_AUTO_DETECT.equals(requestedScene)) {
+            return requestedScene;
         }
+        if (rawText.contains("小票") || rawText.contains("收银") || rawText.contains("单价")
+                || rawText.contains("数量") || rawText.contains("合计")) {
+            return SCENE_SHOP_RECEIPT;
+        }
+        if (rawText.contains("卡") && (rawText.contains("充值") || rawText.contains("余额")
+                || rawText.contains("刷卡") || rawText.contains("扣款"))) {
+            return SCENE_PREPAID_CARD;
+        }
+        return SCENE_DAILY_EXPENSE;
+    }
 
-        // 支出场景分类
-        if (text.contains("吃") || text.contains("饭") || text.contains("餐") || text.contains("外卖")
-                || text.contains("咖啡") || text.contains("奶茶") || text.contains("肯德基") || text.contains("麦当劳")
-                || text.contains("星巴克") || text.contains("火锅") || text.contains("烧烤") || text.contains("酒")) {
-            vo.setTypeCode("catering");
-            vo.setTypeName("餐饮美食");
-        } else if (text.contains("打车") || text.contains("滴滴") || text.contains("地铁") || text.contains("公交")
-                || text.contains("加油") || text.contains("停车") || text.contains("高铁") || text.contains("机票") || text.contains("出行")) {
-            vo.setTypeCode("traffic");
-            vo.setTypeName("交通出行");
-        } else if (text.contains("超市") || text.contains("便利店") || text.contains("小票") || text.contains("买菜")
-                || text.contains("纸巾") || text.contains("洗发") || text.contains("日用") || text.contains("山姆") || text.contains("沃尔玛")) {
-            vo.setTypeCode("daily");
-            vo.setTypeName("日用百货");
-        } else if (text.contains("衣服") || text.contains("裤") || text.contains("鞋") || text.contains("护肤") || text.contains("口红") || text.contains("购物")) {
-            vo.setTypeCode("shopping");
-            vo.setTypeName("服饰美容");
-        } else if (text.contains("电影") || text.contains("游戏") || text.contains("KTV") || text.contains("旅游") || text.contains("门票")) {
-            vo.setTypeCode("recreation");
-            vo.setTypeName("文娱休闲");
-        } else if (text.contains("药") || text.contains("医院") || text.contains("挂号") || text.contains("诊所") || text.contains("体检")) {
-            vo.setTypeCode("medical");
-            vo.setTypeName("医疗保健");
-        } else if (text.contains("房租") || text.contains("物业") || text.contains("水电") || text.contains("燃气") || text.contains("宽带")) {
-            vo.setTypeCode("housing");
-            vo.setTypeName("居家生活");
+    private boolean isIncomeText(String rawText) {
+        return rawText.contains("收入") || rawText.contains("到账") || rawText.contains("入账")
+                || rawText.contains("工资") || rawText.contains("奖金") || rawText.contains("利息")
+                || rawText.contains("分红") || rawText.contains("收益") || rawText.contains("报销款");
+    }
+
+    private BigDecimal extractMaxAmount(String rawText) {
+        Matcher m = AMOUNT_PATTERN.matcher(rawText);
+        BigDecimal maxAmount = null;
+        while (m.find()) {
+            try {
+                BigDecimal val = new BigDecimal(m.group());
+                if (maxAmount == null || val.compareTo(maxAmount) > 0) {
+                    maxAmount = val;
+                }
+            } catch (Exception e) {
+                log.debug("Ignore invalid amount '{}': {}", m.group(), e.getMessage());
+            }
+        }
+        return maxAmount != null ? maxAmount : BigDecimal.ZERO;
+    }
+
+    private void detectPaymentSource(String rawText, UniversalFinanceAiParseVo vo) {
+        LabelRule matched = matchFirstRule(rawText, PAYMENT_SOURCE_RULES);
+        if (matched != null) {
+            vo.setFromSource(matched.code());
+            vo.setFromSourceName(matched.name());
+        } else {
+            vo.setFromSource("wx");
+            vo.setFromSourceName("微信");
+        }
+    }
+
+    private void matchCategory(String text, boolean isIncome, UniversalFinanceAiParseVo vo) {
+        List<LabelRule> rules = isIncome ? INCOME_CATEGORY_RULES : EXPENSE_CATEGORY_RULES;
+        LabelRule matched = matchFirstRule(text, rules);
+        if (matched != null) {
+            vo.setTypeCode(matched.code());
+            vo.setTypeName(matched.name());
+        } else if (isIncome) {
+            vo.setTypeCode("other_income");
+            vo.setTypeName("其他收入");
         } else {
             vo.setTypeCode("other");
             vo.setTypeName("其他开支");
         }
     }
 
+    private LabelRule matchFirstRule(String text, List<LabelRule> rules) {
+        for (LabelRule rule : rules) {
+            if (rule.matches(text)) {
+                return rule;
+            }
+        }
+        return null;
+    }
+
     private String extractName(String text, String defaultTypeName) {
-        String clean = text.replaceAll("(?<!\\d)(?:[¥￥$]|RMB|rmb)?\\s*(\\d+(?:\\.\\d{1,2})?)\\s*(?:元|块|RMB|rmb)?", "")
+        String clean = text.replaceAll("(?:[¥￥$]|RMB|rmb|\\d+(?:\\.\\d{1,2})?|元|块)", "")
                 .replaceAll("(微信|支付宝|现金|银行卡|支付|刷卡|付了|花了|充值|消费|昨天|今天|前天|中午|早上|晚上)", "")
                 .trim();
         if (clean.length() >= 2 && clean.length() <= 20) {
@@ -505,34 +512,60 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
 
     private List<UniversalFinanceAiParseVo.ReceiptItemVo> extractReceiptItems(String text) {
         List<UniversalFinanceAiParseVo.ReceiptItemVo> list = new ArrayList<>();
-        String[] lines = text.split("\\r?\\n");
-        for (String line : lines) {
-            String trimmed = line.trim();
-            if (trimmed.isEmpty()) continue;
-            Matcher m = RECEIPT_LINE_PATTERN.matcher(trimmed);
-            if (m.find()) {
-                String name = m.group(1).trim();
-                int qty = 1;
-                if (m.group(2) != null) {
-                    try {
-                        qty = Integer.parseInt(m.group(2).trim());
-                    } catch (Exception ignored) {
-                    }
-                }
-                BigDecimal price = new BigDecimal(m.group(3));
-                list.add(UniversalFinanceAiParseVo.ReceiptItemVo.builder()
-                        .itemName(name)
-                        .quantity(qty)
-                        .unitPrice(price)
-                        .subtotal(price.multiply(new BigDecimal(qty)))
-                        .build());
+        for (String line : text.split("\\r?\\n")) {
+            UniversalFinanceAiParseVo.ReceiptItemVo item = parseReceiptLine(line.trim());
+            if (item != null) {
+                list.add(item);
             }
         }
         return list;
     }
 
+    private UniversalFinanceAiParseVo.ReceiptItemVo parseReceiptLine(String trimmed) {
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String[] tokens = trimmed.split("\\s+");
+        if (tokens.length < 2) {
+            return null;
+        }
+        String priceToken = stripCurrencySymbol(tokens[tokens.length - 1]);
+        if (!AMOUNT_PATTERN.matcher(priceToken).matches()) {
+            return null;
+        }
+
+        int qty = 1;
+        int nameEnd = tokens.length - 1;
+        if (tokens.length >= 3) {
+            Matcher qtyMatcher = QUANTITY_PATTERN.matcher(tokens[tokens.length - 2]);
+            if (qtyMatcher.matches()) {
+                qty = Integer.parseInt(qtyMatcher.group(1));
+                nameEnd = tokens.length - 2;
+            }
+        }
+
+        String name = String.join(" ", java.util.Arrays.copyOfRange(tokens, 0, nameEnd)).trim();
+        if (name.length() < 2 || name.length() > 20) {
+            return null;
+        }
+        BigDecimal price = new BigDecimal(priceToken);
+        return UniversalFinanceAiParseVo.ReceiptItemVo.builder()
+                .itemName(name)
+                .quantity(qty)
+                .unitPrice(price)
+                .subtotal(price.multiply(new BigDecimal(qty)))
+                .build();
+    }
+
+    private String stripCurrencySymbol(String token) {
+        if (token.startsWith("¥") || token.startsWith("￥")) {
+            return token.substring(1);
+        }
+        return token;
+    }
+
     private void fillBelongToAndUser(UniversalFinanceAiParseReq req, UniversalFinanceAiParseVo vo) {
-        Long belongTo = req.getBelongTo();
+        Long belongTo = req != null ? req.getBelongTo() : null;
         if (belongTo == null && userUtils != null) {
             TUserVo loginUser = userUtils.getLoginUser();
             if (loginUser != null) {
@@ -564,9 +597,9 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
                     vo.setPrepaidCardId(card.getCardId());
                     vo.setPrepaidCardName(card.getCardName());
                     vo.setPrepaidCardBalance(card.getCurrentBalance());
-                    vo.setTargetScene("PREPAID_CARD");
-                    vo.setFromSource("prepaid_card");
-                    vo.setFromSourceName("预付卡");
+                    vo.setTargetScene(SCENE_PREPAID_CARD);
+                    vo.setFromSource(SOURCE_PREPAID_CARD);
+                    vo.setFromSourceName(SOURCE_PREPAID_CARD_NAME);
                     break;
                 }
             }
@@ -577,8 +610,8 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
 
     private UniversalFinanceAiParseVo buildDefaultVo(UniversalFinanceAiParseReq req) {
         UniversalFinanceAiParseVo vo = new UniversalFinanceAiParseVo();
-        vo.setTargetScene("DAILY_EXPENSE");
-        vo.setIncomeAndExpenses("expense");
+        vo.setTargetScene(SCENE_DAILY_EXPENSE);
+        vo.setIncomeAndExpenses(DIR_EXPENSE);
         vo.setAmount(BigDecimal.ZERO);
         vo.setName("日常开销");
         vo.setTypeCode("other");
@@ -586,7 +619,7 @@ public class UniversalFinanceAiServiceImpl implements UniversalFinanceAiService 
         vo.setFromSource("wx");
         vo.setFromSourceName("微信");
         vo.setInfoDate(DateUtils.now().format(DATE_TIME_FORMATTER));
-        vo.setParseEngine("LOCAL_REGEX_FALLBACK");
+        vo.setParseEngine(ENGINE_LOCAL_FALLBACK);
         vo.setReasoning("输入为空，已赋予默认初始化结构");
         fillBelongToAndUser(req, vo);
         return vo;

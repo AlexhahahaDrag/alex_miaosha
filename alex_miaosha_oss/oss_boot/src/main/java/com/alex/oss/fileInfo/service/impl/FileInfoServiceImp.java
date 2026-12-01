@@ -2,7 +2,6 @@ package com.alex.oss.fileInfo.service.impl;
 
 import com.alex.api.oss.fileInfo.vo.FileInfoVo;
 import com.alex.base.enums.ResultEnum;
-import com.alex.common.enums.BucketNameEnum;
 import com.alex.common.exception.FileException;
 import com.alex.common.utils.string.StringUtils;
 import com.alex.oss.fileInfo.entity.FileInfo;

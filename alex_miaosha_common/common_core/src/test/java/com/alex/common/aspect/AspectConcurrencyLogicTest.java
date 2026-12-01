@@ -5,8 +5,6 @@ import com.alex.base.enums.ResultEnum;
 import com.alex.common.annotations.AvoidRepeatableCommit;
 import com.alex.common.annotations.SeckillLimit;
 import com.alex.common.annotations.user.AccessLimit;
-import com.alex.common.redis.key.AccessKey;
-import com.alex.common.redis.key.CommonKey;
 import com.alex.common.utils.redis.RedisUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;

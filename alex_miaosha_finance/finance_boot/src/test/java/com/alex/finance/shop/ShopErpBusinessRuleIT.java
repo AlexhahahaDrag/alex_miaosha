@@ -5,7 +5,6 @@ import com.alex.api.finance.shopOrder.vo.ShopOrderVo;
 import com.alex.api.finance.shopStockBatch.vo.ShopStockBatchVo;
 import com.alex.api.finance.vo.shopFinance.ShopFinanceVo;
 import com.alex.api.finance.vo.shopStock.ShopStockVo;
-import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import org.junit.jupiter.api.DisplayName;
@@ -20,7 +19,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 店铺进销存核心业务规则与雪花 ID 序列化契约测试

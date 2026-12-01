@@ -142,7 +142,7 @@ class GiftAiServiceTest {
         resp.setSummary("{\"aiReasoning\":\"推荐选用600元或800元吉利双数档位，既合乎当代社交礼节，亦显长久交情。\",\"aiGreetingTip\":\"新婚燕尔，百年好合！祝二位永结同心，白头偕老！\"}");
         when(aiAnalyzeApi.chat(any(AiAnalyzeReq.class))).thenReturn(Result.success(resp));
 
-        giftAiService.enrichRecommendWithAi(vo, null, "WEDDING", "GIVE", 2001L, 1001L);
+        giftAiService.enrichRecommendWithAi(vo, null, "WEDDING", "GIVE");
 
         assertTrue(vo.getAiReasoning().contains("吉利双数"));
         assertTrue(vo.getAiGreetingTip().contains("百年好合"));
@@ -157,7 +157,7 @@ class GiftAiServiceTest {
 
         when(aiAnalyzeApi.chat(any(AiAnalyzeReq.class))).thenThrow(new RuntimeException("AI service timeout"));
 
-        giftAiService.enrichRecommendWithAi(vo, null, "HOUSEWARMING", "GIVE", 2001L, 1001L);
+        giftAiService.enrichRecommendWithAi(vo, null, "HOUSEWARMING", "GIVE");
 
         assertNotNull(vo.getAiReasoning());
         assertTrue(vo.getAiReasoning().contains("推荐档位") || vo.getAiReasoning().contains("HOUSEWARMING"));

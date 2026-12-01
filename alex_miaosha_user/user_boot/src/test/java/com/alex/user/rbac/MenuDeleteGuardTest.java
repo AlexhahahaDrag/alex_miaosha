@@ -8,7 +8,6 @@ import com.alex.common.exception.SystemException;
 import com.alex.common.utils.redis.RedisUtils;
 import com.alex.user.menuInfo.mapper.MenuInfoMapper;
 import com.alex.user.menuInfo.service.impl.MenuInfoServiceImp;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

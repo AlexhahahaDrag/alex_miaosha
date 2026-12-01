@@ -22,7 +22,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -75,8 +74,6 @@ class FinanceSummaryMultiLevelCacheTest {
                 userApi, userUtils, multiLevelCacheService
         );
         ReflectionTestUtils.setField(financeInfoService, "baseMapper", financeInfoMapper);
-
-
 
         TUserVo userA = new TUserVo();
         userA.setId(USER_ID_A);

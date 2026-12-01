@@ -15,7 +15,6 @@ import com.alex.user.roleInfo.service.impl.RoleInfoServiceImp;
 import com.alex.user.roleOrgInfo.service.RoleOrgInfoService;
 import com.alex.user.rolePermissionInfo.service.RolePermissionInfoService;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

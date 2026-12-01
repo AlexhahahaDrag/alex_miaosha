@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -74,7 +73,8 @@ class AiAnalyzeCacheTest {
         Assertions.assertEquals("实时生成的文案", resp.getSummary());
         Assertions.assertEquals("deepseek-chat", resp.getEngine());
         // verify setEx was called on redisUtils
-        verify(redisUtils, times(1)).setEx(anyString(), contains("实时生成的文案"), eq(AiAnalyzeServiceImpl.CACHE_EXPIRE_SECONDS), any());
+        verify(redisUtils, times(1)).setEx(anyString(), contains("实时生成的文案"),
+                eq(AiAnalyzeServiceImpl.CACHE_EXPIRE_SECONDS), any());
     }
 
     @Test

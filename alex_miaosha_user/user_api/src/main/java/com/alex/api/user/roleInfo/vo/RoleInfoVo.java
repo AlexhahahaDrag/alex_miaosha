@@ -18,7 +18,7 @@ import java.util.List;
  * version: 1.0.0
  */
 @Data
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = true)
 @ApiModel(value = "RoleInfoVo", description = "角色信息表Vo")
 public class RoleInfoVo extends BaseVo<RoleInfoVo> {
 

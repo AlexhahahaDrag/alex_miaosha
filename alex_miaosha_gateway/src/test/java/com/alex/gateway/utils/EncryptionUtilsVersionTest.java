@@ -33,7 +33,6 @@ class EncryptionUtilsVersionTest {
     void testDefaultVersionLegacyCbc() {
         String plain = "{\"msg\":\"legacy_test\"}";
         byte[] encryptedBytes = encryptionUtils.encrypt(plain);
-        String encryptedStr = new String(encryptedBytes, StandardCharsets.UTF_8);
 
         // 使用 v1.0 解密应能还原
         String decrypted = encryptionUtils.decryptByVersion(encryptedBytes, "1.0");

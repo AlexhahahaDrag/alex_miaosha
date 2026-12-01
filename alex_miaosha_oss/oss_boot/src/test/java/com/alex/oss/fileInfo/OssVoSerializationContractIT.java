@@ -1,7 +1,6 @@
 package com.alex.oss.fileInfo;
 
 import com.alex.api.oss.fileInfo.vo.FileInfoVo;
-import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;

@@ -13,7 +13,6 @@ import org.springframework.stereotype.Component;
 import com.alex.api.oss.fileInfo.api.OssApi;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.InputStream;
 import java.util.List;
 
 @Component

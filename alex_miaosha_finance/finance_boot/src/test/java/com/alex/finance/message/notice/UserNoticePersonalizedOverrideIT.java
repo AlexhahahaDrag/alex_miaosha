@@ -8,7 +8,6 @@ import com.alex.finance.message.mapper.UserNoticeConfigMapper;
 import com.alex.finance.message.service.impl.SysMessageInfoServiceImpl;
 import com.alex.finance.message.service.impl.UserNoticeConfigServiceImpl;
 import com.alex.finance.wechat.service.WeChatService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,7 +17,6 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Collections;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;

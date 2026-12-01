@@ -3,7 +3,6 @@ package com.alex.common.cache.multilevel;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
@@ -38,7 +37,6 @@ class MultiLevelCacheHierarchyIT {
     @DisplayName("1. 验证 L1 命中时直接返回，零网络 IO（不访问 L2 Redis）")
     void get_whenL1Hit_returnsDirectlyWithoutQueryingL2() {
         String key = "user:info:1001";
-        String sampleJson = "{\"id\":\"1001\",\"username\":\"alex_tester\"}";
         SampleUser expectedUser = new SampleUser("1001", "alex_tester");
 
         // 预热 L1

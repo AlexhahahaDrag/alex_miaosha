@@ -84,7 +84,6 @@ class CachePenetrationAndBreakdownSecurityIT {
         int threadCount = 20;
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
         CountDownLatch startLatch = new CountDownLatch(1);
-        CountDownLatch doneLatch = new CountDownLatch(threadCount);
         List<Future<String>> futures = new ArrayList<>();
 
         for (int i = 0; i < threadCount; i++) {

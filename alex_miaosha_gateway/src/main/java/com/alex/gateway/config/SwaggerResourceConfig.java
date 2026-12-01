@@ -56,17 +56,16 @@ public class SwaggerResourceConfig implements SwaggerResourcesProvider {
                         .filter(predicateDefinition -> "Path".equalsIgnoreCase(predicateDefinition.getName()))
                         .forEach(predicateDefinition -> resources.add(swaggerResource(
                                 route.getId(),
-                                route.getId(),
                                 predicateDefinition.getArgs().get(NameUtils.GENERATED_NAME_PREFIX + "0")
                                         .replace("**", "v3/api-docs?group=" + route.getId())))));
         return resources;
     }
 
-    private SwaggerResource swaggerResource(String url, String name, String location) {
+    private SwaggerResource swaggerResource(String name, String location) {
         log.debug("Swagger resource registered: name={}, location={}", name, location);
         SwaggerResource swaggerResource = new SwaggerResource();
         swaggerResource.setName(name);
-        swaggerResource.setLocation(location);
+        swaggerResource.setUrl(location);
         swaggerResource.setSwaggerVersion("3.0");
         return swaggerResource;
     }

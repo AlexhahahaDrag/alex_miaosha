@@ -353,7 +353,7 @@ public class GiftEventTypeOptionServiceImp
             roundAmount(baseAmount.multiply(MULTIPLIER_2_0))
         ));
 
-        enrichWithAiQuietly(vo, personId, eventType, direction, orgId);
+        enrichWithAiQuietly(vo, personId, eventType, direction);
         return vo;
     }
 
@@ -404,10 +404,9 @@ public class GiftEventTypeOptionServiceImp
         }
     }
 
-    private void enrichWithAiQuietly(GiftRecordRecommendAmountVo vo, Long personId, String eventType, String direction, Long orgId) {
+    private void enrichWithAiQuietly(GiftRecordRecommendAmountVo vo, Long personId, String eventType, String direction) {
         try {
-            TUserVo loginUser = giftDataScopeSupport.requireLoginUser();
-            giftAiService.enrichRecommendWithAi(vo, personId, eventType, direction, orgId, loginUser.getId());
+            giftAiService.enrichRecommendWithAi(vo, personId, eventType, direction);
         } catch (Exception e) {
             log.warn("Enrich recommend amount with AI failed: {}", e.getMessage());
         }

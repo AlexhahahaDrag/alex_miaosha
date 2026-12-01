@@ -5,7 +5,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.cloud.gateway.config.GatewayProperties;
-import org.springframework.cloud.gateway.filter.FilterDefinition;
 import org.springframework.cloud.gateway.handler.predicate.PredicateDefinition;
 import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.route.RouteDefinition;
@@ -14,7 +13,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
 import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
 import reactor.core.publisher.Flux;
@@ -22,7 +20,6 @@ import springfox.documentation.swagger.web.SwaggerResource;
 
 import java.lang.reflect.Field;
 import java.net.URI;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -99,12 +96,12 @@ class GatewayCorsAndSwaggerContractIT {
 
         SwaggerResource userRes = resources.stream().filter(r -> "alex-user".equals(r.getName())).findFirst().orElse(null);
         assertNotNull(userRes);
-        assertEquals("/am-user/v3/api-docs?group=alex-user", userRes.getLocation());
+        assertEquals("/am-user/v3/api-docs?group=alex-user", userRes.getUrl());
         assertEquals("3.0", userRes.getSwaggerVersion());
 
         SwaggerResource financeRes = resources.stream().filter(r -> "alex-finance".equals(r.getName())).findFirst().orElse(null);
         assertNotNull(financeRes);
-        assertEquals("/am-finance/v3/api-docs?group=alex-finance", financeRes.getLocation());
+        assertEquals("/am-finance/v3/api-docs?group=alex-finance", financeRes.getUrl());
     }
 
     @Test
@@ -129,6 +126,6 @@ class GatewayCorsAndSwaggerContractIT {
         assertNotNull(resources);
         assertEquals(1, resources.size(), "异常降级后仍需正确生成预设的 alex-ai 文档资源");
         assertEquals("alex-ai", resources.get(0).getName());
-        assertEquals("/am-ai/v3/api-docs?group=alex-ai", resources.get(0).getLocation());
+        assertEquals("/am-ai/v3/api-docs?group=alex-ai", resources.get(0).getUrl());
     }
 }
