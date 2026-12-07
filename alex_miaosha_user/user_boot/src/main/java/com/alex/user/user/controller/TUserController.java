@@ -230,6 +230,20 @@ public class TUserController {
         return tUserService.logout(request);
     }
 
+    @LogRestRequest(apiName = "刷新访问Token")
+    @ApiOperationSupport(order = 66, author = "alex")
+    @PostMapping("/refreshToken")
+    @ApiOperation(value = "使用 refreshToken 换取新 token")
+    public Result<Map<String, Object>> refreshToken(
+            @RequestParam(value = "refreshToken", required = false) String refreshToken,
+            @RequestBody(required = false) Map<String, String> body) {
+        String resolvedToken = refreshToken;
+        if ((resolvedToken == null || resolvedToken.isBlank()) && body != null) {
+            resolvedToken = body.get("refreshToken");
+        }
+        return Result.success(tUserService.refreshToken(resolvedToken));
+    }
+
     @LogRestRequest(apiName = "获取管理员列表")
     @ApiOperationSupport(order = 70, author = "alex")
     @ApiOperation(value = "获取管理员列表", notes = "获取管理员列表", response = Result.class)

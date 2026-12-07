@@ -85,5 +85,7 @@ public interface TUserService extends IService<TUser> {
      */
     Boolean authToken(String token);
 
+    Map<String, Object> refreshToken(String refreshToken);
+
     AuthRequest getAuthRequest(String appName);
 }

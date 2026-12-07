@@ -121,6 +121,12 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
 
     public static final Long ROLE_ID_FINANCE_USER = 1746681960593309698L;
 
+    private static final String REFRESH_TOKEN_FIELD = "refreshToken";
+    private static final String UUID_TOKEN_FIELD = "uuidToken";
+    private static final String SESSION_USERNAME_FIELD = "username";
+    private static final String SESSION_REMEMBER_FIELD = "isRemember";
+    private static final long DEFAULT_REFRESH_TTL_SECONDS = 1296000L;
+
     private final TUserMapper tUserMapper;
 
     private final RedisUtils redisUtils;
@@ -715,7 +721,9 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
                 CompletableFuture.allOf(updateAdminFuture, updateUuidFuture, updateTokenFuture).join();
 
                 log.info("用户 {} 已登录，更新token过期时间，新过期时间：{} 秒", username, expiration);
+                String refreshToken = issueRefreshToken(redisUser.getId(), username, Boolean.TRUE.equals(isRemember), headers);
                 result.put(SysConf.TOKEN, headers);
+                result.put(REFRESH_TOKEN_FIELD, refreshToken);
                 result.put(SysConf.ADMIN, redisUser);
                 return result;
             }
@@ -846,6 +854,8 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         }
         stopWatch.stop();
 
+        String refreshToken = issueRefreshToken(admin.getId(), admin.getUsername(), Boolean.TRUE.equals(isRemember), uuid);
+        result.put(REFRESH_TOKEN_FIELD, refreshToken);
         result.put(SysConf.ADMIN, tUserVo);
         log.info("登录成功，耗时：\n{}, {} 秒", formatStopWatchInSeconds(stopWatch),
                 formatNanosToSeconds(stopWatch.getTotalTimeNanos()));
@@ -1038,6 +1048,13 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
                 redisUtils.delete(LoginKey.loginToken, barToken);
             }
             redisUtils.delete(LoginKey.loginOnlineUser, uuidToken);
+            String refreshToken = request.getParameter(REFRESH_TOKEN_FIELD);
+            if (StringUtils.isBlank(refreshToken)) {
+                refreshToken = request.getHeader("X-Refresh-Token");
+            }
+            if (StringUtils.isNotBlank(refreshToken)) {
+                redisUtils.delete(LoginKey.loginRefreshToken, refreshToken);
+            }
             SecurityContextHolder.clearContext();
             return Result.success();
         }
@@ -1228,6 +1245,79 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
             }
         }
         return true;
+    }
+
+    @Override
+    public Map<String, Object> refreshToken(String refreshToken) {
+        if (StringUtils.isBlank(refreshToken)) {
+            throw UserException.notLogin();
+        }
+        String sessionJson = redisUtils.get(LoginKey.loginRefreshToken, refreshToken);
+        if (StringUtils.isBlank(sessionJson)) {
+            throw UserException.notLogin();
+        }
+        JSONObject session = JSONObject.parseObject(sessionJson);
+        if (session == null || StringUtils.isBlank(session.getString(SESSION_USERNAME_FIELD))) {
+            redisUtils.delete(LoginKey.loginRefreshToken, refreshToken);
+            throw UserException.notLogin();
+        }
+        String username = session.getString(SESSION_USERNAME_FIELD);
+        boolean isRemember = Boolean.TRUE.equals(session.getBoolean(SESSION_REMEMBER_FIELD));
+        String oldUuidToken = session.getString(UUID_TOKEN_FIELD);
+
+        TUserVo userVo = getUserByUsername(username);
+        if (userVo == null || userVo.getId() == null || !EStatus.ENABLE.getCode().equals(userVo.getStatus())) {
+            redisUtils.delete(LoginKey.loginRefreshToken, refreshToken);
+            throw UserException.notLogin();
+        }
+
+        long expiration = isRemember && audience.getIsRememberMeExpiresSecond() != null
+                ? audience.getIsRememberMeExpiresSecond()
+                : audience.getExpiresSecond();
+        String newUuidToken = StringUtils.getUUID();
+        String jwtToken = jwtTokenUtils.createJwt(userVo.getUsername(), userVo.getId(), "", audience.getClientId(),
+                audience.getName(), expiration * 1000, audience.getBase64Secret());
+        String newBarToken = audience.getTokenHead() + jwtToken;
+
+        applyPermissionContext(userVo, userPermissionContextService.buildContext(userVo.getId(), false));
+        String userJson = JSONObject.toJSONString(userVo, SerializerFeature.DisableCircularReferenceDetect);
+        redisUtils.setEx(LoginKey.loginUuid, newUuidToken, newBarToken, expiration, TimeUnit.SECONDS);
+        redisUtils.setEx(LoginKey.loginToken, newBarToken, userJson, expiration, TimeUnit.SECONDS);
+
+        if (StringUtils.isNotBlank(oldUuidToken)) {
+            String oldBarToken = redisUtils.get(LoginKey.loginUuid, oldUuidToken);
+            redisUtils.delete(LoginKey.loginUuid, oldUuidToken);
+            if (StringUtils.isNotBlank(oldBarToken)) {
+                redisUtils.delete(LoginKey.loginToken, oldBarToken);
+            }
+        }
+
+        session.put(UUID_TOKEN_FIELD, newUuidToken);
+        long refreshTtl = resolveRefreshTtlSeconds();
+        redisUtils.setEx(LoginKey.loginRefreshToken, refreshToken, session.toJSONString(), refreshTtl, TimeUnit.SECONDS);
+
+        Map<String, Object> result = new HashMap<>(2);
+        result.put(SysConf.TOKEN, newUuidToken);
+        result.put(REFRESH_TOKEN_FIELD, refreshToken);
+        return result;
+    }
+
+    private String issueRefreshToken(Long userId, String username, boolean isRemember, String uuidToken) {
+        String refreshToken = StringUtils.getUUID();
+        JSONObject session = new JSONObject();
+        session.put("userId", userId);
+        session.put(SESSION_USERNAME_FIELD, username);
+        session.put(SESSION_REMEMBER_FIELD, isRemember);
+        session.put(UUID_TOKEN_FIELD, uuidToken);
+        redisUtils.setEx(LoginKey.loginRefreshToken, refreshToken, session.toJSONString(),
+                resolveRefreshTtlSeconds(), TimeUnit.SECONDS);
+        return refreshToken;
+    }
+
+    private long resolveRefreshTtlSeconds() {
+        return audience.getIsRememberMeExpiresSecond() != null
+                ? audience.getIsRememberMeExpiresSecond()
+                : DEFAULT_REFRESH_TTL_SECONDS;
     }
 
     @Override

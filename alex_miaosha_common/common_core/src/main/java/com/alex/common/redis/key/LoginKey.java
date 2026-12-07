@@ -29,4 +29,6 @@ public class LoginKey extends BasePrefix {
     public static final LoginKey loginRefreshLock = new LoginKey("login:refresh_lock");
 
     public static final LoginKey loginCaptcha = new LoginKey("login:captcha");
+
+    public static final LoginKey loginRefreshToken = new LoginKey("login:refresh_token");
 }

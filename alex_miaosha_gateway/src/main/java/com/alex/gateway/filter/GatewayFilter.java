@@ -242,7 +242,7 @@ public class GatewayFilter implements GlobalFilter, Ordered {
 
         JsonObject message = new JsonObject();
         message.addProperty("success", false);
-        message.addProperty("code", 403);
+        message.addProperty("code", 401);
         message.addProperty("data", "请先登录！");
         byte[] bits = encryptionUtils.encryptByVersion(
                 JSONObject.toJSONString(message.toString()),
