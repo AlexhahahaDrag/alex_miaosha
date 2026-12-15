@@ -14,7 +14,7 @@ import java.util.Arrays;
 
 class FinanceBudgetAiServiceTest {
 
-    private final FinanceBudgetAiService financeBudgetAiService = new FinanceBudgetAiService();
+    private final FinanceBudgetAiService financeBudgetAiService = new FinanceBudgetAiService(null, null, null);
 
     @Test
     @DisplayName("AI预算测算：冷启动无流水时规则兜底三档推荐测试")

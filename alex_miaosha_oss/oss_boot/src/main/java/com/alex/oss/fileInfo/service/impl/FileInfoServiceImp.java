@@ -83,7 +83,8 @@ public class FileInfoServiceImp extends ServiceImpl<FileInfoMapper, FileInfo> im
     }
 
     @Override
-    public FileInfoVo queryFileInfo(Long id, Boolean isPublic) throws ServerException, InsufficientDataException, ErrorResponseException,
+    public FileInfoVo queryFileInfo(Long id, Boolean isPublic)
+            throws ServerException, InsufficientDataException, ErrorResponseException,
             IOException, NoSuchAlgorithmException, InvalidKeyException, InvalidResponseException, XmlParserException,
             InternalException {
         FileInfoVo fileInfoVo = fileInfoMapper.queryFileInfo(id);
@@ -96,7 +97,8 @@ public class FileInfoServiceImp extends ServiceImpl<FileInfoMapper, FileInfo> im
                 fileInfoVo.setPreUrl(url);
             }
             if (StringUtils.isNotBlank(fileInfoVo.getThumbnailUrl())) {
-                String thumbnailUrl = fileService.preview(fileInfoVo.getBucketName(), fileInfoVo.getThumbnailUrl(), isPublic);
+                String thumbnailUrl = fileService.preview(fileInfoVo.getBucketName(), fileInfoVo.getThumbnailUrl(),
+                        isPublic);
                 fileInfoVo.setPreThumbnailUrl(thumbnailUrl);
             }
         }
@@ -358,7 +360,6 @@ public class FileInfoServiceImp extends ServiceImpl<FileInfoMapper, FileInfo> im
         if (fileIdList == null || fileIdList.isEmpty()) {
             return Lists.newArrayList();
         }
-        @SuppressWarnings("null")
         LambdaQueryWrapper<FileInfo> query = Wrappers.<FileInfo>lambdaQuery().in(FileInfo::getId, fileIdList);
         List<FileInfo> fileInfos = fileInfoMapper.selectList(query);
         if (fileInfos == null || fileInfos.isEmpty()) {

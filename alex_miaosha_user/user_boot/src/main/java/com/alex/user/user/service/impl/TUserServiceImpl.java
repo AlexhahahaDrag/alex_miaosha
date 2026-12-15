@@ -42,6 +42,7 @@ import com.alex.user.user.service.TUserService;
 import com.alex.user.utils.jwt.Audience;
 import com.alex.user.utils.jwt.JwtTokenUtils;
 import com.alex.user.utils.security.SecurityUserFactory;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -701,7 +702,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
                 CompletableFuture<Void> updateAdminFuture = CompletableFuture.runAsync(
                         () -> redisUtils.setEx(LoginKey.loginAdmin,
                                 finalLoginIp + RedisConstants.SEGMENTATION + username,
-                                JSONObject.toJSONString(finalRedisUser,
+                                JSON.toJSONString(finalRedisUser,
                                         SerializerFeature.DisableCircularReferenceDetect),
                                 expiration, TimeUnit.SECONDS),
                         asyncTaskExecutor);
@@ -713,7 +714,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
 
                 CompletableFuture<Void> updateTokenFuture = CompletableFuture.runAsync(
                         () -> redisUtils.setEx(LoginKey.loginToken, finalBarToken,
-                                JSONObject.toJSONString(finalRedisUser,
+                                JSON.toJSONString(finalRedisUser,
                                         SerializerFeature.DisableCircularReferenceDetect),
                                 expiration, TimeUnit.SECONDS),
                         asyncTaskExecutor);
@@ -847,7 +848,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         } catch (Exception e) {
             log.error("并行写入用户 Redis 缓存失败", e);
             // 降级使用 FastJSON
-            String userJson = JSONObject.toJSONString(tUserVo, SerializerFeature.DisableCircularReferenceDetect);
+            String userJson = JSON.toJSONString(tUserVo, SerializerFeature.DisableCircularReferenceDetect);
             redisUtils.setEx(LoginKey.loginAdmin, ip + RedisConstants.SEGMENTATION + username, userJson, expiration,
                     TimeUnit.SECONDS);
             redisUtils.setEx(LoginKey.loginToken, userLogin.getToken(), userJson, expiration, TimeUnit.SECONDS);
@@ -1280,7 +1281,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         String newBarToken = audience.getTokenHead() + jwtToken;
 
         applyPermissionContext(userVo, userPermissionContextService.buildContext(userVo.getId(), false));
-        String userJson = JSONObject.toJSONString(userVo, SerializerFeature.DisableCircularReferenceDetect);
+        String userJson = JSON.toJSONString(userVo, SerializerFeature.DisableCircularReferenceDetect);
         redisUtils.setEx(LoginKey.loginUuid, newUuidToken, newBarToken, expiration, TimeUnit.SECONDS);
         redisUtils.setEx(LoginKey.loginToken, newBarToken, userJson, expiration, TimeUnit.SECONDS);
 

@@ -9,14 +9,13 @@ import com.alex.api.user.userInfo.vo.TUserVo;
 import com.alex.base.common.Result;
 import com.alex.base.constants.SysConf;
 import com.alex.common.utils.date.DateUtils;
-import com.alex.finance.dict.service.DictInfoService;
 import com.alex.finance.finance.mapper.FinanceInfoMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -39,17 +38,16 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FinanceBudgetAiService {
 
-    @Autowired(required = false)
-    private AiAnalyzeApi aiAnalyzeApi;
+    private static final String DEFAULT_TARGET_GOAL = "适度平衡";
+    private static final String SCOPE_ALL = "all";
+    private static final String SCOPE_CUSTOM = "custom";
+    private static final String DEFAULT_AMOUNT = "2000.00";
+    private static final String KEY_CATEGORY_CODES = "categoryCodes";
+    private static final String KEY_RECOMMENDED_CATEGORY_CODES = "recommendedCategoryCodes";
 
-    @Autowired(required = false)
-    private FinanceInfoMapper financeInfoMapper;
-
-    @Autowired(required = false)
-    private DictInfoService dictInfoService;
-
-    @Autowired(required = false)
-    private UserUtils userUtils;
+    private final AiAnalyzeApi aiAnalyzeApi;
+    private final FinanceInfoMapper financeInfoMapper;
+    private final UserUtils userUtils;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -59,14 +57,15 @@ public class FinanceBudgetAiService {
      * AI 智能预算测算与画像推荐
      */
     public FinanceBudgetAiRecommendVo recommendBudget(FinanceBudgetAiRecommendReq req) {
-        String targetMonth = resolveTargetMonth(req != null ? req.getBudgetMonth() : null);
-        Long belongTo = resolveBelongTo(req != null ? req.getBelongTo() : null);
+        String targetMonth = resolveTargetMonth(req == null ? null : req.getBudgetMonth());
+        Long belongTo = resolveBelongTo(req == null ? null : req.getBelongTo());
 
         // 1. 统计近 3 个月历史日常消费基准
         HistoricalExpenseProfile profile = analyzeHistoricalExpenses(targetMonth, belongTo);
 
         // 2. 构造基础兜底推荐模型 (保证 100% 规则引擎可用性)
-        FinanceBudgetAiRecommendVo fallbackVo = buildFallbackRecommend(targetMonth, profile, req != null ? req.getTargetGoal() : null);
+        String targetGoal = req == null ? null : req.getTargetGoal();
+        FinanceBudgetAiRecommendVo fallbackVo = buildFallbackRecommend(targetMonth, profile, targetGoal);
 
         if (aiAnalyzeApi == null) {
             return fallbackVo;
@@ -78,101 +77,16 @@ public class FinanceBudgetAiService {
             ctx.put("budgetMonth", targetMonth);
             ctx.put("historyMonthlyAvg", profile.getMonthlyAverage());
             ctx.put("topCategories", profile.getTopCategorySummary());
-            ctx.put("targetGoal", req != null ? req.getTargetGoal() : "适度平衡");
-
-            String prompt = String.format(
-                    "作为家庭与个人理财智能规划专家，请根据用户的历史消费数据，为【%s】月份的日常零花钱预算提供科学测算推荐：\n" +
-                    "- 历史月均支出基准：%s 元\n" +
-                    "- 高频支出品类分布：%s\n" +
-                    "- 偏好目标：%s\n" +
-                    "请以标准 JSON 格式输出，包含以下字段：\n" +
-                    "- moderateAmount: 适度型推荐金额（数字，基准合理缓冲）\n" +
-                    "- conservativeAmount: 节约型推荐金额（数字，收紧弹性支出）\n" +
-                    "- flexibleAmount: 宽松型推荐金额（数字，更充裕的预算）\n" +
-                    "- recommendedAmount: 主推建议预算金额（数字）\n" +
-                    "- recommendedScopeMode: 建议统计范畴（'all' 或 'custom'）\n" +
-                    "- recommendedCategoryCodes: 重点管控分类列表（字符串数组）\n" +
-                    "- reasoning: 测算推导理由（简明扼要中文分析）\n" +
-                    "- healthAdvice: 消费健康诊断与建议（包含预估日均支出建议）\n" +
-                    "只需返回纯JSON字符串，不要包含markdown格式标记。",
-                    targetMonth,
-                    profile.getMonthlyAverage().setScale(2, RoundingMode.HALF_UP),
-                    profile.getTopCategorySummary(),
-                    (req != null && StringUtils.isNotBlank(req.getTargetGoal())) ? req.getTargetGoal() : "适度平衡"
-            );
+            ctx.put("targetGoal", StringUtils.isNotBlank(targetGoal) ? targetGoal : DEFAULT_TARGET_GOAL);
 
             AiAnalyzeReq aiReq = new AiAnalyzeReq();
             aiReq.setBizType("finance-budget-ai-recommend");
-            aiReq.setContent(prompt);
+            aiReq.setContent(buildRecommendPrompt(targetMonth, profile, targetGoal));
             aiReq.setContext(ctx);
 
             Result<AiAnalyzeResp> result = aiAnalyzeApi.chat(aiReq);
             if (result != null && result.getData() != null && StringUtils.isNotBlank(result.getData().getSummary())) {
-                String text = cleanJsonMarkdown(result.getData().getSummary());
-                JsonNode root = objectMapper.readTree(text);
-                if (root != null) {
-                    FinanceBudgetAiRecommendVo aiVo = FinanceBudgetAiRecommendVo.builder()
-                            .budgetMonth(targetMonth)
-                            .historyMonthlyAverage(profile.getMonthlyAverage())
-                            .isFallback(false)
-                            .build();
-
-                    if (root.hasNonNull("recommendedAmount")) {
-                        aiVo.setRecommendedAmount(new BigDecimal(root.get("recommendedAmount").asText()));
-                    } else {
-                        aiVo.setRecommendedAmount(fallbackVo.getRecommendedAmount());
-                    }
-
-                    if (root.hasNonNull("moderateAmount")) {
-                        aiVo.setModerateAmount(new BigDecimal(root.get("moderateAmount").asText()));
-                    } else {
-                        aiVo.setModerateAmount(fallbackVo.getModerateAmount());
-                    }
-
-                    if (root.hasNonNull("conservativeAmount")) {
-                        aiVo.setConservativeAmount(new BigDecimal(root.get("conservativeAmount").asText()));
-                    } else {
-                        aiVo.setConservativeAmount(fallbackVo.getConservativeAmount());
-                    }
-
-                    if (root.hasNonNull("flexibleAmount")) {
-                        aiVo.setFlexibleAmount(new BigDecimal(root.get("flexibleAmount").asText()));
-                    } else {
-                        aiVo.setFlexibleAmount(fallbackVo.getFlexibleAmount());
-                    }
-
-                    if (root.hasNonNull("recommendedScopeMode")) {
-                        aiVo.setRecommendedScopeMode(root.get("recommendedScopeMode").asText());
-                    } else {
-                        aiVo.setRecommendedScopeMode(fallbackVo.getRecommendedScopeMode());
-                    }
-
-                    if (root.hasNonNull("recommendedCategoryCodes") && root.get("recommendedCategoryCodes").isArray()) {
-                        List<String> cats = new ArrayList<>();
-                        for (JsonNode n : root.get("recommendedCategoryCodes")) {
-                            cats.add(n.asText());
-                        }
-                        aiVo.setRecommendedCategoryCodes(!cats.isEmpty() ? cats : fallbackVo.getRecommendedCategoryCodes());
-                    } else {
-                        aiVo.setRecommendedCategoryCodes(fallbackVo.getRecommendedCategoryCodes());
-                    }
-
-                    if (root.hasNonNull("reasoning")) {
-                        aiVo.setReasoning(root.get("reasoning").asText());
-                    } else {
-                        aiVo.setReasoning(fallbackVo.getReasoning());
-                    }
-
-                    if (root.hasNonNull("healthAdvice")) {
-                        aiVo.setHealthAdvice(root.get("healthAdvice").asText());
-                    } else {
-                        aiVo.setHealthAdvice(fallbackVo.getHealthAdvice());
-                    }
-
-                    aiVo.setDailyLimitSuggest(fallbackVo.getDailyLimitSuggest());
-
-                    return aiVo;
-                }
+                return parseRecommendResponse(result.getData().getSummary(), targetMonth, profile, fallbackVo);
             }
         } catch (Exception ex) {
             log.warn("FinanceBudgetAiService recommend degraded to fallback: {}", ex.getMessage());
@@ -181,11 +95,108 @@ public class FinanceBudgetAiService {
         return fallbackVo;
     }
 
+    private String buildRecommendPrompt(String targetMonth, HistoricalExpenseProfile profile, String targetGoal) {
+        String goal = StringUtils.isNotBlank(targetGoal) ? targetGoal : DEFAULT_TARGET_GOAL;
+        return String.format("""
+                作为家庭与个人理财智能规划专家，请根据用户的历史消费数据，为【%s】月份的日常零花钱预算提供科学测算推荐：
+                - 历史月均支出基准：%s 元
+                - 高频支出品类分布：%s
+                - 偏好目标：%s
+                请以标准 JSON 格式输出，包含以下字段：
+                - moderateAmount: 适度型推荐金额（数字，基准合理缓冲）
+                - conservativeAmount: 节约型推荐金额（数字，收紧弹性支出）
+                - flexibleAmount: 宽松型推荐金额（数字，更充裕的预算）
+                - recommendedAmount: 主推建议预算金额（数字）
+                - recommendedScopeMode: 建议统计范畴（'all' 或 'custom'）
+                - recommendedCategoryCodes: 重点管控分类列表（字符串数组）
+                - reasoning: 测算推导理由（简明扼要中文分析）
+                - healthAdvice: 消费健康诊断与建议（包含预估日均支出建议）
+                只需返回纯JSON字符串，不要包含markdown格式标记。""",
+                targetMonth,
+                profile.getMonthlyAverage().setScale(2, RoundingMode.HALF_UP),
+                profile.getTopCategorySummary(),
+                goal);
+    }
+
+    private FinanceBudgetAiRecommendVo parseRecommendResponse(String summary, String targetMonth,
+            HistoricalExpenseProfile profile, FinanceBudgetAiRecommendVo fallbackVo) throws JsonProcessingException {
+        JsonNode root = objectMapper.readTree(cleanJsonMarkdown(summary));
+        if (root == null) {
+            return fallbackVo;
+        }
+
+        FinanceBudgetAiRecommendVo aiVo = FinanceBudgetAiRecommendVo.builder()
+                .budgetMonth(targetMonth)
+                .historyMonthlyAverage(profile.getMonthlyAverage())
+                .isFallback(false)
+                .build();
+
+        applyRecommendAmounts(root, aiVo, fallbackVo);
+        applyRecommendStrings(root, aiVo, fallbackVo);
+        applyRecommendCategories(root, aiVo, fallbackVo);
+        aiVo.setDailyLimitSuggest(fallbackVo.getDailyLimitSuggest());
+
+        return aiVo;
+    }
+
+    private void applyRecommendAmounts(JsonNode root, FinanceBudgetAiRecommendVo aiVo, FinanceBudgetAiRecommendVo fallbackVo) {
+        if (root.hasNonNull("recommendedAmount")) {
+            aiVo.setRecommendedAmount(new BigDecimal(root.get("recommendedAmount").asText()));
+        } else {
+            aiVo.setRecommendedAmount(fallbackVo.getRecommendedAmount());
+        }
+        if (root.hasNonNull("moderateAmount")) {
+            aiVo.setModerateAmount(new BigDecimal(root.get("moderateAmount").asText()));
+        } else {
+            aiVo.setModerateAmount(fallbackVo.getModerateAmount());
+        }
+        if (root.hasNonNull("conservativeAmount")) {
+            aiVo.setConservativeAmount(new BigDecimal(root.get("conservativeAmount").asText()));
+        } else {
+            aiVo.setConservativeAmount(fallbackVo.getConservativeAmount());
+        }
+        if (root.hasNonNull("flexibleAmount")) {
+            aiVo.setFlexibleAmount(new BigDecimal(root.get("flexibleAmount").asText()));
+        } else {
+            aiVo.setFlexibleAmount(fallbackVo.getFlexibleAmount());
+        }
+    }
+
+    private void applyRecommendStrings(JsonNode root, FinanceBudgetAiRecommendVo aiVo, FinanceBudgetAiRecommendVo fallbackVo) {
+        if (root.hasNonNull("recommendedScopeMode")) {
+            aiVo.setRecommendedScopeMode(root.get("recommendedScopeMode").asText());
+        } else {
+            aiVo.setRecommendedScopeMode(fallbackVo.getRecommendedScopeMode());
+        }
+        if (root.hasNonNull("reasoning")) {
+            aiVo.setReasoning(root.get("reasoning").asText());
+        } else {
+            aiVo.setReasoning(fallbackVo.getReasoning());
+        }
+        if (root.hasNonNull("healthAdvice")) {
+            aiVo.setHealthAdvice(root.get("healthAdvice").asText());
+        } else {
+            aiVo.setHealthAdvice(fallbackVo.getHealthAdvice());
+        }
+    }
+
+    private void applyRecommendCategories(JsonNode root, FinanceBudgetAiRecommendVo aiVo, FinanceBudgetAiRecommendVo fallbackVo) {
+        if (root.hasNonNull(KEY_RECOMMENDED_CATEGORY_CODES) && root.get(KEY_RECOMMENDED_CATEGORY_CODES).isArray()) {
+            List<String> cats = new ArrayList<>();
+            for (JsonNode n : root.get(KEY_RECOMMENDED_CATEGORY_CODES)) {
+                cats.add(n.asText());
+            }
+            aiVo.setRecommendedCategoryCodes(cats.isEmpty() ? fallbackVo.getRecommendedCategoryCodes() : cats);
+        } else {
+            aiVo.setRecommendedCategoryCodes(fallbackVo.getRecommendedCategoryCodes());
+        }
+    }
+
     /**
      * AI 自然语言一句话预算指令解析
      */
     public FinanceBudgetAiParseVo parseBudgetCommand(FinanceBudgetAiParseReq req) {
-        String targetMonth = resolveTargetMonth(req != null ? req.getBudgetMonth() : null);
+        String targetMonth = resolveTargetMonth(req == null ? null : req.getBudgetMonth());
         String text = (req != null && StringUtils.isNotBlank(req.getText())) ? req.getText().trim() : "";
 
         // 1. 规则引擎构建基础降级结果
@@ -201,76 +212,91 @@ public class FinanceBudgetAiService {
             ctx.put("text", text);
             ctx.put("budgetMonth", targetMonth);
 
-            String prompt = String.format(
-                    "请解析用户的零花钱/日常预算自然语言配置指令：\n" +
-                    "用户输入：%s\n" +
-                    "请以标准 JSON 格式输出，包含以下字段：\n" +
-                    "- budgetAmount: 提取的月度预算金额（数字，若提及'不设上限'/'无限制'则为0，未提及金额则为null）\n" +
-                    "- scopeMode: 统计范畴（'all':全量日常消费，'custom':指定专属分类）\n" +
-                    "- categoryCodes: 匹配到的具体消费分类列表（字符串数组，如['餐饮美食', '交通出行']）\n" +
-                    "- incomeAndExpenses: 收支方向（'expense':支出, 'income':收入，通常为'expense'）\n" +
-                    "- parseSummary: 友好的中文解析摘要说明\n" +
-                    "只需返回纯JSON字符串，不要包含markdown格式标记。",
-                    text
-            );
-
             AiAnalyzeReq aiReq = new AiAnalyzeReq();
             aiReq.setBizType("finance-budget-ai-parse");
-            aiReq.setContent(prompt);
+            aiReq.setContent(buildParsePrompt(text));
             aiReq.setContext(ctx);
 
             Result<AiAnalyzeResp> result = aiAnalyzeApi.chat(aiReq);
             if (result != null && result.getData() != null && StringUtils.isNotBlank(result.getData().getSummary())) {
-                String clean = cleanJsonMarkdown(result.getData().getSummary());
-                JsonNode root = objectMapper.readTree(clean);
-                if (root != null) {
-                    FinanceBudgetAiParseVo aiVo = FinanceBudgetAiParseVo.builder()
-                            .isFallback(false)
-                            .incomeAndExpenses("expense")
-                            .build();
-
-                    if (root.hasNonNull("budgetAmount")) {
-                        aiVo.setBudgetAmount(new BigDecimal(root.get("budgetAmount").asText()));
-                    } else {
-                        aiVo.setBudgetAmount(fallbackVo.getBudgetAmount());
-                    }
-
-                    if (root.hasNonNull("scopeMode")) {
-                        aiVo.setScopeMode(root.get("scopeMode").asText());
-                    } else {
-                        aiVo.setScopeMode(fallbackVo.getScopeMode());
-                    }
-
-                    if (root.hasNonNull("incomeAndExpenses")) {
-                        aiVo.setIncomeAndExpenses(root.get("incomeAndExpenses").asText());
-                    } else {
-                        aiVo.setIncomeAndExpenses(fallbackVo.getIncomeAndExpenses());
-                    }
-
-                    if (root.hasNonNull("categoryCodes") && root.get("categoryCodes").isArray()) {
-                        List<String> cats = new ArrayList<>();
-                        for (JsonNode n : root.get("categoryCodes")) {
-                            cats.add(n.asText());
-                        }
-                        aiVo.setCategoryCodes(!cats.isEmpty() ? cats : fallbackVo.getCategoryCodes());
-                    } else {
-                        aiVo.setCategoryCodes(fallbackVo.getCategoryCodes());
-                    }
-
-                    if (root.hasNonNull("parseSummary")) {
-                        aiVo.setParseSummary(root.get("parseSummary").asText());
-                    } else {
-                        aiVo.setParseSummary(fallbackVo.getParseSummary());
-                    }
-
-                    return aiVo;
-                }
+                return parseParseResponse(result.getData().getSummary(), fallbackVo);
             }
         } catch (Exception ex) {
             log.warn("FinanceBudgetAiService parse degraded to fallback: {}", ex.getMessage());
         }
 
         return fallbackVo;
+    }
+
+    private String buildParsePrompt(String text) {
+        return String.format("""
+                请解析用户的零花钱/日常预算自然语言配置指令：
+                用户输入：%s
+                请以标准 JSON 格式输出，包含以下字段：
+                - budgetAmount: 提取的月度预算金额（数字，若提及'不设上限'/'无限制'则为0，未提及金额则为null）
+                - scopeMode: 统计范畴（'all':全量日常消费，'custom':指定专属分类）
+                - categoryCodes: 匹配到的具体消费分类列表（字符串数组，如['餐饮美食', '交通出行']）
+                - incomeAndExpenses: 收支方向（'expense':支出, 'income':收入，通常为'expense'）
+                - parseSummary: 友好的中文解析摘要说明
+                只需返回纯JSON字符串，不要包含markdown格式标记。""",
+                text);
+    }
+
+    private FinanceBudgetAiParseVo parseParseResponse(String summary, FinanceBudgetAiParseVo fallbackVo)
+            throws JsonProcessingException {
+        JsonNode root = objectMapper.readTree(cleanJsonMarkdown(summary));
+        if (root == null) {
+            return fallbackVo;
+        }
+
+        FinanceBudgetAiParseVo aiVo = FinanceBudgetAiParseVo.builder()
+                .isFallback(false)
+                .incomeAndExpenses(SysConf.EXPENSE_STATUS)
+                .build();
+
+        applyParseAmount(root, aiVo, fallbackVo);
+        applyParseStrings(root, aiVo, fallbackVo);
+        applyParseCategories(root, aiVo, fallbackVo);
+
+        return aiVo;
+    }
+
+    private void applyParseAmount(JsonNode root, FinanceBudgetAiParseVo aiVo, FinanceBudgetAiParseVo fallbackVo) {
+        if (root.hasNonNull("budgetAmount")) {
+            aiVo.setBudgetAmount(new BigDecimal(root.get("budgetAmount").asText()));
+        } else {
+            aiVo.setBudgetAmount(fallbackVo.getBudgetAmount());
+        }
+    }
+
+    private void applyParseStrings(JsonNode root, FinanceBudgetAiParseVo aiVo, FinanceBudgetAiParseVo fallbackVo) {
+        if (root.hasNonNull("scopeMode")) {
+            aiVo.setScopeMode(root.get("scopeMode").asText());
+        } else {
+            aiVo.setScopeMode(fallbackVo.getScopeMode());
+        }
+        if (root.hasNonNull("incomeAndExpenses")) {
+            aiVo.setIncomeAndExpenses(root.get("incomeAndExpenses").asText());
+        } else {
+            aiVo.setIncomeAndExpenses(fallbackVo.getIncomeAndExpenses());
+        }
+        if (root.hasNonNull("parseSummary")) {
+            aiVo.setParseSummary(root.get("parseSummary").asText());
+        } else {
+            aiVo.setParseSummary(fallbackVo.getParseSummary());
+        }
+    }
+
+    private void applyParseCategories(JsonNode root, FinanceBudgetAiParseVo aiVo, FinanceBudgetAiParseVo fallbackVo) {
+        if (root.hasNonNull(KEY_CATEGORY_CODES) && root.get(KEY_CATEGORY_CODES).isArray()) {
+            List<String> cats = new ArrayList<>();
+            for (JsonNode n : root.get(KEY_CATEGORY_CODES)) {
+                cats.add(n.asText());
+            }
+            aiVo.setCategoryCodes(cats.isEmpty() ? fallbackVo.getCategoryCodes() : cats);
+        } else {
+            aiVo.setCategoryCodes(fallbackVo.getCategoryCodes());
+        }
     }
 
     /**
@@ -292,7 +318,7 @@ public class FinanceBudgetAiService {
         } else {
             // 冷启动预设档位
             moderate = new BigDecimal("3000.00");
-            conservative = new BigDecimal("2000.00");
+            conservative = new BigDecimal(DEFAULT_AMOUNT);
             flexible = new BigDecimal("5000.00");
         }
 
@@ -311,8 +337,8 @@ public class FinanceBudgetAiService {
         }
 
         String scopeMode = (hasHistory && !profile.getTopCategories().isEmpty() && profile.getTopRatio() >= 0.6)
-                ? "custom"
-                : "all";
+                ? SCOPE_CUSTOM
+                : SCOPE_ALL;
 
         String reasoning;
         if (hasHistory) {
@@ -355,8 +381,8 @@ public class FinanceBudgetAiService {
         if (StringUtils.isBlank(text)) {
             return FinanceBudgetAiParseVo.builder()
                     .budgetAmount(new BigDecimal("3000.00"))
-                    .scopeMode("all")
-                    .incomeAndExpenses("expense")
+                    .scopeMode(SCOPE_ALL)
+                    .incomeAndExpenses(SysConf.EXPENSE_STATUS)
                     .categoryCodes(Collections.emptyList())
                     .parseSummary("未输入明确内容，已默认填入标准日常预算 ¥3,000")
                     .isFallback(true)
@@ -376,7 +402,7 @@ public class FinanceBudgetAiService {
             }
         }
         if (amount == null) {
-            amount = new BigDecimal("2000.00");
+            amount = new BigDecimal(DEFAULT_AMOUNT);
         }
 
         List<String> matchedCategories = new ArrayList<>();
@@ -391,8 +417,8 @@ public class FinanceBudgetAiService {
         }
 
         boolean isCustom = !matchedCategories.isEmpty() || text.contains("只管") || text.contains("自选") || text.contains("仅限");
-        String scopeMode = isCustom ? "custom" : "all";
-        String direction = (text.contains("收入") || text.contains("进账")) ? "income" : "expense";
+        String scopeMode = isCustom ? SCOPE_CUSTOM : SCOPE_ALL;
+        String direction = (text.contains("收入") || text.contains("进账")) ? SysConf.INCOME_STATUS : SysConf.EXPENSE_STATUS;
 
         String summary;
         if (amount.compareTo(BigDecimal.ZERO) == 0) {
@@ -478,7 +504,7 @@ public class FinanceBudgetAiService {
 
     private BigDecimal roundToHundred(BigDecimal val) {
         if (val == null || val.compareTo(BigDecimal.ZERO) <= 0) {
-            return new BigDecimal("2000.00");
+            return new BigDecimal(DEFAULT_AMOUNT);
         }
         long num = val.setScale(0, RoundingMode.HALF_UP).longValue();
         long rounded = Math.round(num / 100.0) * 100;

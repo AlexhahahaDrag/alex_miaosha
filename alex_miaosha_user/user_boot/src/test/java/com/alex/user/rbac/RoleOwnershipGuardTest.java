@@ -15,7 +15,6 @@ import com.alex.user.roleInfo.service.impl.RoleInfoServiceImp;
 import com.alex.user.roleOrgInfo.service.RoleOrgInfoService;
 import com.alex.user.rolePermissionInfo.service.RolePermissionInfoService;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -96,7 +95,8 @@ public class RoleOwnershipGuardTest {
                 when(roleInfoMapper.selectCount(any())).thenReturn(0L);
                 when(roleInfoMapper.updateById(any(RoleInfo.class))).thenReturn(1);
 
-                assertDoesNotThrow(() -> service.updateRoleInfo(targetRole(200L)));
+                RoleInfoVo target = targetRole(200L);
+                assertDoesNotThrow(() -> service.updateRoleInfo(target));
                 verify(roleInfoMapper).updateById(any(RoleInfo.class));
         }
 
@@ -118,7 +118,8 @@ public class RoleOwnershipGuardTest {
                 when(roleInfoMapper.selectCount(any())).thenReturn(0L);
                 when(roleInfoMapper.updateById(any(RoleInfo.class))).thenReturn(1);
 
-                assertDoesNotThrow(() -> service.updateRoleInfo(targetRole(200L)));
+                RoleInfoVo target = targetRole(200L);
+                assertDoesNotThrow(() -> service.updateRoleInfo(target));
                 verify(roleInfoMapper, never()).queryRoleInfo(any());
                 verify(roleInfoMapper).updateById(any(RoleInfo.class));
         }
@@ -185,8 +186,9 @@ public class RoleOwnershipGuardTest {
                 // I1: 登录上下文不可用时必须 fail-closed，不能默认放行
                 when(userUtils.getLoginUser()).thenReturn(null);
 
+                RoleInfoVo target = targetRole(200L);
                 SystemException ex = assertThrows(SystemException.class,
-                                () -> service.updateRoleInfo(targetRole(200L)),
+                                () -> service.updateRoleInfo(target),
                                 "I1: null login context must fail-closed");
                 assertTrue(ex.getMsg() != null && ex.getMsg().contains("无权"),
                                 "exception message must contain 无权, actual=" + ex.getMsg());
@@ -199,7 +201,7 @@ public class RoleOwnershipGuardTest {
                 when(roleInfoMapper.queryRoleInfo("200")).thenReturn(visible);
                 when(permissionInfoService.getList(null)).thenReturn(Collections.emptyList());
                 when(rolePermissionInfoService.getList(any())).thenReturn(Collections.emptyList());
-                when(roleUserInfoService.list(any(Wrapper.class))).thenReturn(Collections.emptyList());
+                when(roleUserInfoService.list(any())).thenReturn(Collections.emptyList());
                 when(roleOrgInfoService.listValidByRoleId(200L)).thenReturn(Collections.emptyList());
 
                 service.queryRoleInfo("200");
