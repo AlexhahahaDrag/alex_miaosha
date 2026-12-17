@@ -19,13 +19,13 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * description:  用户登录表restApi
- * author:       alex
- * createDate:   2023-02-16 14:11:55
- * version:      1.0.0
+ * description: 用户登录表restApi
+ * author: alex
+ * createDate: 2023-02-16 14:11:55
+ * version: 1.0.0
  */
 @ApiSort(20)
-@Api(value = "用户登录表相关接口", tags = {"用户登录表相关接口"})
+@Api(value = "用户登录表相关接口", tags = { "用户登录表相关接口" })
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("${api.version:/api/v1}/userLoginInfo")
@@ -40,11 +40,10 @@ public class TUserLoginController {
     @ApiImplicitParams({
             @ApiImplicitParam(value = "页码", name = "pageNum", dataTypeClass = Integer.class),
             @ApiImplicitParam(value = "每页大小", name = "pageSize", dataTypeClass = Integer.class),
-            @ApiImplicitParam(value = "查询条件", name = "tUserLoginVo", dataTypeClass = TUserLoginVo.class)}
-    )
+            @ApiImplicitParam(value = "查询条件", name = "tUserLoginVo", dataTypeClass = TUserLoginVo.class) })
     public Result<Page<TUserLoginVo>> getPage(@RequestParam(value = "pageNum", required = false) Long pageNum,
-                                                @RequestParam(value = "pageSize", required = false) Long pageSize,
-                                                @RequestBody(required = false) TUserLoginVo tUserLoginVo) {
+            @RequestParam(value = "pageSize", required = false) Long pageSize,
+            @RequestBody(required = false) TUserLoginVo tUserLoginVo) {
         return Result.success(tUserLoginService.getPage(pageNum, pageSize, tUserLoginVo));
     }
 
@@ -61,7 +60,7 @@ public class TUserLoginController {
     @ApiOperationSupport(order = 30, author = "alex")
     @ApiOperation(value = "新增用户登录表", notes = "新增用户登录表", response = Result.class)
     @PostMapping
-    public Result<Boolean> add(@Validated({Insert.class}) @RequestBody TUserLoginVo tUserLoginVo) {
+    public Result<Boolean> add(@Validated({ Insert.class }) @RequestBody TUserLoginVo tUserLoginVo) {
         return Result.success(tUserLoginService.addTUserLogin(tUserLoginVo));
     }
 
@@ -69,7 +68,7 @@ public class TUserLoginController {
     @ApiOperationSupport(order = 40, author = "alex")
     @ApiOperation(value = "修改用户登录表", notes = "修改用户登录表", response = Result.class)
     @PutMapping
-    public Result<Boolean> update(@Validated({Update.class}) @RequestBody TUserLoginVo tUserLoginVo) {
+    public Result<Boolean> update(@Validated({ Update.class }) @RequestBody TUserLoginVo tUserLoginVo) {
         return Result.success(tUserLoginService.updateTUserLogin(tUserLoginVo));
     }
 

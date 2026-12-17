@@ -15,6 +15,8 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +46,7 @@ public class RoleUserInfoServiceImp extends ServiceImpl<RoleUserInfoMapper, Role
 
     // RBAC-BE-RELATION-002: assign 成功后主动失效受影响用户的 permission_context 缓存
     private final PermissionContextCacheService permissionContextCacheService;
+
     // RBAC-BE-RELATION-004: 与 OrgUserInfoServiceImp 对称，每个用户最多保留最近 N 条失效历史行
     private static final int MAX_INACTIVE_HISTORY = 5;
 
@@ -160,7 +163,7 @@ public class RoleUserInfoServiceImp extends ServiceImpl<RoleUserInfoMapper, Role
                 .skip(MAX_INACTIVE_HISTORY)
                 .map(RoleUserInfo::getId)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .toList();
         if (!staleIds.isEmpty()) {
             roleUserInfoMapper.deleteByIds(staleIds);
         }
@@ -187,7 +190,7 @@ public class RoleUserInfoServiceImp extends ServiceImpl<RoleUserInfoMapper, Role
             roleUserInfo.setRoleId(String.valueOf(roleId));
             roleUserInfo.setStatus(SysConf.VALID_STATUS);
             return roleUserInfo;
-        }).collect(Collectors.toList());
+        }).toList();
         if (!saveBatch(newAssignments)) {
             throw new SystemException(ResultEnum.SYSTEM_ERROR, "角色用户新关系保存失败:");
         }
@@ -215,7 +218,6 @@ public class RoleUserInfoServiceImp extends ServiceImpl<RoleUserInfoMapper, Role
         }
         return previousUserIds;
     }
-
 
     @Override
     public List<RoleInfoVo> getRoleInfoList(Long userId, boolean hasPermission) {

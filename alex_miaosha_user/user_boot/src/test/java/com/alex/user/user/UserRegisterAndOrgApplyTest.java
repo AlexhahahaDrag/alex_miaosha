@@ -329,7 +329,9 @@ public class UserRegisterAndOrgApplyTest {
         OrgUserInfoServiceImp orgUserService = new OrgUserInfoServiceImp(
                 orgUserInfoMapper,
                 noOpTransactionTemplate(),
-                permissionContextCacheService
+                permissionContextCacheService,
+                orgInfoMapper,
+                userUtils
         ) {
             @Override
             protected List<OrgUserInfo> listPendingApplicationsByUserAndOrg(Long userId, Long orgId) {
@@ -365,8 +367,6 @@ public class UserRegisterAndOrgApplyTest {
         RoleInfoVo adminRole = new RoleInfoVo();
         adminRole.setRoleCode(RbacRoleCodes.ADMIN);
         adminUser.setRoleInfoVoList(Collections.singletonList(adminRole));
-        orgUserService.setUserUtils(userUtils);
-        orgUserService.setOrgInfoMapper(orgInfoMapper);
         when(userUtils.getLoginUser()).thenReturn(adminUser);
         when(orgInfoMapper.queryOrgInfo("9001")).thenReturn(visibleOrg);
 
@@ -392,10 +392,10 @@ public class UserRegisterAndOrgApplyTest {
         OrgUserInfoServiceImp orgUserService = new OrgUserInfoServiceImp(
                 orgUserInfoMapper,
                 noOpTransactionTemplate(),
-                permissionContextCacheService
+                permissionContextCacheService,
+                orgInfoMapper,
+                userUtils
         );
-        orgUserService.setUserUtils(userUtils);
-        orgUserService.setOrgInfoMapper(orgInfoMapper);
 
         TUserVo otherAdmin = new TUserVo();
         otherAdmin.setId(2L);

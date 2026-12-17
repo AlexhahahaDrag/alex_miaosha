@@ -321,7 +321,7 @@ public class MenuInfoServiceImp extends ServiceImpl<MenuInfoMapper, MenuInfo> im
         List<String> idArr = Arrays.stream(ids.split(","))
                 .map(String::trim)
                 .filter(id -> !StringUtils.isEmpty(id))
-                .collect(Collectors.toList());
+                .toList();
         if (idArr.isEmpty()) {
             return true;
         }
@@ -329,7 +329,7 @@ public class MenuInfoServiceImp extends ServiceImpl<MenuInfoMapper, MenuInfo> im
         for (String menuId : idArr) {
             assertMenuAccessible(Long.valueOf(menuId));
         }
-        List<Long> parentIds = idArr.stream().map(Long::valueOf).collect(Collectors.toList());
+        List<Long> parentIds = idArr.stream().map(Long::valueOf).toList();
         long childMenuCount = this.count(Wrappers.<MenuInfo>lambdaQuery()
                 .in(MenuInfo::getParentId, parentIds)
                 .eq(MenuInfo::getIsDelete, 0));

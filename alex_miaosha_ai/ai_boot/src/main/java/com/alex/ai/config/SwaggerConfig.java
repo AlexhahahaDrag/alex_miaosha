@@ -20,7 +20,6 @@ import springfox.documentation.spring.web.plugins.WebMvcRequestHandlerProvider;
 
 import java.lang.reflect.Field;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * AI Swagger / OpenAPI 配置（Knife4j + Apifox 导入用）。
@@ -72,7 +71,7 @@ public class SwaggerConfig {
             private <T extends RequestMappingInfoHandlerMapping> void customizeSpringfoxHandlerMappings(List<T> mappings) {
                 List<T> copy = mappings.stream()
                         .filter(mapping -> mapping.getPatternParser() == null)
-                        .collect(Collectors.toList());
+                        .toList();
                 mappings.clear();
                 mappings.addAll(copy);
             }

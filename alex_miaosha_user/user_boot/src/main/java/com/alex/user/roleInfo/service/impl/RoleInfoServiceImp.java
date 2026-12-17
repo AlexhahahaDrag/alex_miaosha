@@ -160,7 +160,7 @@ public class RoleInfoServiceImp extends ServiceImpl<RoleInfoMapper, RoleInfo> im
         List<String> idArr = Arrays.stream(ids.split(","))
                 .map(String::trim)
                 .filter(id -> !StringUtils.isEmpty(id))
-                .collect(Collectors.toList());
+                .toList();
         if (idArr.isEmpty()) {
             return true;
         }
@@ -425,7 +425,7 @@ public class RoleInfoServiceImp extends ServiceImpl<RoleInfoMapper, RoleInfo> im
         List<Long> normalized = orgIds == null ? Collections.emptyList()
                 : orgIds.stream()
                         .filter(Objects::nonNull)
-                        .collect(Collectors.toList());
+                        .toList();
         if (requireNonEmpty && normalized.isEmpty()) {
             throw new SystemException(ResultEnum.PARAM_ERROR, "创建角色必须绑定机构");
         }

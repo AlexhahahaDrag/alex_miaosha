@@ -102,7 +102,7 @@ public class OrgUserHistoryPruneTest {
         private final List<OrgUserInfo> invalidHistory;
 
         private PruneTestableOrgUserInfoService(OrgUserInfoMapper mapper, List<OrgUserInfo> invalidHistory) {
-            super(mapper, noOpTransactionTemplate(), noOpCache());
+            super(mapper, noOpTransactionTemplate(), noOpCache(), null, null);
             this.invalidHistory = invalidHistory;
         }
 

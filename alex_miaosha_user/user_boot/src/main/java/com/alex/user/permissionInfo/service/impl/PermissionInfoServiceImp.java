@@ -133,7 +133,7 @@ public class PermissionInfoServiceImp extends ServiceImpl<PermissionInfoMapper, 
         List<String> idArr = Arrays.stream(ids.split(","))
                 .map(String::trim)
                 .filter(id -> !StringUtils.isEmpty(id))
-                .collect(Collectors.toList());
+                .toList();
         if (idArr.isEmpty()) {
             return true;
         }
@@ -206,7 +206,11 @@ public class PermissionInfoServiceImp extends ServiceImpl<PermissionInfoMapper, 
                 .collect(Collectors.groupingBy(PermissionInfoVo::getParentId));
         return list.stream()
                 .filter(item -> isRootParent(item.getParentId()))
-                .peek(item -> item.setChildren(getChildren(item.getId(), menuMap)))
+                .map(item -> {
+                    List<PermissionInfoVo> children = getChildren(item.getId(), menuMap);
+                    item.setChildren(children.isEmpty() ? null : children);
+                    return item;
+                })
                 .toList();
     }
 
@@ -251,10 +255,13 @@ public class PermissionInfoServiceImp extends ServiceImpl<PermissionInfoMapper, 
 
     public List<PermissionInfoVo> getChildren(Long pId, Map<Long, List<PermissionInfoVo>> menuMap) {
         if (pId == null || menuMap == null || menuMap.get(pId) == null || menuMap.get(pId).isEmpty()) {
-            return null;
+            return Collections.emptyList();
         }
         List<PermissionInfoVo> children = menuMap.get(pId);
-        children.forEach(item -> item.setChildren(getChildren(item.getId(), menuMap)));
+        children.forEach(item -> {
+            List<PermissionInfoVo> subChildren = getChildren(item.getId(), menuMap);
+            item.setChildren(subChildren.isEmpty() ? null : subChildren);
+        });
         return children;
     }
 }

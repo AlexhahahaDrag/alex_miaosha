@@ -144,7 +144,7 @@ public class OrgUserAssignmentServiceTest {
         private OrgUserInfo savedAssignment;
 
         private TestableOrgUserInfoService(OrgUserInfo activeAssignment) {
-            super((OrgUserInfoMapper) null, noOpTransactionTemplate(), noOpCache());
+            super((OrgUserInfoMapper) null, noOpTransactionTemplate(), noOpCache(), null, null);
             this.activeAssignments.add(activeAssignment);
         }
 
@@ -220,7 +220,7 @@ public class OrgUserAssignmentServiceTest {
         private final AtomicInteger listCalls = new AtomicInteger();
 
         private BlockingOrgUserInfoService(TransactionTemplate transactionTemplate) {
-            super((OrgUserInfoMapper) null, transactionTemplate, noOpCache());
+            super((OrgUserInfoMapper) null, transactionTemplate, noOpCache(), null, null);
         }
 
         @Override

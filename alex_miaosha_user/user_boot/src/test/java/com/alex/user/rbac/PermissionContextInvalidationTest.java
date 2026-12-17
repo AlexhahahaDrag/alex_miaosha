@@ -138,7 +138,7 @@ public class PermissionContextInvalidationTest {
     private static class TestableOrgUserInfoService extends OrgUserInfoServiceImp {
 
         private TestableOrgUserInfoService(PermissionContextCacheService cache) {
-            super(null, noOpTransactionTemplate(), cache);
+            super(null, noOpTransactionTemplate(), cache, null, null);
         }
 
         @Override
@@ -155,7 +155,7 @@ public class PermissionContextInvalidationTest {
     private static class FailingSaveOrgUserInfoService extends OrgUserInfoServiceImp {
 
         private FailingSaveOrgUserInfoService(PermissionContextCacheService cache) {
-            super(null, noOpTransactionTemplate(), cache);
+            super(null, noOpTransactionTemplate(), cache, null, null);
         }
 
         @Override

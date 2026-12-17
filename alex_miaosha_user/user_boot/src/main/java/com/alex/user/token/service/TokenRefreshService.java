@@ -7,7 +7,7 @@ import com.alex.common.utils.redis.RedisUtils;
 import com.alex.common.utils.string.StringUtils;
 import com.alex.user.utils.jwt.Audience;
 import com.alex.user.utils.jwt.JwtTokenUtils;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import io.jsonwebtoken.Claims;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -48,10 +48,10 @@ public class TokenRefreshService {
             log.debug("开始异步刷新token，uuidToken: {}", uuidToken);
 
             // 获取 token过期时间
-            Date expirationDate = jwtTokenUtils.getExpiration(token, base64Secret);
+            var expirationDate = jwtTokenUtils.getExpiration(token, base64Secret);
 
             // 计算剩余存活时间（秒）
-            long survivalSecond = calculateSurvivalTime(expirationDate);
+            long survivalSecond = calculateSurvivalTime(expirationDate == null ? null : expirationDate.toInstant());
 
             log.debug("Token剩余存活时间: {} 秒，刷新阈值: {} 秒", survivalSecond, audience.getRefreshSecond());
 
@@ -78,13 +78,13 @@ public class TokenRefreshService {
      * @param expirationDate 过期时间
      * @return 剩余秒数
      */
-    private long calculateSurvivalTime(Date expirationDate) {
-        if (expirationDate == null) {
+    private long calculateSurvivalTime(Instant expirationInstant) {
+        if (expirationInstant == null) {
             return 0;
         }
 
         long currentTime = System.currentTimeMillis();
-        long expirationTime = expirationDate.getTime();
+        long expirationTime = expirationInstant.toEpochMilli();
 
         return Math.max(0, (expirationTime - currentTime) / 1000);
     }
@@ -106,10 +106,10 @@ public class TokenRefreshService {
         }
         Object createTimeObj = claims.get(SysConf.CREATE_TIME);
         Long createdAtMillis = null;
-        if (createTimeObj instanceof Number) {
-            createdAtMillis = ((Number) createTimeObj).longValue();
-        } else if (createTimeObj instanceof Date) {
-            createdAtMillis = ((Date) createTimeObj).getTime();
+        if (createTimeObj instanceof Number number) {
+            createdAtMillis = number.longValue();
+        } else if (createTimeObj instanceof java.util.Date createdDate) {
+            createdAtMillis = createdDate.getTime();
         }
         if (createdAtMillis == null) {
             return baseExpiresSecond;
@@ -141,10 +141,10 @@ public class TokenRefreshService {
             // 获取并更新用户信息
             String onlineAdminStr = redisUtils.get(LoginKey.loginToken, barToken);
             if (StringUtils.isNotBlank(onlineAdminStr)) {
-                TUserVo onlineAdmin = JSONObject.parseObject(onlineAdminStr, TUserVo.class);
+                TUserVo onlineAdmin = JSON.parseObject(onlineAdminStr, TUserVo.class);
 
                 // 更新 Redis中的用户信息
-                redisUtils.setEx(LoginKey.loginToken, newToken, JSONObject.toJSONString(onlineAdmin, SerializerFeature.DisableCircularReferenceDetect), refreshExpiresSecond, TimeUnit.SECONDS);
+                redisUtils.setEx(LoginKey.loginToken, newToken, JSON.toJSONString(onlineAdmin, SerializerFeature.DisableCircularReferenceDetect), refreshExpiresSecond, TimeUnit.SECONDS);
 
                 // 旧 token 保留 120 秒平滑过渡期，避免并发请求查空被误杀
                 redisUtils.setEx(LoginKey.loginToken, barToken, onlineAdminStr, 120, TimeUnit.SECONDS);

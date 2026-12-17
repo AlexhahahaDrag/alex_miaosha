@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
  * XXL-Job 分片广播路由与切片过滤辅助工具
@@ -113,6 +112,6 @@ public final class JobShardHelper {
                     }
                     return isMyShard(id, shardInfo.getShardTotal(), shardInfo.getShardIndex());
                 })
-                .collect(Collectors.toList());
+                .toList();
     }
 }

@@ -157,7 +157,7 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
 
         List<SysMessageInfo> toInsert = candidateMap.values().stream()
                 .filter(item -> !existingSet.contains(item.getDedupKey()))
-                .collect(Collectors.toList());
+                .toList();
 
         int inserted = 0;
         for (SysMessageInfo entity : toInsert) {

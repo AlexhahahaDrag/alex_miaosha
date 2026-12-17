@@ -301,7 +301,7 @@ public class GiftPersonInfoServiceImp extends ServiceImpl<GiftPersonInfoMapper, 
                 .filter(vo -> matchesKeyword(vo, keyword))
                 .sorted(Comparator.comparing(GiftPersonInfoVo::getPersonName,
                         Comparator.nullsLast(String::compareToIgnoreCase)))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private List<Long> resolveOrgMemberUserIds(TUserVo loginUser, Long orgId) {
@@ -313,7 +313,7 @@ public class GiftPersonInfoServiceImp extends ServiceImpl<GiftPersonInfoMapper, 
                         .map(TUserVo::getId)
                         .filter(Objects::nonNull)
                         .distinct()
-                        .collect(Collectors.toList());
+                        .toList();
             }
             return List.of(loginUser.getId());
         }
@@ -335,7 +335,7 @@ public class GiftPersonInfoServiceImp extends ServiceImpl<GiftPersonInfoMapper, 
                     .filter(StringUtils::hasText)
                     .map(Long::valueOf)
                     .distinct()
-                    .collect(Collectors.toList());
+                    .toList();
         }
         return List.of(loginUser.getId());
     }

@@ -482,9 +482,9 @@ public class FinanceBudgetAiService {
 
             List<Map.Entry<String, BigDecimal>> sorted = catMap.entrySet().stream()
                     .sorted((e1, e2) -> e2.getValue().compareTo(e1.getValue()))
-                    .collect(Collectors.toList());
+                    .toList();
 
-            List<String> topCats = sorted.stream().limit(3).map(Map.Entry::getKey).collect(Collectors.toList());
+            List<String> topCats = sorted.stream().limit(3).map(Map.Entry::getKey).toList();
 
             BigDecimal topSum = sorted.stream().limit(3).map(Map.Entry::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
             double topRatio = (total.compareTo(BigDecimal.ZERO) > 0)

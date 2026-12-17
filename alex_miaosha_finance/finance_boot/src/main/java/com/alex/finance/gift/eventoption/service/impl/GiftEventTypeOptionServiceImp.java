@@ -85,11 +85,11 @@ public class GiftEventTypeOptionServiceImp
 
         List<GiftEventTypeItemVo> enrichedPresets = finalPresets.stream()
                 .map(p -> enrichPreset(p, countMap, configMap))
-                .collect(Collectors.toList());
+                .toList();
 
         List<GiftEventTypeItemVo> enrichedCustoms = customs.stream()
                 .map(c -> enrichCustom(c, countMap))
-                .collect(Collectors.toList());
+                .toList();
 
         return new GiftEventTypeOptionsVo()
                 .setPresets(enrichedPresets)

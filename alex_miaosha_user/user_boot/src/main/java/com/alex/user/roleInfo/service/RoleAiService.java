@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 岗位角色权限 AI 智能推荐服务
@@ -58,7 +57,7 @@ public class RoleAiService {
                 map.put("permissionCode", m.getPermissionCode());
                 map.put("parentId", m.getParentId() != null ? String.valueOf(m.getParentId()) : null);
                 return map;
-            }).collect(Collectors.toList());
+            }).toList();
 
             Map<String, Object> ctx = new HashMap<>();
             ctx.put("roleName", req != null ? req.getRoleName() : null);

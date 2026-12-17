@@ -19,9 +19,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -55,13 +53,8 @@ public class OrgUserInfoServiceImp extends ServiceImpl<OrgUserInfoMapper, OrgUse
     // RBAC-BE-RELATION-004: 每个用户最多保留最近 N 条失效历史行，更早的清理掉，避免无限堆积
     private static final int MAX_INACTIVE_HISTORY = 5;
 
-    @Autowired(required = false)
-    @Setter
-    private OrgInfoMapper orgInfoMapper;
-
-    @Autowired(required = false)
-    @Setter
-    private UserUtils userUtils;
+    private final OrgInfoMapper orgInfoMapper;
+    private final UserUtils userUtils;
 
     @Override
     public Page<OrgUserInfoVo> getPage(Long pageNum, Long pageSize, OrgUserInfoVo orgUserInfoVo) {
@@ -254,7 +247,7 @@ public class OrgUserInfoServiceImp extends ServiceImpl<OrgUserInfoMapper, OrgUse
 
         List<OrgUserInfo> currentAuxRows = activeAssignments.stream()
                 .filter(row -> "AUXILIARY".equalsIgnoreCase(row.getSummary()))
-                .collect(Collectors.toList());
+                .toList();
 
         for (OrgUserInfo auxRow : currentAuxRows) {
             if (!targetAuxOrgIdSet.contains(auxRow.getOrgId())) {
@@ -358,7 +351,7 @@ public class OrgUserInfoServiceImp extends ServiceImpl<OrgUserInfoMapper, OrgUse
                 List<Long> pendingIds = pendingRows.stream()
                         .map(OrgUserInfo::getId)
                         .filter(Objects::nonNull)
-                        .collect(Collectors.toList());
+                        .toList();
                 for (OrgUserInfo row : pendingRows) {
                     row.setSummary(Boolean.TRUE.equals(approved) ? "APPROVED" : "REJECTED");
                     updateById(row);
@@ -430,7 +423,7 @@ public class OrgUserInfoServiceImp extends ServiceImpl<OrgUserInfoMapper, OrgUse
         }
         List<OrgUserInfo> prunableRows = invalidRows.stream()
                 .filter(row -> row != null && !"APPLY".equalsIgnoreCase(row.getSummary()))
-                .collect(Collectors.toList());
+                .toList();
         if (prunableRows.size() <= MAX_INACTIVE_HISTORY) {
             return;
         }
@@ -443,7 +436,7 @@ public class OrgUserInfoServiceImp extends ServiceImpl<OrgUserInfoMapper, OrgUse
                 .skip(MAX_INACTIVE_HISTORY)
                 .map(OrgUserInfo::getId)
                 .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+                .toList();
         if (!staleIds.isEmpty()) {
             orgUserInfoMapper.deleteByIds(staleIds);
         }

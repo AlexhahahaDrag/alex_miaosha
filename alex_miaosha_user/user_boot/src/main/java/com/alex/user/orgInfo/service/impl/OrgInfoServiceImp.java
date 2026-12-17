@@ -27,7 +27,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -143,7 +142,7 @@ public class OrgInfoServiceImp extends ServiceImpl<OrgInfoMapper, OrgInfo> imple
         if (childOrgCount > 0) {
             throw new SystemException(ResultEnum.PARAM_ERROR, "机构存在下级机构，不能删除:");
         }
-        List<String> orgIds = idArr.stream().map(String::valueOf).collect(Collectors.toList());
+        List<String> orgIds = idArr.stream().map(String::valueOf).toList();
         long boundUserCount = orgUserInfoService.count(Wrappers.<OrgUserInfo>lambdaQuery()
                 .in(OrgUserInfo::getOrgId, orgIds)
                 .eq(OrgUserInfo::getIsDelete, 0)
@@ -256,6 +255,6 @@ public class OrgInfoServiceImp extends ServiceImpl<OrgInfoMapper, OrgInfo> imple
                 .map(String::trim)
                 .filter(id -> !StringUtils.isEmpty(id))
                 .map(Long::valueOf)
-                .collect(Collectors.toList());
+                .toList();
     }
 }

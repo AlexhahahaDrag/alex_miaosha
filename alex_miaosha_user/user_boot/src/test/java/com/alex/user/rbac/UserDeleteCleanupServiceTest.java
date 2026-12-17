@@ -213,7 +213,7 @@ public class UserDeleteCleanupServiceTest {
         private final List<OrgUserInfo> active = new ArrayList<>();
 
         private TestableOrgUserInfoService(OrgUserInfo... rows) {
-            super((OrgUserInfoMapper) null, (TransactionTemplate) null, noOpCache());
+            super((OrgUserInfoMapper) null, (TransactionTemplate) null, noOpCache(), null, null);
             active.addAll(Arrays.asList(rows));
         }
 

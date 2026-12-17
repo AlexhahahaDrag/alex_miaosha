@@ -54,7 +54,7 @@ public class OrgUserSingleActiveAssignmentIT {
         public boolean saveShouldFail = false;
 
         public StubOrgUserInfoService(OrgUserInfoMapper mapper, TransactionTemplate tt, PermissionContextCacheService cacheService) {
-            super(mapper, tt, cacheService);
+            super(mapper, tt, cacheService, null, null);
         }
 
         public void addActive(OrgUserInfo... rows) {

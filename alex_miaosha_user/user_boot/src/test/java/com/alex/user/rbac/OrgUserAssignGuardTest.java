@@ -177,7 +177,7 @@ public class OrgUserAssignGuardTest {
         private Long lastAssignOrgId;
 
         private SpyOrgUserInfoService(OrgUserInfoMapper mapper) {
-            super(mapper, noOpTransactionTemplate(), noOpCache());
+            super(mapper, noOpTransactionTemplate(), noOpCache(), null, null);
         }
 
         @Override
@@ -194,7 +194,7 @@ public class OrgUserAssignGuardTest {
         private OrgUserInfo savedAssignment;
 
         private SummarySavingOrgUserInfoService(OrgUserInfoMapper mapper) {
-            super(mapper, noOpTransactionTemplate(), noOpCache());
+            super(mapper, noOpTransactionTemplate(), noOpCache(), null, null);
         }
 
         @Override

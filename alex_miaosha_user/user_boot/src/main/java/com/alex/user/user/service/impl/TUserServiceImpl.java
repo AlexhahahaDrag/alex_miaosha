@@ -457,7 +457,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         List<String> idArr = Arrays.stream(ids.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
-                .collect(Collectors.toList());
+                .toList();
         if (idArr.isEmpty()) {
             return true;
         }
@@ -548,7 +548,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
             vo.setOrgShortName(org.getOrgShortName());
             vo.setOrgCode(org.getOrgCode());
             return vo;
-        }).collect(Collectors.toList());
+        }).toList();
     }
 
     @Override
@@ -1257,7 +1257,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         if (StringUtils.isBlank(sessionJson)) {
             throw UserException.notLogin();
         }
-        JSONObject session = JSONObject.parseObject(sessionJson);
+        JSONObject session = JSON.parseObject(sessionJson);
         if (session == null || StringUtils.isBlank(session.getString(SESSION_USERNAME_FIELD))) {
             redisUtils.delete(LoginKey.loginRefreshToken, refreshToken);
             throw UserException.notLogin();
