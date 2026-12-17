@@ -63,3 +63,6 @@ graphify-out/
 .superpowers
 .mybatis
 skills-lock.json
+
+# local maven wrapper config (contains machine-specific absolute paths)
+.mvn/
