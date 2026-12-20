@@ -3,7 +3,7 @@ package com.alex.finance.wechat.service.impl;
 import com.alex.common.utils.string.StringUtils;
 import com.alex.finance.config.WechatAccountConfig;
 import com.alex.finance.wechat.service.WeChatService;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.chanjar.weixin.common.error.WxErrorException;
@@ -68,7 +68,7 @@ public class WeChatServiceImpl implements WeChatService {
             }
         }
         WxMpCurrentAutoReplyInfo.KeywordAutoReplyInfo keywordAutoReplyInfo = wxMpService.getCurrentAutoReplyInfo().getKeywordAutoReplyInfo();
-        log.info("发送微信到期提醒[{}]结果：{}", remindType, JSONObject.toJSONString(keywordAutoReplyInfo));
+        log.info("发送微信到期提醒[{}]结果：{}", remindType, JSON.toJSONString(keywordAutoReplyInfo));
     }
 
     @Override
@@ -95,6 +95,6 @@ public class WeChatServiceImpl implements WeChatService {
             }
         }
         WxMpCurrentAutoReplyInfo.KeywordAutoReplyInfo keywordAutoReplyInfo = wxMpService.getCurrentAutoReplyInfo().getKeywordAutoReplyInfo();
-        log.info("发送产品结果：{}", JSONObject.toJSONString(keywordAutoReplyInfo));
+        log.info("发送产品结果：{}", JSON.toJSONString(keywordAutoReplyInfo));
     }
 }

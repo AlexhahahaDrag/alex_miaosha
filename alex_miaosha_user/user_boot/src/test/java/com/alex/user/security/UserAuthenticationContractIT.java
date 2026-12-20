@@ -114,6 +114,8 @@ public class UserAuthenticationContractIT {
                 userPermissionContextService,
                 userDeleteCleanupService,
                 permissionContextCacheService,
+                null,
+                null,
                 null
         );
         ReflectionTestUtils.setField(service, "baseMapper", tUserMapper);

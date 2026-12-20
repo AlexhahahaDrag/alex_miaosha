@@ -14,10 +14,13 @@ import com.alex.user.roleInfo.mapper.RoleInfoMapper;
 import com.alex.user.roleInfo.service.impl.RoleInfoServiceImp;
 import com.alex.user.roleOrgInfo.service.RoleOrgInfoService;
 import com.alex.user.rolePermissionInfo.service.RolePermissionInfoService;
+import com.alex.user.roleUserInfo.entity.RoleUserInfo;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -201,7 +204,7 @@ public class RoleOwnershipGuardTest {
                 when(roleInfoMapper.queryRoleInfo("200")).thenReturn(visible);
                 when(permissionInfoService.getList(null)).thenReturn(Collections.emptyList());
                 when(rolePermissionInfoService.getList(any())).thenReturn(Collections.emptyList());
-                when(roleUserInfoService.list(any())).thenReturn(Collections.emptyList());
+                when(roleUserInfoService.list(ArgumentMatchers.<Wrapper<RoleUserInfo>>any())).thenReturn(Collections.emptyList());
                 when(roleOrgInfoService.listValidByRoleId(200L)).thenReturn(Collections.emptyList());
 
                 service.queryRoleInfo("200");

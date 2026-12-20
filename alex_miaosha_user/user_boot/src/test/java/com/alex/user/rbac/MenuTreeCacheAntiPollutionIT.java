@@ -38,7 +38,7 @@ class MenuTreeCacheAntiPollutionIT {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        menuInfoService = new MenuInfoServiceImp(menuInfoMapper, redisUtils, userUtils);
+        menuInfoService = new MenuInfoServiceImp(menuInfoMapper, redisUtils, userUtils, null);
     }
 
     @Test

@@ -95,6 +95,8 @@ public class UserTokenAndOnlineLifecycleIT {
                 userPermissionContextService,
                 userDeleteCleanupService,
                 permissionContextCacheService,
+                null,
+                null,
                 null
         );
     }

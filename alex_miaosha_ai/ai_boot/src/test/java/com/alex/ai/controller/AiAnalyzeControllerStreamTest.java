@@ -2,6 +2,7 @@ package com.alex.ai.controller;
 
 import com.alex.ai.config.AiProperties;
 import com.alex.ai.service.AiAnalyzeService;
+import com.alex.ai.stream.AiStreamBackpressureManager;
 import com.alex.ai.stream.AiStreamSink;
 import com.alex.api.ai.vo.AiAnalyzeReq;
 import com.alex.api.ai.vo.AiAnalyzeResp;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -30,6 +32,9 @@ class AiAnalyzeControllerStreamTest {
 
     @Mock
     private AiProperties aiProperties;
+
+    @Spy
+    private AiStreamBackpressureManager backpressureManager = new AiStreamBackpressureManager();
 
     @InjectMocks
     private AiAnalyzeController aiAnalyzeController;

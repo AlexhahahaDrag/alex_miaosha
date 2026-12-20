@@ -15,8 +15,6 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -127,7 +125,7 @@ public class RoleUserInfoServiceImp extends ServiceImpl<RoleUserInfoMapper, Role
             roleUserInfo.setStatus(SysConf.VALID_STATUS);
             newAssignments.add(roleUserInfo);
         }
-        if (!saveBatch(newAssignments)) {
+        if (!this.saveBatch(newAssignments)) {
             throw new SystemException(ResultEnum.SYSTEM_ERROR, "用户角色新关系保存失败:");
         }
         // RBAC-BE-RELATION-002: 改角色成功后主动失效该用户的 permission_context 缓存

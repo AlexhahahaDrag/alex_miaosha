@@ -9,7 +9,6 @@ import com.alex.api.finance.gift.record.vo.GiftRecordAiParseVo;
 import com.alex.api.user.userInfo.vo.TUserVo;
 import com.alex.base.common.Result;
 import com.alex.finance.gift.ai.GiftAiService;
-import com.alex.finance.gift.event.mapper.GiftEventInfoMapper;
 import com.alex.finance.gift.eventoption.mapper.GiftEventTypeOptionMapper;
 import com.alex.finance.gift.person.mapper.GiftPersonInfoMapper;
 import com.alex.finance.gift.personoption.mapper.GiftPersonRelationOptionMapper;
@@ -48,8 +47,6 @@ class GiftAiServiceTest {
     @Mock
     private GiftEventTypeOptionMapper giftEventTypeOptionMapper;
     @Mock
-    private GiftEventInfoMapper giftEventInfoMapper;
-    @Mock
     private GiftRecordInfoMapper giftRecordInfoMapper;
     @Mock
     private GiftEventTypePresetSupport giftEventTypePresetSupport;
@@ -68,7 +65,6 @@ class GiftAiServiceTest {
                 giftPersonInfoMapper,
                 giftPersonRelationOptionMapper,
                 giftEventTypeOptionMapper,
-                giftEventInfoMapper,
                 giftRecordInfoMapper,
                 giftEventTypePresetSupport,
                 giftRelationPresetSupport,

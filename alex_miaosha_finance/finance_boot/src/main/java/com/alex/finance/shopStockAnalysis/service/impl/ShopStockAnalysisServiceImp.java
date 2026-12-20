@@ -60,9 +60,7 @@ public class ShopStockAnalysisServiceImp implements ShopStockAnalysisService {
             if (code.contains("super")) {
                 return code;
             }
-            if (code.contains("admin")) {
-                targetRole = code;
-            } else if (targetRole == null && code.contains("user")) {
+            if (code.contains("admin") || (targetRole == null && code.contains("user"))) {
                 targetRole = code;
             }
         }

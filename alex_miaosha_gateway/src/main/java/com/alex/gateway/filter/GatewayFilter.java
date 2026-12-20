@@ -6,7 +6,7 @@ import com.alex.common.utils.string.StringUtils;
 import com.alex.gateway.config.GatewayAudience;
 import com.alex.gateway.utils.AutowiredBean;
 import com.alex.gateway.utils.EncryptionUtils;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import com.google.gson.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -245,7 +245,7 @@ public class GatewayFilter implements GlobalFilter, Ordered {
         message.addProperty("code", 401);
         message.addProperty("data", "请先登录！");
         byte[] bits = encryptionUtils.encryptByVersion(
-                JSONObject.toJSONString(message.toString()),
+                JSON.toJSONString(message.toString()),
                 effectiveVersion);
         DataBuffer buffer = response.bufferFactory().wrap(bits);
         // 指定编码，否则在浏览器中会中文乱码
@@ -288,7 +288,7 @@ public class GatewayFilter implements GlobalFilter, Ordered {
                         byte[] uppedContent;
                         try {
                             uppedContent = encryptionUtils.encryptByVersion(
-                                    JSONObject.toJSONString(s),
+                                    JSON.toJSONString(s),
                                     effectiveVersion);
                         } catch (Exception e) {
                             sink.error(new RuntimeException(e));

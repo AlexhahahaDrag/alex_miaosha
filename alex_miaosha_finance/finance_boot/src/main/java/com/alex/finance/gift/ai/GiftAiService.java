@@ -11,7 +11,6 @@ import com.alex.api.finance.gift.record.query.GiftRecordAiParseReq;
 import com.alex.api.finance.gift.record.vo.GiftRecordAiParseVo;
 import com.alex.api.user.userInfo.vo.TUserVo;
 import com.alex.base.common.Result;
-import com.alex.finance.gift.event.mapper.GiftEventInfoMapper;
 import com.alex.finance.gift.eventoption.entity.GiftEventTypeOption;
 import com.alex.finance.gift.eventoption.mapper.GiftEventTypeOptionMapper;
 import com.alex.finance.gift.person.entity.GiftPersonInfo;
@@ -54,9 +53,12 @@ public class GiftAiService {
     private static final String OTHER_LABEL = "其他";
 
     private static final Pattern AMOUNT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(?:元|块|RMB|rmb)?");
-    private static final Pattern PERSON_GIVE_PATTERN = Pattern.compile("(?:随礼给|随给|包给|随了|送给|给)\\s*([\\u4e00-\\u9fa5a-zA-Z0-9]{2,12})");
-    private static final Pattern PERSON_RECEIVE_PATTERN = Pattern.compile("(?:收到|收了|来自)\\s*([\\u4e00-\\u9fa5a-zA-Z0-9]{2,12})");
-    private static final Pattern PERSON_EVENT_PATTERN = Pattern.compile("([\\u4e00-\\u9fa5a-zA-Z0-9]{2,5}?)(?:结婚|大婚|喜宴|满月|生子|乔迁|搬家|做寿|生日|过寿|考上|升学)");
+    private static final Pattern PERSON_GIVE_PATTERN = Pattern
+            .compile("(?:随礼给|随给|包给|随了|送给|给)\\s*([\\u4e00-\\u9fa5a-zA-Z0-9]{2,12})");
+    private static final Pattern PERSON_RECEIVE_PATTERN = Pattern
+            .compile("(?:收到|收了|来自)\\s*([\\u4e00-\\u9fa5a-zA-Z0-9]{2,12})");
+    private static final Pattern PERSON_EVENT_PATTERN = Pattern
+            .compile("([\\u4e00-\\u9fa5a-zA-Z0-9]{2,5}?)(?:结婚|大婚|喜宴|满月|生子|乔迁|搬家|做寿|生日|过寿|考上|升学)");
     private static final List<String> PERSON_STOP_WORDS = List.of(
             "给的", "送的", "随的", "包的", "的", "结婚", "大婚", "喜宴",
             "满月", "生子", "乔迁", "搬家", "做寿", "生日", "过寿", "考上", "升学", "红包", "礼金");
@@ -91,15 +93,13 @@ public class GiftAiService {
             new KeywordRule("端午", "端午"),
             new KeywordRule("白事", "白事", "丧事", "吊唁"),
             new KeywordRule("感谢", "谢", "感谢"),
-            new KeywordRule("拜访", "看望", "拜访")
-    );
+            new KeywordRule("拜访", "看望", "拜访"));
 
     private static final List<KeywordRule> RELATION_RULES = List.of(
             new KeywordRule("朋友", "发小", "闺蜜", "死党", "同学", "朋友", "同窗", "战友"),
             new KeywordRule("同事", "同事", "领导", "老板", "客户"),
             new KeywordRule("邻里", "邻居", "街坊"),
-            new KeywordRule("亲属", "叔", "舅", "姨", "姑", "伯", "堂", "表", "亲戚", "长辈", "父母", "兄", "弟", "姐", "妹")
-    );
+            new KeywordRule("亲属", "叔", "舅", "姨", "姑", "伯", "堂", "表", "亲戚", "长辈", "父母", "兄", "弟", "姐", "妹"));
 
     private static final List<KeywordRule> GREETING_RULES = List.of(
             new KeywordRule("良辰吉日，燕尔新婚！祝二位永结同心，百年好合，携手共赴幸福人生！", "WEDDING", "婚礼", "结婚"),
@@ -108,18 +108,24 @@ public class GiftAiService {
             new KeywordRule("金榜题名，前程似锦！祝学业有成，大展宏图，在新的征程扬帆远航！", "EDUCATION", "升学", "高考"),
             new KeywordRule("松柏常青，福寿安康！愿岁岁常欢愉，年年皆胜意，福如东海长流水！", "BIRTHDAY", "寿宴", "生日"),
             new KeywordRule("新春大吉，万事如意！祝阖家幸福，福暖四季，岁岁平安！", "FESTIVAL_SPRING", "春节", "过年"),
-            new KeywordRule("沉痛悼念，节哀顺变。望保重身体，逝者安息。", "FUNERAL", "白事", "丧事")
-    );
+            new KeywordRule("沉痛悼念，节哀顺变。望保重身体，逝者安息。", "FUNERAL", "白事", "丧事"));
 
     private final AiAnalyzeApi aiAnalyzeApi;
+
     private final GiftPersonInfoMapper giftPersonInfoMapper;
+
     private final GiftPersonRelationOptionMapper giftPersonRelationOptionMapper;
+
     private final GiftEventTypeOptionMapper giftEventTypeOptionMapper;
-    private final GiftEventInfoMapper giftEventInfoMapper;
+
     private final GiftRecordInfoMapper giftRecordInfoMapper;
+
     private final GiftEventTypePresetSupport giftEventTypePresetSupport;
+
     private final GiftRelationPresetSupport giftRelationPresetSupport;
+
     private final GiftDataScopeSupport giftDataScopeSupport;
+
     private final ObjectMapper objectMapper;
 
     /**
@@ -399,14 +405,16 @@ public class GiftAiService {
             return;
         }
 
-        List<GiftPersonRelationOption> options = giftPersonRelationOptionMapper.selectList(new LambdaQueryWrapper<GiftPersonRelationOption>()
-                .eq(GiftPersonRelationOption::getIsDelete, 0)
-                .and(w -> w.eq(GiftPersonRelationOption::getUserId, 0L)
-                        .or(orgId != null, ow -> ow.eq(GiftPersonRelationOption::getOrgId, orgId))));
+        List<GiftPersonRelationOption> options = giftPersonRelationOptionMapper
+                .selectList(new LambdaQueryWrapper<GiftPersonRelationOption>()
+                        .eq(GiftPersonRelationOption::getIsDelete, 0)
+                        .and(w -> w.eq(GiftPersonRelationOption::getUserId, 0L)
+                                .or(orgId != null, ow -> ow.eq(GiftPersonRelationOption::getOrgId, orgId))));
 
         if (options != null) {
             for (GiftPersonRelationOption opt : options) {
-                if (relationSearch.equalsIgnoreCase(opt.getRelationLabel()) || relationSearch.equalsIgnoreCase(opt.getRelationCode())) {
+                if (relationSearch.equalsIgnoreCase(opt.getRelationLabel())
+                        || relationSearch.equalsIgnoreCase(opt.getRelationCode())) {
                     vo.setRelationType(opt.getRelationCode());
                     vo.setRelationName(opt.getRelationLabel());
                     return;
@@ -434,10 +442,11 @@ public class GiftAiService {
             return;
         }
 
-        List<GiftEventTypeOption> options = giftEventTypeOptionMapper.selectList(new LambdaQueryWrapper<GiftEventTypeOption>()
-                .eq(GiftEventTypeOption::getIsDelete, 0)
-                .and(w -> w.eq(GiftEventTypeOption::getUserId, 0L)
-                        .or(orgId != null, ow -> ow.eq(GiftEventTypeOption::getOrgId, orgId))));
+        List<GiftEventTypeOption> options = giftEventTypeOptionMapper
+                .selectList(new LambdaQueryWrapper<GiftEventTypeOption>()
+                        .eq(GiftEventTypeOption::getIsDelete, 0)
+                        .and(w -> w.eq(GiftEventTypeOption::getUserId, 0L)
+                                .or(orgId != null, ow -> ow.eq(GiftEventTypeOption::getOrgId, orgId))));
 
         if (options != null) {
             for (GiftEventTypeOption opt : options) {
@@ -470,7 +479,8 @@ public class GiftAiService {
     /**
      * 智能礼金推荐增强：AI 人情理由推理与场景化贺词/祝福语生成
      */
-    public void enrichRecommendWithAi(GiftRecordRecommendAmountVo vo, Long personId, String eventType, String direction) {
+    public void enrichRecommendWithAi(GiftRecordRecommendAmountVo vo, Long personId, String eventType,
+            String direction) {
         PersonHistory history = loadPersonHistory(personId);
 
         boolean aiSuccess = false;
@@ -506,7 +516,8 @@ public class GiftAiService {
 
         List<GiftRecordInfo> records = giftRecordInfoMapper.selectList(new LambdaQueryWrapper<GiftRecordInfo>()
                 .eq(GiftRecordInfo::getIsDelete, 0)
-                .and(w -> w.eq(GiftRecordInfo::getGiverPersonId, personId).or().eq(GiftRecordInfo::getReceiverPersonId, personId))
+                .and(w -> w.eq(GiftRecordInfo::getGiverPersonId, personId).or().eq(GiftRecordInfo::getReceiverPersonId,
+                        personId))
                 .orderByDesc(GiftRecordInfo::getPayTime));
 
         if (records != null && !records.isEmpty()) {
@@ -515,7 +526,8 @@ public class GiftAiService {
                 if (r.getAmount() == null) {
                     continue;
                 }
-                if (GiftRecordConstants.DIRECTION_RECEIVE.equalsIgnoreCase(r.getDirection()) || personId.equals(r.getGiverPersonId())) {
+                if (GiftRecordConstants.DIRECTION_RECEIVE.equalsIgnoreCase(r.getDirection())
+                        || personId.equals(r.getGiverPersonId())) {
                     totalReceived = totalReceived.add(r.getAmount());
                 } else {
                     totalGiven = totalGiven.add(r.getAmount());
@@ -526,7 +538,7 @@ public class GiftAiService {
     }
 
     private boolean generateAiRecommendation(GiftRecordRecommendAmountVo vo, PersonHistory history,
-                                             String eventType, String direction) {
+            String eventType, String direction) {
         String prompt = "你是一位精通中国人情世故与传统礼尚往来文化的礼金顾问。请根据以下往来信息，给出随礼/回礼的推荐理由与一条得体温暖的贺词祝福语。\n"
                 + "【往来背景】\n"
                 + "- 对方姓名/称谓：" + history.personName() + " (" + history.relationLabel() + ")\n"
@@ -551,13 +563,16 @@ public class GiftAiService {
     }
 
     private void fallbackRecommendation(GiftRecordRecommendAmountVo vo, String personName,
-                                        String eventType, String direction, BigDecimal lastAmount) {
+            String eventType, String direction, BigDecimal lastAmount) {
         String eventLabel = eventType != null ? eventType : "礼尚往来";
         String reasoning;
-        if (GiftRecordConstants.DIRECTION_RETURN.equalsIgnoreCase(direction) && lastAmount != null && lastAmount.compareTo(BigDecimal.ZERO) > 0) {
-            reasoning = String.format("按传统人情礼尚往来原则，对方往期曾随礼 %s 元。回礼讲究往来平衡、略有添彩，建议持平或适度上浮（如 +100~200元），兼顾通胀与长久情谊。", lastAmount.toPlainString());
+        if (GiftRecordConstants.DIRECTION_RETURN.equalsIgnoreCase(direction) && lastAmount != null
+                && lastAmount.compareTo(BigDecimal.ZERO) > 0) {
+            reasoning = String.format("按传统人情礼尚往来原则，对方往期曾随礼 %s 元。回礼讲究往来平衡、略有添彩，建议持平或适度上浮（如 +100~200元），兼顾通胀与长久情谊。",
+                    lastAmount.toPlainString());
         } else if (lastAmount != null && lastAmount.compareTo(BigDecimal.ZERO) > 0) {
-            reasoning = String.format("参考与【%s】往期随礼金额 %s 元及当前【%s】事由的普遍档位，推荐选用吉利双数档位，既合乎礼数，亦显亲厚。", personName, lastAmount.toPlainString(), eventLabel);
+            reasoning = String.format("参考与【%s】往期随礼金额 %s 元及当前【%s】事由的普遍档位，推荐选用吉利双数档位，既合乎礼数，亦显亲厚。", personName,
+                    lastAmount.toPlainString(), eventLabel);
         } else {
             reasoning = String.format("基于【%s】事由的历史平均礼金与标准推荐档位，选用吉利整数，兼顾人情礼节与当代社交交往习惯。", eventLabel);
         }

@@ -25,13 +25,15 @@ class RedisUtilsScanTest {
     @Mock
     private StringRedisTemplate redisTemplate;
 
+    @Mock
+    private Cursor<String> mockCursor;
+
     @InjectMocks
     private RedisUtils redisUtils;
 
     @Test
     @DisplayName("验证 RedisUtils.scan 基于游标安全迭代并关闭 Cursor，杜绝 KEYS * 阻塞单线程")
     void testScan_SuccessWithCursor() {
-        Cursor<String> mockCursor = mock(Cursor.class);
         Iterator<String> keyIterator = Arrays.asList("dict:gender", "dict:status", "dict:type").iterator();
 
         when(mockCursor.hasNext()).thenAnswer(inv -> keyIterator.hasNext());
@@ -52,7 +54,6 @@ class RedisUtilsScanTest {
     @Test
     @DisplayName("验证 keys(KeyPrefix) 平滑委托给游标 scan 方法")
     void testKeysDelegatesToScan() {
-        Cursor<String> mockCursor = mock(Cursor.class);
         Iterator<String> keyIterator = Arrays.asList("CommonKey:common:key1").iterator();
 
         when(mockCursor.hasNext()).thenAnswer(inv -> keyIterator.hasNext());

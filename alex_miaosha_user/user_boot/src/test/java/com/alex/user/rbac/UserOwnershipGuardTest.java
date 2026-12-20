@@ -95,6 +95,8 @@ public class UserOwnershipGuardTest {
                 userPermissionContextService,
                 userDeleteCleanupService,
                 permissionContextCacheService,
+                null,
+                null,
                 null);
     }
 

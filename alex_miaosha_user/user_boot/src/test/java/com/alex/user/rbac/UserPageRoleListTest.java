@@ -92,6 +92,8 @@ public class UserPageRoleListTest {
                 userPermissionContextService,
                 userDeleteCleanupService,
                 permissionContextCacheService,
+                null,
+                null,
                 null);
     }
 

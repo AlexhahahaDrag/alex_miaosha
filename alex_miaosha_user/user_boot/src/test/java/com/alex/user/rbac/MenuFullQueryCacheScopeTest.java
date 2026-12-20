@@ -46,7 +46,7 @@ public class MenuFullQueryCacheScopeTest {
 
     @BeforeEach
     void setUp() {
-        service = new MenuInfoServiceImp(menuInfoMapper, redisUtils, userUtils);
+        service = new MenuInfoServiceImp(menuInfoMapper, redisUtils, userUtils, null);
     }
 
     /**

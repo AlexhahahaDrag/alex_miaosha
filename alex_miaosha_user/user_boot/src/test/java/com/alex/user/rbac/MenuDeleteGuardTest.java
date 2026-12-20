@@ -44,7 +44,7 @@ public class MenuDeleteGuardTest {
 
     @BeforeEach
     void setUp() {
-        service = new MenuInfoServiceImp(menuInfoMapper, redisUtils, userUtils);
+        service = new MenuInfoServiceImp(menuInfoMapper, redisUtils, userUtils, null);
         ReflectionTestUtils.setField(service, "baseMapper", menuInfoMapper);
     }
 

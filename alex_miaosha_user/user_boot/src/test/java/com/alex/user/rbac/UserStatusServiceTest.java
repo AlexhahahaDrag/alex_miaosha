@@ -100,6 +100,8 @@ public class UserStatusServiceTest {
                 userPermissionContextService,
                 userDeleteCleanupService,
                 permissionContextCacheService,
+                null,
+                null,
                 null
         );
     }

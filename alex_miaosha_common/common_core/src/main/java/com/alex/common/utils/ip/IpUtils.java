@@ -14,10 +14,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * description:  IP 地址与终端信息解析工具类
- * author:       alex
- * createDate:   2021/7/17 21:02
- * version:      2.0.0
+ * description: IP 地址与终端信息解析工具类
+ * author: alex
+ * createDate: 2021/7/17 21:02
+ * version: 2.0.0
  */
 @Slf4j
 public class IpUtils {
@@ -27,6 +27,10 @@ public class IpUtils {
     private static volatile String cachedLocalHostIp = null;
 
     public static volatile Searcher searcher;
+
+    private IpUtils() {
+        /* This utility class should not be instantiated */
+    }
 
     /**
      * 双重检查锁定 (DCL) 延迟加载 ip2region 数据库缓冲区。
@@ -47,14 +51,14 @@ public class IpUtils {
                             log.info("Successfully loaded ip2region database lazily from: {}", dbPath);
                         }
                     } catch (Exception e) {
-                        log.error("Failed to lazily initialize IpUtils with database `{}`: {}", dbPath, e.getMessage(), e);
+                        log.error("Failed to lazily initialize IpUtils with database `{}`: {}", dbPath, e.getMessage(),
+                                e);
                     }
                 }
             }
         }
         return result;
     }
-
 
     /**
      * @param request description: 根据请求获取ip地址
@@ -91,7 +95,7 @@ public class IpUtils {
                 ipAddress = cachedLocalHostIp;
             }
         }
-        //对于通过多个代理的情况，第一个IP为客户端真实IP,多个IP按照
+        // 对于通过多个代理的情况，第一个IP为客户端真实IP,多个IP按照
         if (ipAddress != null && ipAddress.length() > 15) {
             if (ipAddress.indexOf(",") > 0) {
                 ipAddress = ipAddress.substring(0, ipAddress.indexOf(","));
@@ -121,7 +125,7 @@ public class IpUtils {
         String os;
         String browser = "";
 
-        //os info
+        // os info
         if (user.contains("windows")) {
             os = "Windows";
         } else if (user.contains(("mac"))) {
@@ -135,7 +139,7 @@ public class IpUtils {
         } else {
             os = "Unknown, More-Inof:" + userAgent;
         }
-        //browser
+        // browser
         try {
             if (user.contains("edge")) {
                 browser = userAgent.substring(userAgent.indexOf("Edge")).split(" ")[0].replace("/", "-");

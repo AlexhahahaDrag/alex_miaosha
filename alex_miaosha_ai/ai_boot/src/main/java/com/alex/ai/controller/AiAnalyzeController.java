@@ -10,8 +10,8 @@ import com.alex.base.common.Result;
 import com.alex.common.annotations.LogRestRequest;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,7 +28,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 @Api(value = "AI 对话相关接口", tags = {"AI 对话相关接口"})
 @RestController
-@RequestMapping("${api.version:/api/v1}/ai")
+@RequestMapping("${api.version:/api/v1}/ai/chat")
+@RequiredArgsConstructor
 @Slf4j
 public class AiAnalyzeController {
 
@@ -38,20 +39,12 @@ public class AiAnalyzeController {
     private final AiProperties aiProperties;
     private final AiStreamBackpressureManager backpressureManager;
 
-    public AiAnalyzeController(AiAnalyzeService aiAnalyzeService,
-                               AiProperties aiProperties,
-                               @Autowired(required = false) AiStreamBackpressureManager backpressureManager) {
-        this.aiAnalyzeService = aiAnalyzeService;
-        this.aiProperties = aiProperties;
-        this.backpressureManager = backpressureManager != null ? backpressureManager : new AiStreamBackpressureManager();
-    }
-
     @LogRestRequest(apiName = "AI 对话")
     @ApiOperation(
             value = "AI 对话",
             notes = "对话入口；响应为结构化摘要（summary/keyPoints）。请求体与流式接口相同。",
             response = Result.class)
-    @PostMapping("/chat")
+    @PostMapping
     public Result<AiAnalyzeResp> chat(@RequestBody AiAnalyzeReq req) {
         return Result.success(aiAnalyzeService.analyze(req));
     }
@@ -60,7 +53,7 @@ public class AiAnalyzeController {
     @ApiOperation(
             value = "AI 流式对话",
             notes = "SSE 推送 meta/delta/done/error；与 /chat 请求体相同。done 为结构化摘要。")
-    @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chatStream(@RequestBody AiAnalyzeReq req) {
         long timeout = resolveStreamTimeoutMs();
         SseEmitter emitter = new SseEmitter(timeout);

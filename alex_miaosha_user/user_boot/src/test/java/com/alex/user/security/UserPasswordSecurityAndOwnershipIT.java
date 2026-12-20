@@ -106,6 +106,8 @@ public class UserPasswordSecurityAndOwnershipIT {
                 userPermissionContextService,
                 userDeleteCleanupService,
                 permissionContextCacheService,
+                null,
+                null,
                 null
         );
         ReflectionTestUtils.setField(service, "baseMapper", tUserMapper);

@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -18,7 +19,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @DisplayName("用户个性化消息通知：GLOBAL一票否决与安全边界集成测试")
@@ -57,7 +57,7 @@ class UserNoticeGlobalOverrideSecurityIT {
         giftCfg.setInternalEnabled(true);
         giftCfg.setWechatEnabled(true);
 
-        when(userNoticeConfigMapper.selectList(any(LambdaQueryWrapper.class)))
+        when(userNoticeConfigMapper.selectList(ArgumentMatchers.<LambdaQueryWrapper<UserNoticeConfig>>any()))
                 .thenReturn(Arrays.asList(globalCfg, giftCfg));
 
         // 验证：站内信被 GLOBAL 一票否决
@@ -90,7 +90,7 @@ class UserNoticeGlobalOverrideSecurityIT {
         couponCfg.setInternalEnabled(true);
         couponCfg.setWechatEnabled(true);
 
-        when(userNoticeConfigMapper.selectList(any(LambdaQueryWrapper.class)))
+        when(userNoticeConfigMapper.selectList(ArgumentMatchers.<LambdaQueryWrapper<UserNoticeConfig>>any()))
                 .thenReturn(Arrays.asList(globalCfg, couponCfg));
 
         // 验证：微信被 GLOBAL 一票否决

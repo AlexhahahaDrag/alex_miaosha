@@ -9,7 +9,6 @@ import com.alex.common.utils.redis.RedisUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -38,8 +37,8 @@ public class AiAnalyzeServiceImpl implements AiAnalyzeService {
     private final ObjectMapper objectMapper;
 
     public AiAnalyzeServiceImpl(AiEngineRouter aiEngineRouter,
-                                @Autowired(required = false) RedisUtils redisUtils,
-                                @Autowired(required = false) ObjectMapper objectMapper) {
+                                RedisUtils redisUtils,
+                                ObjectMapper objectMapper) {
         this.aiEngineRouter = aiEngineRouter;
         this.redisUtils = redisUtils;
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper();

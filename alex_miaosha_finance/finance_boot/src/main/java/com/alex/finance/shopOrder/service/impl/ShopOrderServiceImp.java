@@ -18,7 +18,7 @@ import com.alex.finance.shopOrderDetail.service.ShopOrderDetailService;
 import com.alex.finance.shopStock.entity.ShopStock;
 import com.alex.finance.shopStock.service.ShopStockService;
 import com.alex.finance.utils.CodeUtils;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -174,7 +174,7 @@ public class ShopOrderServiceImp extends ServiceImpl<ShopOrderMapper, ShopOrder>
         BigDecimal finalAvg = avg;
         AtomicBoolean first = new AtomicBoolean(true);
         List<ShopFinance> shopFinanceList = shopOrderDetailVoList.stream().map(item -> {
-            log.info("订单信息：{}", JSONObject.toJSONString(item));
+            log.info("订单信息：{}", JSON.toJSONString(item));
             ShopFinance shopFinance = new ShopFinance();
             BeanUtils.copyProperties(item, shopFinance, "id");
             shopFinance.setSaleAmount(getSaleAmount(item.getSaleAmount(), item.getSaleNum(), needReallocation, first.get(),

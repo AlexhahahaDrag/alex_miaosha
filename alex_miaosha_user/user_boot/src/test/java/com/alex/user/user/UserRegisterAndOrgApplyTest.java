@@ -60,6 +60,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -124,9 +125,10 @@ public class UserRegisterAndOrgApplyTest {
                 userPermissionContextService,
                 userDeleteCleanupService,
                 permissionContextCacheService,
-                null
+                null,
+                null,
+                orgInfoMapper
         );
-        userService.setOrgInfoMapper(orgInfoMapper);
     }
 
     @Test
@@ -171,7 +173,7 @@ public class UserRegisterAndOrgApplyTest {
 
         Boolean ok = userService.register(req);
 
-        assertTrue(Boolean.TRUE.equals(ok));
+        assertEquals(Boolean.TRUE, ok);
         verify(redisUtils).delete(LoginKey.loginCaptcha, "cap-1");
 
         ArgumentCaptor<TUser> userCaptor = ArgumentCaptor.forClass(TUser.class);
@@ -223,7 +225,7 @@ public class UserRegisterAndOrgApplyTest {
 
         Boolean ok = userService.register(req);
 
-        assertTrue(Boolean.TRUE.equals(ok));
+        assertEquals(Boolean.TRUE, ok);
         verify(redisUtils).delete(LoginKey.loginCaptcha, "cap-2");
         verify(orgUserInfoService).submitOrgApplication(1002L, 9001L);
         verify(orgUserInfoService, never()).assignSingleOrg(any(), any());
@@ -371,7 +373,7 @@ public class UserRegisterAndOrgApplyTest {
         when(orgInfoMapper.queryOrgInfo("9001")).thenReturn(visibleOrg);
 
         Boolean approved = orgUserService.auditApplication(9001L, 1002L, true);
-        assertTrue(Boolean.TRUE.equals(approved));
+        assertEquals(Boolean.TRUE, approved);
         assertEquals(1, savedRows.size());
         assertEquals("9001", savedRows.get(0).getOrgId());
         assertEquals("1", savedRows.get(0).getStatus());
@@ -379,7 +381,7 @@ public class UserRegisterAndOrgApplyTest {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Collection<Long>> deleteCaptor = ArgumentCaptor.forClass(Collection.class);
-        verify(orgUserInfoMapper, org.mockito.Mockito.times(2)).deleteByIds(deleteCaptor.capture());
+        verify(orgUserInfoMapper, times(2)).deleteByIds(deleteCaptor.capture());
         List<Collection<Long>> allDeletes = deleteCaptor.getAllValues();
         // 第一次删除已审批的申请单 501L，第二次 pruneInactiveHistory 仅删除最早的非 APPLY 历史记录 601L
         assertTrue(allDeletes.get(0).contains(501L));

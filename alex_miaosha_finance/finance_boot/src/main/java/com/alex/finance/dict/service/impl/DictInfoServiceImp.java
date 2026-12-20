@@ -19,8 +19,10 @@ import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -147,24 +149,49 @@ public class DictInfoServiceImp extends ServiceImpl<DictInfoMapper, DictInfo> im
         return res;
     }
 
+    @Override
     public boolean initDictRedis() {
         List<DictInfoVo> dictInfoList = dictInfoMapper.listByBelong(null);
+        Set<String> existingKeys = redisUtils.scan(DictKey.dictKey);
         if (dictInfoList == null || dictInfoList.isEmpty()) {
+            deleteStaleDictKeys(existingKeys, Collections.emptySet());
             return true;
         }
-        // 批量删除redis中的字典数据
-        // TODO (majf) 2024/3/15 15:42 后期修改成lua脚本的方式
-        dictInfoList.forEach(dictInfo -> redisUtils.delete(DictKey.dictKey, dictInfo.getBelongTo()));
-        // 添加数据到redis中
-        addDictToRedis(dictInfoList);
+        // 直接覆盖写入最新字典缓存，再清理已不存在分类的残留 key，避免先删后写产生缓存空窗期
+        Set<String> activeBelongTos = writeDictCache(dictInfoList);
+        deleteStaleDictKeys(existingKeys, activeBelongTos);
         return true;
     }
 
     public void addDictToRedis(List<DictInfoVo> dictInfoList) {
-        Map<String, List<DictInfoVo>> dictMap = dictInfoList.parallelStream()
+        if (dictInfoList == null || dictInfoList.isEmpty()) {
+            return;
+        }
+        writeDictCache(dictInfoList);
+    }
+
+    private Set<String> writeDictCache(List<DictInfoVo> dictInfoList) {
+        Map<String, List<DictInfoVo>> dictMap = dictInfoList.stream()
+                .filter(item -> item != null && item.getBelongTo() != null)
                 .collect(Collectors.groupingBy(DictInfoVo::getBelongTo));
         for (Map.Entry<String, List<DictInfoVo>> entry : dictMap.entrySet()) {
             redisUtils.set(DictKey.dictKey, entry.getKey(), entry.getValue(), 0);
+        }
+        return dictMap.keySet();
+    }
+
+    private void deleteStaleDictKeys(Set<String> existingKeys, Set<String> activeBelongTos) {
+        if (existingKeys == null || existingKeys.isEmpty()) {
+            return;
+        }
+        String keyPrefix = DictKey.dictKey.getPrefix() + ":";
+        for (String existingKey : existingKeys) {
+            if (existingKey != null && existingKey.startsWith(keyPrefix)) {
+                String belongTo = existingKey.substring(keyPrefix.length());
+                if (!activeBelongTos.contains(belongTo)) {
+                    redisUtils.delete(DictKey.dictKey, belongTo);
+                }
+            }
         }
     }
 }

@@ -13,18 +13,19 @@ import com.alex.user.menuInfo.service.MenuInfoService;
 import com.alex.user.rbac.OrgScopeIdsResolver;
 import com.alex.common.utils.redis.RedisUtils;
 import com.alex.common.redis.key.LoginKey;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Autowired;
 import com.alex.common.cache.multilevel.MultiLevelCacheService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -43,6 +44,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class MenuInfoServiceImp extends ServiceImpl<MenuInfoMapper, MenuInfo> implements MenuInfoService {
 
     private static final String MENU_CACHE_KEY = "menu_all_tree";
@@ -54,19 +56,6 @@ public class MenuInfoServiceImp extends ServiceImpl<MenuInfoMapper, MenuInfo> im
     private final UserUtils userUtils;
 
     private final MultiLevelCacheService multiLevelCacheService;
-
-    @Autowired
-    public MenuInfoServiceImp(MenuInfoMapper menuInfoMapper, RedisUtils redisUtils, UserUtils userUtils,
-                              @Autowired(required = false) MultiLevelCacheService multiLevelCacheService) {
-        this.menuInfoMapper = menuInfoMapper;
-        this.redisUtils = redisUtils;
-        this.userUtils = userUtils;
-        this.multiLevelCacheService = multiLevelCacheService;
-    }
-
-    public MenuInfoServiceImp(MenuInfoMapper menuInfoMapper, RedisUtils redisUtils, UserUtils userUtils) {
-        this(menuInfoMapper, redisUtils, userUtils, null);
-    }
 
     @Override
     public Page<MenuInfoVo> getPage(Long pageNum, Long pageSize, MenuInfoVo menuInfoVo) {
@@ -162,7 +151,7 @@ public class MenuInfoServiceImp extends ServiceImpl<MenuInfoMapper, MenuInfo> im
                 multiLevelCacheService.put(cacheRealKey, result, 3600);
                 log.info("完整菜单树成功写入多级缓存 (L1/L2)");
             } else {
-                redisUtils.setEx(cacheRealKey, JSONObject.toJSONString(result), 1, TimeUnit.HOURS);
+                redisUtils.setEx(cacheRealKey, JSON.toJSONString(result), 1, TimeUnit.HOURS);
                 log.info("完整菜单树成功写入 Redis 缓存");
             }
         } catch (Exception e) {
@@ -206,7 +195,8 @@ public class MenuInfoServiceImp extends ServiceImpl<MenuInfoMapper, MenuInfo> im
         return roots;
     }
 
-    private static void attachToTree(MenuInfoVo node, Map<Long, MenuInfoVo> byId, Set<Long> ids, List<MenuInfoVo> roots) {
+    private static void attachToTree(MenuInfoVo node, Map<Long, MenuInfoVo> byId, Set<Long> ids,
+            List<MenuInfoVo> roots) {
         Long parentId = node.getParentId();
         if (isRootParent(parentId) || !ids.contains(parentId)) {
             roots.add(node);
@@ -231,7 +221,7 @@ public class MenuInfoServiceImp extends ServiceImpl<MenuInfoMapper, MenuInfo> im
      */
     public List<MenuInfoVo> getChildren(Long pId, Map<Long, List<MenuInfoVo>> menuMap) {
         if (pId == null || menuMap == null || menuMap.get(pId) == null || menuMap.get(pId).isEmpty()) {
-            return null;
+            return Collections.emptyList();
         }
         List<MenuInfoVo> children = menuMap.get(pId);
         children.forEach(item -> item.setChildren(getChildren(item.getId(), menuMap)));

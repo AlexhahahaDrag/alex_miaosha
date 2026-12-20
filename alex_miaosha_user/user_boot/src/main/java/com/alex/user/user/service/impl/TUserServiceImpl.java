@@ -54,7 +54,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import me.zhyd.oauth.config.AuthConfig;
 import me.zhyd.oauth.enums.scope.AuthBaiduScope;
@@ -64,7 +63,6 @@ import me.zhyd.oauth.request.AuthWeChatMpRequest;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -164,12 +162,9 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
 
     private final ObjectProvider<ObjectMapper> objectMapper;
 
-    @Autowired(required = false)
-    private OAuthProperties oauthProperties = new OAuthProperties();
+    private final OAuthProperties oauthProperties;
 
-    @Autowired(required = false)
-    @Setter
-    private OrgInfoMapper orgInfoMapper;
+    private final OrgInfoMapper orgInfoMapper;
 
     @Override
     public Page<TUserVo> getPage(Long pageNum, Long pageSize, TUserVo tUserVo) {
@@ -557,46 +552,9 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         if (req == null) {
             throw new SystemException(ResultEnum.PARAM_ERROR, "注册参数不能为空");
         }
-        if (StringUtils.isBlank(req.getCaptchaId()) || StringUtils.isBlank(req.getCaptchaCode())) {
-            throw new SystemException(ResultEnum.PARAM_ERROR, "请输入图形验证码");
-        }
-        String captchaId = req.getCaptchaId().trim();
-        String expectedCaptcha = redisUtils.get(LoginKey.loginCaptcha, captchaId);
-        // 验证码单次消费，读取后立即删除防重放
-        redisUtils.delete(LoginKey.loginCaptcha, captchaId);
-        if (StringUtils.isBlank(expectedCaptcha) || !expectedCaptcha.equalsIgnoreCase(req.getCaptchaCode().trim())) {
-            throw new SystemException(ResultEnum.PARAM_ERROR, "图形验证码错误或已过期");
-        }
-
-        if (StringUtils.isBlank(req.getMobile()) || !req.getMobile().trim().matches(MOBILE_REGEX)) {
-            throw new SystemException(ResultEnum.PARAM_ERROR, "请输入正确的11位手机号");
-        }
-        if (StringUtils.isBlank(req.getPassword()) || req.getPassword().trim().length() < 6) {
-            throw new SystemException(ResultEnum.PARAM_ERROR, "密码长度不能少于6位");
-        }
-        String orgMode = StringUtils.isBlank(req.getOrgMode()) ? "" : req.getOrgMode().trim().toUpperCase(Locale.ROOT);
-        if (!"CREATE".equals(orgMode) && !"JOIN".equals(orgMode)) {
-            throw new SystemException(ResultEnum.PARAM_ERROR, "请选择机构入驻方式");
-        }
-
-        if ("CREATE".equals(orgMode)) {
-            String orgName = req.getOrgName() == null ? "" : req.getOrgName().trim();
-            if (orgName.length() < 2 || orgName.length() > 32) {
-                throw new SystemException(ResultEnum.PARAM_ERROR, "机构名称长度需在2~32个字符之间");
-            }
-        } else {
-            if (req.getTargetOrgId() == null) {
-                throw new SystemException(ResultEnum.PARAM_ERROR, "请选择要申请加入的机构");
-            }
-            if (orgInfoMapper != null) {
-                OrgInfo targetOrg = orgInfoMapper.selectById(req.getTargetOrgId());
-                if (targetOrg == null
-                        || (targetOrg.getIsDelete() != null && targetOrg.getIsDelete() != 0)
-                        || !SysConf.VALID_STATUS.equals(targetOrg.getStatus())) {
-                    throw new SystemException(ResultEnum.PARAM_ERROR, "所选目标机构不存在或已停用");
-                }
-            }
-        }
+        verifyCaptcha(req);
+        String orgMode = validateAndResolveOrgMode(req);
+        validateRegisterOrg(req, orgMode);
 
         String cleanMobile = req.getMobile().trim();
         Map<String, Object> uniqueMap = new LinkedHashMap<>();
@@ -615,6 +573,64 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         tUser.setPassword(BCRYPT_ENCODER.encode(cleanPassword + cleanMobile));
         tUserMapper.insert(tUser);
 
+        bindRegisterOrgAndRoles(tUser.getId(), orgMode, req);
+
+        if (tUser.getId() != null) {
+            permissionContextCacheService.invalidate(tUser.getId());
+        }
+        log.info("手机号注册成功: mobile={}, orgMode={}, userId={}", cleanMobile, orgMode, tUser.getId());
+        return Boolean.TRUE;
+    }
+
+    private void verifyCaptcha(UserRegisterReq req) {
+        if (StringUtils.isBlank(req.getCaptchaId()) || StringUtils.isBlank(req.getCaptchaCode())) {
+            throw new SystemException(ResultEnum.PARAM_ERROR, "请输入图形验证码");
+        }
+        String captchaId = req.getCaptchaId().trim();
+        String expectedCaptcha = redisUtils.get(LoginKey.loginCaptcha, captchaId);
+        // 验证码单次消费，读取后立即删除防重放
+        redisUtils.delete(LoginKey.loginCaptcha, captchaId);
+        if (StringUtils.isBlank(expectedCaptcha) || !expectedCaptcha.equalsIgnoreCase(req.getCaptchaCode().trim())) {
+            throw new SystemException(ResultEnum.PARAM_ERROR, "图形验证码错误或已过期");
+        }
+    }
+
+    private String validateAndResolveOrgMode(UserRegisterReq req) {
+        if (StringUtils.isBlank(req.getMobile()) || !req.getMobile().trim().matches(MOBILE_REGEX)) {
+            throw new SystemException(ResultEnum.PARAM_ERROR, "请输入正确的11位手机号");
+        }
+        if (StringUtils.isBlank(req.getPassword()) || req.getPassword().trim().length() < 6) {
+            throw new SystemException(ResultEnum.PARAM_ERROR, "密码长度不能少于6位");
+        }
+        String orgMode = StringUtils.isBlank(req.getOrgMode()) ? "" : req.getOrgMode().trim().toUpperCase(Locale.ROOT);
+        if (!"CREATE".equals(orgMode) && !"JOIN".equals(orgMode)) {
+            throw new SystemException(ResultEnum.PARAM_ERROR, "请选择机构入驻方式");
+        }
+        return orgMode;
+    }
+
+    private void validateRegisterOrg(UserRegisterReq req, String orgMode) {
+        if ("CREATE".equals(orgMode)) {
+            String orgName = req.getOrgName() == null ? "" : req.getOrgName().trim();
+            if (orgName.length() < 2 || orgName.length() > 32) {
+                throw new SystemException(ResultEnum.PARAM_ERROR, "机构名称长度需在2~32个字符之间");
+            }
+            return;
+        }
+        if (req.getTargetOrgId() == null) {
+            throw new SystemException(ResultEnum.PARAM_ERROR, "请选择要申请加入的机构");
+        }
+        if (orgInfoMapper != null) {
+            OrgInfo targetOrg = orgInfoMapper.selectById(req.getTargetOrgId());
+            if (targetOrg == null
+                    || (targetOrg.getIsDelete() != null && targetOrg.getIsDelete() != 0)
+                    || !SysConf.VALID_STATUS.equals(targetOrg.getStatus())) {
+                throw new SystemException(ResultEnum.PARAM_ERROR, "所选目标机构不存在或已停用");
+            }
+        }
+    }
+
+    private void bindRegisterOrgAndRoles(Long userId, String orgMode, UserRegisterReq req) {
         if ("CREATE".equals(orgMode)) {
             String cleanOrgName = req.getOrgName().trim();
             OrgInfo orgInfo = new OrgInfo();
@@ -627,18 +643,12 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
             if (orgInfoMapper != null) {
                 orgInfoMapper.insert(orgInfo);
             }
-            orgUserInfoService.assignSingleOrg(tUser.getId(), orgInfo.getId());
-            roleUserInfoService.assignRoles(tUser.getId(), Arrays.asList(ROLE_ID_GIFT_ADMIN, ROLE_ID_FAMILY_ADMIN));
+            orgUserInfoService.assignSingleOrg(userId, orgInfo.getId());
+            roleUserInfoService.assignRoles(userId, Arrays.asList(ROLE_ID_GIFT_ADMIN, ROLE_ID_FAMILY_ADMIN));
         } else {
-            orgUserInfoService.submitOrgApplication(tUser.getId(), req.getTargetOrgId());
-            roleUserInfoService.assignRoles(tUser.getId(), Arrays.asList(ROLE_ID_GIFT_USER, ROLE_ID_FINANCE_USER));
+            orgUserInfoService.submitOrgApplication(userId, req.getTargetOrgId());
+            roleUserInfoService.assignRoles(userId, Arrays.asList(ROLE_ID_GIFT_USER, ROLE_ID_FINANCE_USER));
         }
-
-        if (tUser.getId() != null) {
-            permissionContextCacheService.invalidate(tUser.getId());
-        }
-        log.info("手机号注册成功: mobile={}, orgMode={}, userId={}", cleanMobile, orgMode, tUser.getId());
-        return Boolean.TRUE;
     }
 
     @Override

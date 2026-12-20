@@ -13,10 +13,10 @@ import com.alex.user.menuInfo.service.MenuInfoService;
 import com.alex.user.orgUserInfo.service.OrgUserInfoService;
 import com.alex.user.rbac.service.UserPermissionContextService;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -42,10 +42,10 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
     private final RedisUtils redisUtils;
 
     public UserPermissionContextServiceImpl(OrgUserInfoService orgUserInfoService,
-                                            RoleUserInfoService roleUserInfoService,
-                                            MenuInfoService menuInfoService,
-                                            @Qualifier("asyncTaskExecutor") Executor asyncTaskExecutor,
-                                            @Autowired(required = false) RedisUtils redisUtils) {
+            RoleUserInfoService roleUserInfoService,
+            MenuInfoService menuInfoService,
+            @Qualifier("asyncTaskExecutor") Executor asyncTaskExecutor,
+            RedisUtils redisUtils) {
         this.orgUserInfoService = orgUserInfoService;
         this.roleUserInfoService = roleUserInfoService;
         this.menuInfoService = menuInfoService;
@@ -73,11 +73,11 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
 
         CompletableFuture<List<MenuInfoVo>> menuListFuture = includeMenus
                 ? CompletableFuture.supplyAsync(
-                () -> {
-                    MenuInfoVo menuQuery = new MenuInfoVo();
-                    menuQuery.setStatus(SysConf.VALID_STATUS);
-                    return emptyIfNull(menuInfoService.getList(menuQuery));
-                }, asyncTaskExecutor)
+                        () -> {
+                            MenuInfoVo menuQuery = new MenuInfoVo();
+                            menuQuery.setStatus(SysConf.VALID_STATUS);
+                            return emptyIfNull(menuInfoService.getList(menuQuery));
+                        }, asyncTaskExecutor)
                 : CompletableFuture.completedFuture(Collections.emptyList());
 
         CompletableFuture.allOf(orgListFuture, roleListFuture, menuListFuture).join();
@@ -114,7 +114,8 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
             return null;
         }
         try {
-            UserPermissionContextVo cachedContext = redisUtils.get(LoginKey.loginKey, cacheKey, UserPermissionContextVo.class);
+            UserPermissionContextVo cachedContext = redisUtils.get(LoginKey.loginKey, cacheKey,
+                    UserPermissionContextVo.class);
             if (cachedContext != null) {
                 log.info("从 Redis 缓存中获取用户 {} 的权限上下文成功", userId);
                 return includeMenus ? cachedContext : copyWithoutMenus(cachedContext);
@@ -130,7 +131,7 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
             return;
         }
         try {
-            redisUtils.setEx(LoginKey.loginKey, cacheKey, JSONObject.toJSONString(context), 1, TimeUnit.HOURS);
+            redisUtils.setEx(LoginKey.loginKey, cacheKey, JSON.toJSONString(context), 1, TimeUnit.HOURS);
             log.info("用户 {} 的权限上下文成功写入 Redis 缓存", userId);
         } catch (Exception e) {
             log.error("写入用户权限上下文缓存异常，userId: {}", userId, e);
@@ -138,7 +139,7 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
     }
 
     private static List<MenuInfoVo> resolveVisibleMenus(boolean includeMenus, boolean superAdmin,
-                                                         List<MenuInfoVo> menuList, List<String> permissionCodes) {
+            List<MenuInfoVo> menuList, List<String> permissionCodes) {
         if (!includeMenus) {
             return Collections.emptyList();
         }
@@ -187,7 +188,8 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
         return false;
     }
 
-    public static List<MenuInfoVo> filterMenusByPermissionCodes(List<MenuInfoVo> menuList, List<String> permissionCodes) {
+    public static List<MenuInfoVo> filterMenusByPermissionCodes(List<MenuInfoVo> menuList,
+            List<String> permissionCodes) {
         Set<String> permissionCodeSet = toPermissionCodeSet(permissionCodes);
         if (emptyIfNull(menuList).isEmpty() || permissionCodeSet.isEmpty()) {
             return Collections.emptyList();
@@ -201,7 +203,7 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
             } else if (item instanceof JSONObject) {
                 menuInfoVo = ((JSONObject) item).toJavaObject(MenuInfoVo.class);
             } else {
-                menuInfoVo = JSONObject.parseObject(JSONObject.toJSONString(item), MenuInfoVo.class);
+                menuInfoVo = JSON.parseObject(JSON.toJSONString(item), MenuInfoVo.class);
             }
             MenuInfoVo filteredMenu = filterMenuByPermissionCodes(menuInfoVo, permissionCodeSet);
             if (filteredMenu != null) {
@@ -229,7 +231,8 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
         return filteredMenu;
     }
 
-    private static List<MenuInfoVo> filterChildrenByPermissionCodes(MenuInfoVo menuInfoVo, Set<String> permissionCodes) {
+    private static List<MenuInfoVo> filterChildrenByPermissionCodes(MenuInfoVo menuInfoVo,
+            Set<String> permissionCodes) {
         List<MenuInfoVo> children = menuInfoVo.getChildren();
         if (emptyIfNull(children).isEmpty()) {
             return Collections.emptyList();
@@ -243,7 +246,7 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
             } else if (childItem instanceof JSONObject) {
                 child = ((JSONObject) childItem).toJavaObject(MenuInfoVo.class);
             } else {
-                child = JSONObject.parseObject(JSONObject.toJSONString(childItem), MenuInfoVo.class);
+                child = JSON.parseObject(JSON.toJSONString(childItem), MenuInfoVo.class);
             }
             MenuInfoVo filteredChild = filterMenuByPermissionCodes(child, permissionCodes);
             if (filteredChild != null) {

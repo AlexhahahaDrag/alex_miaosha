@@ -10,8 +10,8 @@ import com.alex.base.common.Result;
 import com.alex.user.menuInfo.service.MenuInfoService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -22,17 +22,12 @@ import java.util.*;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class RoleAiService {
 
     private final MenuInfoService menuInfoService;
     private final AiAnalyzeApi aiAnalyzeApi;
     private final ObjectMapper objectMapper = new ObjectMapper();
-
-    public RoleAiService(MenuInfoService menuInfoService,
-                           @Autowired(required = false) AiAnalyzeApi aiAnalyzeApi) {
-        this.menuInfoService = menuInfoService;
-        this.aiAnalyzeApi = aiAnalyzeApi;
-    }
 
     public RoleAiRecommendVo recommendPermissions(RoleAiRecommendReq req) {
         List<MenuInfoVo> allMenus = Collections.emptyList();

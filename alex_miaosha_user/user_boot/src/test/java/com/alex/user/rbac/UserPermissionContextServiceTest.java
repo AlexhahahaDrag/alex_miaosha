@@ -221,7 +221,7 @@ public class UserPermissionContextServiceTest {
             }
         };
         TUserServiceImpl service = new TUserServiceImpl(null, null, null, null, null,
-                null, null, null, null, null, null, Runnable::run, contextService, null, null, null);
+                null, null, null, null, null, null, Runnable::run, contextService, null, null, null, null, null);
         TUserVo refreshedUser = service.refreshLoginPermissionContext(cachedUser);
 
         assertSame(cachedUser, refreshedUser, "cached login should keep using the redis user object");

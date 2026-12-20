@@ -1,17 +1,21 @@
 package com.alex.common.utils.bean;
 
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 
 /**
- *description:  bean string 转化工具
- *author:       majf
- *createDate:   2022/7/11 17:43
- *version:      1.0.0
+ * description: bean string 转化工具
+ * author: majf
+ * createDate: 2022/7/11 17:43
+ * version: 1.0.0
  */
 public class BeanUtils {
 
-    public static<T> String beanToString(T value) {
+    private BeanUtils() {
+        /* This utility class should not be instantiated */
+    }
+
+    public static <T> String beanToString(T value) {
         if (value == null) {
             return null;
         }
@@ -21,7 +25,7 @@ public class BeanUtils {
         } else if (String.class.equals(clazz)) {
             return (String) value;
         }
-        return JSONObject.toJSONString(value, SerializerFeature.DisableCircularReferenceDetect);
+        return JSON.toJSONString(value, SerializerFeature.DisableCircularReferenceDetect);
     }
 
     @SuppressWarnings("unchecked")
@@ -36,6 +40,6 @@ public class BeanUtils {
         } else if (clazz == Long.class || clazz == long.class) {
             return (T) Long.valueOf(str);
         }
-        return JSONObject.parseObject(str, clazz);
+        return JSON.parseObject(str, clazz);
     }
 }
