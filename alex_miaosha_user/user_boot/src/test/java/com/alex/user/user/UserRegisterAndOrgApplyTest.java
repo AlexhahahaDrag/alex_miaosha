@@ -22,6 +22,7 @@ import com.alex.user.orgUserInfo.service.impl.OrgUserInfoServiceImp;
 import com.alex.user.rbac.service.PermissionContextCacheService;
 import com.alex.user.rbac.service.UserDeleteCleanupService;
 import com.alex.user.rbac.service.UserPermissionContextService;
+import com.alex.user.roleInfo.entity.RoleInfo;
 import com.alex.user.roleInfo.mapper.RoleInfoMapper;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
 import com.alex.user.token.service.TokenRefreshService;
@@ -162,6 +163,13 @@ public class UserRegisterAndOrgApplyTest {
             o.setId(2001L);
             return 1;
         }).when(orgInfoMapper).insert(any(OrgInfo.class));
+        RoleInfo giftAdminRole = new RoleInfo();
+        giftAdminRole.setId(1900000000000004001L);
+        giftAdminRole.setRoleCode(RbacRoleCodes.GIFT_ADMIN);
+        RoleInfo familyAdminRole = new RoleInfo();
+        familyAdminRole.setId(1746681527472701441L);
+        familyAdminRole.setRoleCode(RbacRoleCodes.FAMILY_ADMIN);
+        when(roleInfoMapper.selectList(any())).thenReturn(Arrays.asList(giftAdminRole, familyAdminRole));
 
         UserRegisterReq req = new UserRegisterReq()
                 .setMobile("13812345678")
@@ -193,7 +201,7 @@ public class UserRegisterAndOrgApplyTest {
         verify(orgUserInfoService).assignSingleOrg(1001L, 2001L);
         verify(roleUserInfoService).assignRoles(
                 1001L,
-                Arrays.asList(TUserServiceImpl.ROLE_ID_GIFT_ADMIN, TUserServiceImpl.ROLE_ID_FAMILY_ADMIN)
+                Arrays.asList(1900000000000004001L, 1746681527472701441L)
         );
         verify(permissionContextCacheService).invalidate(1001L);
     }
@@ -213,6 +221,13 @@ public class UserRegisterAndOrgApplyTest {
             u.setId(1002L);
             return 1;
         }).when(tUserMapper).insert(any(TUser.class));
+        RoleInfo giftUserRole = new RoleInfo();
+        giftUserRole.setId(1900000000000004002L);
+        giftUserRole.setRoleCode(RbacRoleCodes.GIFT_USER);
+        RoleInfo financeUserRole = new RoleInfo();
+        financeUserRole.setId(1746681960593309698L);
+        financeUserRole.setRoleCode(RbacRoleCodes.FINANCE_USER);
+        when(roleInfoMapper.selectList(any())).thenReturn(Arrays.asList(giftUserRole, financeUserRole));
 
         UserRegisterReq req = new UserRegisterReq()
                 .setMobile("13987654321")
@@ -231,7 +246,7 @@ public class UserRegisterAndOrgApplyTest {
         verify(orgUserInfoService, never()).assignSingleOrg(any(), any());
         verify(roleUserInfoService).assignRoles(
                 1002L,
-                Arrays.asList(TUserServiceImpl.ROLE_ID_GIFT_USER, TUserServiceImpl.ROLE_ID_FINANCE_USER)
+                Arrays.asList(1900000000000004002L, 1746681960593309698L)
         );
     }
 

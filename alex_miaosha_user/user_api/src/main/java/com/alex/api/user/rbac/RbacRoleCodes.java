@@ -8,6 +8,10 @@ public final class RbacRoleCodes {
     public static final String SUPER_ADMIN_ALIAS = "super_admin";
     public static final String ADMIN = "admin";
     public static final String USER = "user";
+    public static final String GIFT_ADMIN = "gift_admin";
+    public static final String FAMILY_ADMIN = "family_admin";
+    public static final String GIFT_USER = "gift_user";
+    public static final String FINANCE_USER = "finance_user";
 
     /**
      * 判断是否为超级管理员角色（支持主编码 super_super 及兼容别名 super_admin）

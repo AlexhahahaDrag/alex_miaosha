@@ -32,6 +32,7 @@ import com.alex.user.orgUserInfo.service.OrgUserInfoService;
 import com.alex.user.rbac.service.PermissionContextCacheService;
 import com.alex.user.rbac.service.UserDeleteCleanupService;
 import com.alex.user.rbac.service.UserPermissionContextService;
+import com.alex.user.roleInfo.entity.RoleInfo;
 import com.alex.user.roleInfo.mapper.RoleInfoMapper;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
 import com.alex.user.tUserLogin.entity.TUserLogin;
@@ -111,14 +112,6 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
     private static final long CAPTCHA_TTL_SECONDS = 120L;
 
     private static final String MOBILE_REGEX = "^1[3-9]\\d{9}$";
-
-    public static final Long ROLE_ID_GIFT_ADMIN = 1900000000000004001L;
-
-    public static final Long ROLE_ID_FAMILY_ADMIN = 1746681527472701441L;
-
-    public static final Long ROLE_ID_GIFT_USER = 1900000000000004002L;
-
-    public static final Long ROLE_ID_FINANCE_USER = 1746681960593309698L;
 
     private static final String REFRESH_TOKEN_FIELD = "refreshToken";
     private static final String UUID_TOKEN_FIELD = "uuidToken";
@@ -644,11 +637,29 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
                 orgInfoMapper.insert(orgInfo);
             }
             orgUserInfoService.assignSingleOrg(userId, orgInfo.getId());
-            roleUserInfoService.assignRoles(userId, Arrays.asList(ROLE_ID_GIFT_ADMIN, ROLE_ID_FAMILY_ADMIN));
+            roleUserInfoService.assignRoles(userId,
+                    resolveRoleIdsByCodes(List.of(RbacRoleCodes.GIFT_ADMIN, RbacRoleCodes.FAMILY_ADMIN)));
         } else {
             orgUserInfoService.submitOrgApplication(userId, req.getTargetOrgId());
-            roleUserInfoService.assignRoles(userId, Arrays.asList(ROLE_ID_GIFT_USER, ROLE_ID_FINANCE_USER));
+            roleUserInfoService.assignRoles(userId,
+                    resolveRoleIdsByCodes(List.of(RbacRoleCodes.GIFT_USER, RbacRoleCodes.FINANCE_USER)));
         }
+    }
+
+    private List<Long> resolveRoleIdsByCodes(List<String> roleCodes) {
+        List<RoleInfo> roles = roleInfoMapper.selectList(Wrappers.<RoleInfo>lambdaQuery()
+                .in(RoleInfo::getRoleCode, roleCodes)
+                .eq(RoleInfo::getStatus, SysConf.VALID_STATUS)
+                .eq(RoleInfo::getIsDelete, 0));
+        List<Long> roleIds = roles == null ? Collections.emptyList()
+                : roles.stream()
+                        .map(RoleInfo::getId)
+                        .filter(Objects::nonNull)
+                        .toList();
+        if (roleIds.isEmpty()) {
+            throw new SystemException(ResultEnum.SYSTEM_ERROR, "系统默认注册角色配置缺失");
+        }
+        return roleIds;
     }
 
     @Override
