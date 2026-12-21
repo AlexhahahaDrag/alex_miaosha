@@ -1,33 +1,17 @@
 package com.alex.finance.config;
 
-import com.xxl.job.core.executor.impl.XxlJobSpringExecutor;
-import lombok.RequiredArgsConstructor;
+import com.alex.common.config.job.XxlJobAutoConfiguration;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 
-@Component
+/**
+ * 财务微服务 XXL-JOB 执行器配置。
+ * <p>已平滑迁移并接入 {@code common_core} 通用任务调度底座 {@link XxlJobAutoConfiguration}，
+ * 自动获得内网非回环 IP 智能探测、MDC 链路染色切面、分片辅助工具与统一告警通知机制。
+ */
+@Configuration
 @Slf4j
-@RequiredArgsConstructor
+@Import(XxlJobAutoConfiguration.class)
 public class XxlJobConfig {
-
-    private final XxlProperties xxlProperties;
-
-    @Value("${xxl.job.admin.addresses}")
-    private String adminAddresses;
-
-    @Bean(initMethod = "start", destroyMethod = "destroy")
-    public XxlJobSpringExecutor xxlJobExecutor() {
-        log.info(">>>>>>>>>>> xxl-job config init.");
-        XxlJobSpringExecutor xxlJobSpringExecutor = new XxlJobSpringExecutor();
-        xxlJobSpringExecutor.setAdminAddresses(adminAddresses);
-        xxlJobSpringExecutor.setAppname(xxlProperties.getAppname());
-        xxlJobSpringExecutor.setIp(xxlProperties.getIp());
-        xxlJobSpringExecutor.setPort(xxlProperties.getPort());
-        xxlJobSpringExecutor.setAccessToken(xxlProperties.getAccessToken());
-        xxlJobSpringExecutor.setLogPath(xxlProperties.getLogPath());
-        xxlJobSpringExecutor.setLogRetentionDays(xxlProperties.getLogRetentionDays());
-        return xxlJobSpringExecutor;
-    }
 }

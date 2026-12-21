@@ -1,5 +1,7 @@
 package com.alex.finance.cpnCouponInfo.controller;
 
+import com.alex.common.annotations.rate.LimitType;
+import com.alex.common.annotations.rate.RateLimiter;
 import com.alex.api.finance.cpnCouponInfo.vo.CpnCouponInfoVo;
 import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
@@ -136,7 +138,7 @@ public class CpnCouponInfoController {
     @ApiOperation(value = "导入消费券信息表", notes = "通过Excel 文件导入消费券信息表", response = Result.class)
     @PostMapping(value = "/import")
     @ApiImplicitParam(value = "Excel 文件", name = "file", required = true, dataTypeClass = MultipartFile.class)
-    public Result<Boolean> importCpnCouponInfo(@RequestPart("file") MultipartFile file) throws Exception {
+    public Result<Boolean> importCpnCouponInfo(@RequestPart("file") MultipartFile file) {
         return Result.success(cpnCouponInfoService.importCpnCouponInfo(file));
     }
 
@@ -150,7 +152,22 @@ public class CpnCouponInfoController {
     @ApiOperationSupport(order = 70, author = "alex")
     @ApiOperation(value = "下载消费券信息表导入模版", notes = "下载消费券信息表Excel 导入模版文件", response = Result.class)
     @GetMapping(value = "/template")
-    public void downloadTemplate(HttpServletResponse response) throws Exception {
+    public void downloadTemplate(HttpServletResponse response) {
         cpnCouponInfoService.downloadTemplate(response);
+    }
+
+    /**
+     * 优惠券 AI 智能策划
+     *
+     * @param req 策划参数
+     * @return 策划方案
+     */
+    @LogRestRequest(apiName = "优惠券AI智能策划")
+    @ApiOperationSupport(order = 80, author = "alex")
+    @ApiOperation(value = "优惠券AI智能策划", notes = "根据预算与营销目标AI生成优惠券策略方案", response = Result.class)
+    @RateLimiter(limitType = LimitType.USER, count = 5, time = 60, message = "消费券AI策划生成过于频繁，请稍后再试")
+    @PostMapping(value = "/ai-plan")
+    public Result<com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanVo> aiPlan(@RequestBody com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanReq req) {
+        return Result.success(cpnCouponInfoService.generateAiPlan(req));
     }
 }

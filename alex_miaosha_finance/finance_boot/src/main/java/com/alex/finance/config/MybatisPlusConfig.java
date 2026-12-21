@@ -1,7 +1,8 @@
 package com.alex.finance.config;
 
 import com.alex.api.user.handler.DataPermissionHandlerImpl;
-import com.alex.api.user.user.UserUtils;
+import com.alex.api.user.handler.OrgSubtreeLookup;
+import com.alex.api.user.userInfo.UserUtils;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
@@ -24,21 +25,21 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  */
 @Configuration
 @EnableTransactionManagement
-@MapperScan({"com.alex.finance.*.mapper"})
+@MapperScan({"com.alex.finance.**.mapper"})
 @RequiredArgsConstructor
 public class MybatisPlusConfig {
 
     private final UserUtils userUtils;
+    private final OrgSubtreeLookup orgSubtreeLookup;
 
     // 最新版
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        interceptor.addInnerInterceptor(new DataPermissionInterceptor(new DataPermissionHandlerImpl(userUtils)));
+        interceptor.addInnerInterceptor(new DataPermissionInterceptor(new DataPermissionHandlerImpl(userUtils, orgSubtreeLookup)));
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
         interceptor.addInnerInterceptor(new BlockAttackInnerInterceptor());
         // 添加乐观锁拦截器
-        // TODO: 2025/6/2 测试乐观锁 
         interceptor.addInnerInterceptor(new OptimisticLockerInnerInterceptor());
         return interceptor;
     }

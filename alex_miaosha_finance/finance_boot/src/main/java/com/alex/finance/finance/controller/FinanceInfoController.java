@@ -1,6 +1,9 @@
 package com.alex.finance.finance.controller;
 
+import com.alex.common.annotations.rate.LimitType;
+import com.alex.common.annotations.rate.RateLimiter;
 import com.alex.api.finance.vo.finance.FinanceInfoVo;
+import com.alex.api.finance.vo.finance.FinanceSummaryVo;
 import com.alex.base.common.Result;
 import com.alex.common.annotations.AvoidRepeatableCommit;
 import com.alex.common.validator.group.Insert;
@@ -19,6 +22,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
 import java.util.List;
 
 /**
@@ -35,6 +40,25 @@ import java.util.List;
 public class FinanceInfoController {
 
     private final FinanceInfoService financeInfoService;
+    private final com.alex.finance.finance.service.UniversalFinanceAiService universalFinanceAiService;
+
+    @ApiOperationSupport(order = 8, author = "alex")
+    @ApiOperation(value = "AI 智能记账文本多场景解析", notes = "支持自然语言日常收支、购物小票明细及预付卡储值扣款流水自动抽取", response = Result.class)
+    @RateLimiter(limitType = LimitType.USER, count = 10, time = 60, message = "AI记账文本解析过于频繁，请稍后再试")
+    @PostMapping(value = "/ai-parse")
+    public Result<com.alex.api.finance.vo.finance.UniversalFinanceAiParseVo> aiParse(
+            @Validated @RequestBody com.alex.api.finance.vo.finance.UniversalFinanceAiParseReq req) {
+        return Result.success(universalFinanceAiService.parseLedger(req));
+    }
+
+    @ApiOperationSupport(order = 9, author = "alex")
+    @ApiOperation(value = "AI 智能记账流式解析 (SSE 多阶段推送)", notes = "通过 SSE 分阶段推送分析进度：场景识别 -> 金额提取 -> 明细拆解 -> 资产实体匹配 -> 完成", produces = "text/event-stream")
+    @RateLimiter(limitType = LimitType.USER, count = 6, time = 60, message = "AI流式记账请求过于频繁，请稍后再试")
+    @PostMapping(value = "/ai-parse-stream", produces = "text/event-stream")
+    public SseEmitter aiParseStream(
+            @Validated @RequestBody com.alex.api.finance.vo.finance.UniversalFinanceAiParseReq req) {
+        return universalFinanceAiService.parseLedgerStream(req);
+    }
 
     @ApiOperationSupport(order = 10, author = "alex")
     @ApiOperation(value = "获取财务信息表分页", notes = "获取财务信息表分页", response = Result.class)
@@ -48,6 +72,16 @@ public class FinanceInfoController {
                                                @RequestParam(value = "pageSize", required = false) Long pageSize,
                                                @RequestBody(required = false) FinanceInfoVo financeInfoVo) {
         return Result.success(financeInfoService.getPage(pageNum, pageSize, financeInfoVo));
+    }
+
+    @ApiOperationSupport(order = 15, author = "alex")
+    @ApiOperation(value = "获取财务信息多维统计汇总", notes = "获取财务信息多维统计汇总", response = Result.class)
+    @PostMapping(value = "/summary")
+    @ApiImplicitParams({
+            @ApiImplicitParam(value = "查询条件", name = "financeInfoVo", dataTypeClass = FinanceInfoVo.class)}
+    )
+    public Result<FinanceSummaryVo> getSummary(@RequestBody(required = false) FinanceInfoVo financeInfoVo) {
+        return Result.success(financeInfoService.getFinanceSummary(financeInfoVo));
     }
 
     @ApiOperationSupport(order = 20, author = "alex")
@@ -92,7 +126,7 @@ public class FinanceInfoController {
     @ApiOperationSupport(order = 70, author = "alex")
     @PostMapping(value = "/importFinance")
     @ApiOperation(value = "导入财务信息表", notes = "导入财务信息表", response = Result.class)
-    public Result<Boolean> importFinance(@RequestPart("file") MultipartFile file) throws Exception {
+    public Result<Boolean> importFinance(@RequestPart("file") MultipartFile file) {
         return Result.success(financeInfoService.importFinance(file));
     }
 }

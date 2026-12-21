@@ -7,6 +7,7 @@ import cn.hutool.core.bean.BeanUtil;
 import com.alex.api.finance.vo.shopStock.ImportShopStockInfoVo;
 import com.alex.api.finance.vo.shopStock.ShopStockVo;
 import com.alex.base.constants.SysConf;
+import com.alex.common.exception.SystemException;
 import com.alex.common.redis.key.ShopStockKey;
 import com.alex.common.utils.date.DateUtils;
 import com.alex.common.utils.string.StringUtils;
@@ -29,7 +30,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -77,14 +77,14 @@ public class ShopStockServiceImp extends ServiceImpl<ShopStockMapper, ShopStock>
         return true;
     }
 
-    private void getShopStockAttrs( List<ShopStockAttrs> attrsList, String size, String color, String style, Long id) {
+    private void getShopStockAttrs(List<ShopStockAttrs> attrsList, String size, String color, String style, Long id) {
         if (StringUtils.isNotEmpty(size)) {
             attrsList.add(getAttr("size", "尺码", size, id));
         }
-        if (StringUtils.isNotEmpty(size)) {
+        if (StringUtils.isNotEmpty(color)) {
             attrsList.add(getAttr("color", "颜色", color, id));
         }
-        if (StringUtils.isNotEmpty(size)) {
+        if (StringUtils.isNotEmpty(style)) {
             attrsList.add(getAttr("style", "款式", style, id));
         }
     }
@@ -115,7 +115,7 @@ public class ShopStockServiceImp extends ServiceImpl<ShopStockMapper, ShopStock>
             return true;
         }
         List<String> idArr = Arrays.asList(ids.split(","));
-        shopStockMapper.deleteBatchIds(idArr);
+        shopStockMapper.deleteByIds(idArr);
         return true;
     }
 
@@ -124,12 +124,12 @@ public class ShopStockServiceImp extends ServiceImpl<ShopStockMapper, ShopStock>
         if (StringUtils.isEmpty(ids)) {
             return Lists.newArrayList();
         }
-        return shopStockMapper.getShopList(Arrays.stream(ids.split(",")).map(Long::valueOf).collect(Collectors.toList()));
+        return shopStockMapper.getShopList(Arrays.stream(ids.split(",")).map(Long::valueOf).toList());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean importShopStockInfo(MultipartFile file) throws Exception {
+    public boolean importShopStockInfo(MultipartFile file) {
         List<ImportShopStockInfoVo> excelInfo = getExcelInfo(file);
         if (excelInfo == null || excelInfo.isEmpty()) {
             return true;
@@ -166,7 +166,7 @@ public class ShopStockServiceImp extends ServiceImpl<ShopStockMapper, ShopStock>
         return shopStockAttrs;
     }
 
-    private List<ImportShopStockInfoVo> getExcelInfo(MultipartFile file) throws Exception {
+    private List<ImportShopStockInfoVo> getExcelInfo(MultipartFile file) {
         ExcelImportResult<ImportShopStockInfoVo> result;
         ImportParams importParams = new ImportParams();
         //设置导入位置
@@ -179,8 +179,13 @@ public class ShopStockServiceImp extends ServiceImpl<ShopStockMapper, ShopStock>
         importParams.setNeedVerify(false);
         //告诉easypoi我们自定义的验证器
         importParams.setDictHandler(iExcelDictHandler);
-        result = ExcelImportUtil.importExcelMore(file.getInputStream(), ImportShopStockInfoVo.class, importParams);
-        return result.getList();
+        try {
+            result = ExcelImportUtil.importExcelMore(file.getInputStream(), ImportShopStockInfoVo.class, importParams);
+            return result.getList();
+        } catch (Exception e) {
+            log.error("解析导入商品库存 Excel 发生异常", e);
+            throw SystemException.system("导入商品库存Excel解析失败: " + e.getMessage());
+        }
     }
 }
 

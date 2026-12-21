@@ -15,6 +15,7 @@ import javax.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * description: 财务信息表Vo
@@ -27,6 +28,10 @@ import java.time.LocalDateTime;
 @Accessors(chain = true)
 @ApiModel(value = "FinanceInfoVo", description = "财务信息表Vo")
 public class FinanceInfoVo extends BaseVo<FinanceInfoVo> {
+
+    @JsonSerialize(using = Long2StringSerializer.class)
+    @ApiModelProperty(name = "orgId", value = "家庭组/机构ID")
+    private Long orgId;
 
     @NotBlank(groups = {Insert.class, Update.class}, message = "名称不能为空！")
     @ApiModelProperty(name = "name", value = "名称")
@@ -75,6 +80,10 @@ public class FinanceInfoVo extends BaseVo<FinanceInfoVo> {
     @ApiModelProperty(name = "infoDateEnd", value = "结束业务日期")
     private BigDecimal[] amountSearch;
 
+    @JsonSerialize(using = Long2StringSerializer.class)
     @ApiModelProperty(value = "销售订单id")
     private Long shopOrderId;
+
+    @ApiModelProperty(value = "类别编码列表(多选过滤)")
+    private List<String> typeCodes;
 }

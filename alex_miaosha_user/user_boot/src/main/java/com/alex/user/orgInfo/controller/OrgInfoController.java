@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * description:  机构表restApi
  * author:       alex
@@ -46,6 +48,15 @@ public class OrgInfoController {
                                             @RequestParam(value = "pageSize", required = false) Long pageSize,
                                             @RequestBody(required = false) OrgInfoVo orgInfoVo) {
         return Result.success(orgInfoService.getPage(pageNum, pageSize, orgInfoVo));
+    }
+
+
+    @LogRestRequest(apiName = "获取机构树(POST)")
+    @ApiOperationSupport(order = 16, author = "alex")
+    @ApiOperation(value = "获取机构树(POST)", notes = "body 可带 status 等过滤条件", response = Result.class)
+    @PostMapping(value = "/tree")
+    public Result<List<OrgInfoVo>> getTreePost(@RequestBody(required = false) OrgInfoVo orgInfoVo) {
+        return Result.success(orgInfoService.getTree(orgInfoVo));
     }
 
     @LogRestRequest(apiName = "获取机构表详情")

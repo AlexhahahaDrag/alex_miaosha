@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.alex.user.orgUserInfo.service.OrgUserInfoService;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * description:  用户公司信息表restApi
  * author:       majf
@@ -62,7 +64,7 @@ public class OrgUserInfoController {
     @LogRestRequest(apiName = "新增用户公司信息表")
     @AvoidRepeatableCommit
     @ApiOperationSupport(order = 30, author = "majf")
-    @ApiOperation(value = "新增用户公司信息表", notes = "新增用户公司信息表", response = Result.class)
+    @ApiOperation(value = "新增用户公司信息表", notes = "等价 assignSingleOrg：单用户唯一有效机构", response = Result.class)
     @PostMapping
     public Result<Boolean> add(@Validated({Insert.class}) @RequestBody OrgUserInfoVo orgUserInfoVo) {
         return Result.success(orgUserInfoService.addOrgUserInfo(orgUserInfoVo));
@@ -70,7 +72,7 @@ public class OrgUserInfoController {
 
     @LogRestRequest(apiName = "修改用户公司信息表")
     @ApiOperationSupport(order = 40, author = "majf")
-    @ApiOperation(value = "修改用户公司信息表", notes = "修改用户公司信息表", response = Result.class)
+    @ApiOperation(value = "修改用户公司信息表", notes = "status=有效时等价 assignSingleOrg，避免多有效机构", response = Result.class)
     @PutMapping
     public Result<Boolean> update(@Validated({Update.class}) @RequestBody OrgUserInfoVo orgUserInfoVo) {
         return Result.success(orgUserInfoService.updateOrgUserInfo(orgUserInfoVo));
@@ -82,5 +84,35 @@ public class OrgUserInfoController {
     @DeleteMapping
     public Result<Boolean> delete(@RequestParam("ids") String ids) {
         return Result.success(orgUserInfoService.deleteOrgUserInfo(ids));
+    }
+
+    @LogRestRequest(apiName = "移除用户机构归属")
+    @ApiOperationSupport(order = 60, author = "majf")
+    @ApiOperation(value = "移除用户机构归属", notes = "将用户从指定机构移除（失效并清理权限缓存）", response = Result.class)
+    @DeleteMapping("/unassign")
+    public Result<Boolean> unassign(@RequestParam("userId") Long userId, @RequestParam("orgId") Long orgId) {
+        return Result.success(orgUserInfoService.unassignUser(userId, orgId));
+    }
+
+    @LogRestRequest(apiName = "查询机构待审核入驻申请列表")
+    @ApiOperationSupport(order = 70, author = "alex")
+    @ApiOperation(value = "查询机构待审核入驻申请列表", notes = "查询指定机构下待审核(status=0, summary=APPLY)的成员申请", response = Result.class)
+    @GetMapping("/pending")
+    public Result<List<OrgUserInfoVo>> listPending(@RequestParam("orgId") Long orgId) {
+        return Result.success(orgUserInfoService.listPendingApplications(orgId));
+    }
+
+    @LogRestRequest(apiName = "审核机构入驻申请")
+    @AvoidRepeatableCommit
+    @ApiOperationSupport(order = 80, author = "alex")
+    @ApiOperation(value = "审核机构入驻申请", notes = "通过或拒绝用户的机构入驻申请", response = Result.class)
+    @PostMapping("/audit")
+    public Result<Boolean> audit(@RequestBody OrgUserInfoVo body) {
+        Long orgId = body != null && body.getOrgId() != null && !body.getOrgId().isBlank()
+                ? Long.valueOf(body.getOrgId().trim()) : null;
+        Long userId = body != null && body.getUserId() != null && !body.getUserId().isBlank()
+                ? Long.valueOf(body.getUserId().trim()) : null;
+        Boolean approved = body == null ? null : body.getApproved();
+        return Result.success(orgUserInfoService.auditApplication(orgId, userId, approved));
     }
 }

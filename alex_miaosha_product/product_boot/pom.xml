@@ -7,7 +7,6 @@
     </parent>
     <modelVersion>4.0.0</modelVersion>
     <artifactId>product_boot</artifactId>
-    <version>1.0-SNAPSHOT</version>
 
     <properties>
         <maven.compiler.source>${java.version}</maven.compiler.source>
@@ -17,7 +16,11 @@
     <dependencies>
         <dependency>
             <groupId>com.alex</groupId>
-            <artifactId>alex_miaosha_utils</artifactId>
+            <artifactId>common_api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alex</groupId>
+            <artifactId>common_core</artifactId>
         </dependency>
 
         <!--druid-->
@@ -66,6 +69,17 @@
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>com.alex</groupId>
+            <artifactId>ai_api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -77,6 +91,8 @@
                     <!-- 指定该Main Class为全局的唯一入口 -->
                     <mainClass>com.alex.product.ProductApplication</mainClass>
                     <layout>ZIP</layout>
+                    <!-- 强制 UTF-8，解决命令行启动时 Nacos 中文注释解析报错 -->
+                    <jvmArguments>-Dfile.encoding=UTF-8</jvmArguments>
                 </configuration>
                 <executions>
                     <execution>
@@ -103,6 +119,7 @@
                     <include>**/*.properties</include>
                     <include>**/*.xml</include>
                     <include>**/*.xlsx</include>
+                    <include>**/*.txt</include>
                 </includes>
                 <filtering>true</filtering>
             </resource>

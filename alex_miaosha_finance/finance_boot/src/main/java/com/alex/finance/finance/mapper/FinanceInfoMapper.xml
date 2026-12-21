@@ -69,6 +69,22 @@
         </where>
     </select>
 
+    <select id="getFinanceSummary" resultType="com.alex.api.finance.vo.finance.FinanceSummaryVo">
+        select
+            COALESCE(SUM(CASE WHEN finance_info.income_and_expenses = 'expense' THEN finance_info.amount ELSE 0 END), 0) AS totalExpense,
+            COALESCE(SUM(CASE WHEN finance_info.income_and_expenses = 'income' THEN finance_info.amount ELSE 0 END), 0) AS totalIncome,
+            COUNT(1) AS totalCount
+        from finance_info
+        <where>
+            finance_info.is_delete = 0
+            <!-- 统计时默认剔除内部转账流水（除非用户在查询条件中明确指定转账类别） -->
+            <if test="(financeInfoVo == null or (financeInfoVo.typeCode == null or financeInfoVo.typeCode == '')) and (financeInfoVo == null or (financeInfoVo.bigTypeCode == null or financeInfoVo.bigTypeCode == ''))">
+                and (finance_info.type_code is null or finance_info.type_code != '转账')
+            </if>
+            <include refid="queryInfo"/>
+        </where>
+    </select>
+
     <sql id="queryInfo">
         <if test = "financeInfoVo != null">
             <if test = "financeInfoVo.name != null">
@@ -77,18 +93,24 @@
             <if test = "financeInfoVo.typeCode != null and financeInfoVo.typeCode != ''">
                 and finance_info.type_code like concat('%', #{financeInfoVo.typeCode}, '%')
             </if>
+            <if test = "financeInfoVo.typeCodes != null and financeInfoVo.typeCodes.size() > 0">
+                and finance_info.type_code in
+                <foreach collection="financeInfoVo.typeCodes" item="tCode" open="(" separator="," close=")">
+                    #{tCode}
+                </foreach>
+            </if>
             <if test = "financeInfoVo.bigTypeCode != null and financeInfoVo.bigTypeCode != ''">
                 and (finance_info.type_code like concat('%', #{financeInfoVo.bigTypeCode}, '%')
                 or finance_info.name like concat('%', #{financeInfoVo.bigTypeCode}, '%')
                 )
             </if>
-            <if test = "financeInfoVo.amountSearch != null and financeInfoVo.amountSearch.size > 0">
-                <foreach collection="financeInfoVo.amount" index="index" item="item" >
-                    <if test="index == 0 and item != null">
-                        and finance_info.amount >= #{item}
+            <if test = "financeInfoVo.amountSearch != null and financeInfoVo.amountSearch.length > 0">
+                <foreach collection="financeInfoVo.amountSearch" index="index" item="amountBound" >
+                    <if test="index == 0 and amountBound != null">
+                        and finance_info.amount >= #{amountBound}
                     </if>
-                    <if test="index == 1 and item != null">
-                        and finance_info.amount &lt;= #{item}
+                    <if test="index == 1 and amountBound != null">
+                        and finance_info.amount &lt;= #{amountBound}
                     </if>
                 </foreach>
             </if>
@@ -101,7 +123,7 @@
             <if test = "financeInfoVo.belongTo != null">
                 and finance_info.belong_to = #{financeInfoVo.belongTo}
             </if>
-            <if test = "financeInfoVo.isValid != null">
+            <if test = "financeInfoVo.isValid != null and financeInfoVo.isValid != ''">
                 and finance_info.is_valid = #{financeInfoVo.isValid}
             </if>
             <if test = "financeInfoVo.infoDateStart != null">
@@ -112,4 +134,24 @@
             </if>
         </if>
     </sql>
+
+    <select id="selectRecentCategories" resultType="java.lang.String">
+        SELECT DISTINCT finance_info.type_code
+        FROM finance_info
+        WHERE finance_info.is_delete = 0
+          AND finance_info.is_valid = '1'
+          AND finance_info.type_code IS NOT NULL
+          AND finance_info.type_code != ''
+          AND finance_info.type_code != '转账'
+          <if test="startDate != null">
+              AND finance_info.info_date &gt;= #{startDate}
+          </if>
+          <if test="endDate != null">
+              AND finance_info.info_date &lt; DATE_ADD(#{endDate}, interval 1 day)
+          </if>
+          <if test="belongTo != null">
+              AND finance_info.belong_to = #{belongTo}
+          </if>
+        ORDER BY finance_info.type_code ASC
+    </select>
 </mapper>

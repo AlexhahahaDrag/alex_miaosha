@@ -10,7 +10,6 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>user_boot</artifactId>
-    <version>1.0-SNAPSHOT</version>
 
     <properties>
         <maven.compiler.source>${java.version}</maven.compiler.source>
@@ -20,7 +19,11 @@
     <dependencies>
         <dependency>
             <groupId>com.alex</groupId>
-            <artifactId>alex_miaosha_utils</artifactId>
+            <artifactId>common_api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alex</groupId>
+            <artifactId>common_core</artifactId>
         </dependency>
     
         <!--druid-->
@@ -73,11 +76,34 @@
             <groupId>com.alex</groupId>
             <artifactId>oss_api</artifactId>
         </dependency>
-        
+
         <dependency>
-          <groupId>me.zhyd.oauth</groupId>
-          <artifactId>JustAuth</artifactId>
-          <version>1.16.5</version>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--caffeine-->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alex</groupId>
+            <artifactId>ai_api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>me.zhyd.oauth</groupId>
+            <artifactId>JustAuth</artifactId>
+            <version>1.16.5</version>
         </dependency>
     </dependencies>
 
@@ -90,6 +116,8 @@
                     <!-- 指定该Main Class为全局的唯一入口 -->
                     <mainClass>com.alex.user.UserApplication</mainClass>
                     <layout>ZIP</layout>
+                    <!-- 强制 UTF-8，解决命令行启动时 Nacos 中文注释解析报错 -->
+                    <jvmArguments>-Dfile.encoding=UTF-8</jvmArguments>
                 </configuration>
                 <executions>
                     <execution>
@@ -106,7 +134,18 @@
                     <source>${java.version}</source>
                     <target>${java.version}</target>
                 </configuration>
-          </plugin>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>2.22.2</version>
+                <configuration>
+                    <includes>
+                        <include>**/*Test.java</include>
+                        <include>**/*IT.java</include>
+                    </includes>
+                </configuration>
+            </plugin>
         </plugins>
         <resources>
             <resource>
@@ -117,6 +156,7 @@
                     <include>**/*.xml</include>
                     <include>**/*.xlsx</include>
                     <include>**/*.xdb</include>
+                    <include>**/*.txt</include>
                 </includes>
                 <filtering>false</filtering>
             </resource>

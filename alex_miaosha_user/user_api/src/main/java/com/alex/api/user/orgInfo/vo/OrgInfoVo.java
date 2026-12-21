@@ -1,10 +1,14 @@
 package com.alex.api.user.orgInfo.vo;
 
 import com.alex.common.common.BaseVo;
+import com.alex.common.config.Long2StringSerializer;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.List;
 
 /**
  * description:  机构表Vo
@@ -27,6 +31,7 @@ public class OrgInfoVo extends BaseVo<OrgInfoVo>{
     private String orgShortName;
 
     @ApiModelProperty(value = "父级机构id")
+    @JsonSerialize(using = Long2StringSerializer.class)
     private Long parentId;
 
     @ApiModelProperty(value = "简介最多150字")
@@ -37,4 +42,7 @@ public class OrgInfoVo extends BaseVo<OrgInfoVo>{
 
     @ApiModelProperty(value = "父级机构名称")
     private String parentOrgName;
+
+    @ApiModelProperty(value = "子机构")
+    private List<OrgInfoVo> children;
 }

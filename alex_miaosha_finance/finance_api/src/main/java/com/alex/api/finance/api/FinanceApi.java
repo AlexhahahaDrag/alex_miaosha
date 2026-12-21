@@ -17,8 +17,7 @@ import java.util.List;
  *version:      1.0.0
  */
 @Component
-@FeignClient(name = "alex-user-${spring.profiles.active:dev}", fallback = FinanceFallbackFactory.class, configuration = FeignConfig.class)
-// TODO: 2023/1/13 写配置，写博客 
+@FeignClient(name = "alex-user-${spring.profiles.active:dev}", fallbackFactory = FinanceFallbackFactory.class, configuration = FeignConfig.class)
 //此处读取的配置文件为引用client的配置文件
 public interface FinanceApi {
 

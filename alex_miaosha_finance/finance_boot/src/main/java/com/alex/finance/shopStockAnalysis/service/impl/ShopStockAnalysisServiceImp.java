@@ -3,7 +3,7 @@ package com.alex.finance.shopStockAnalysis.service.impl;
 import com.alex.api.finance.shopStockAnalysis.vo.ShopStockAmountVo;
 import com.alex.api.finance.shopStockAnalysis.vo.ShopStockAnalysisVo;
 import com.alex.api.user.roleInfo.vo.RoleInfoVo;
-import com.alex.api.user.user.UserUtils;
+import com.alex.api.user.userInfo.UserUtils;
 import com.alex.api.user.userInfo.vo.TUserVo;
 import com.alex.finance.shopStockAnalysis.mapper.ShopStockAnalysisMapper;
 import com.alex.finance.shopStockAnalysis.service.ShopStockAnalysisService;
@@ -60,9 +60,7 @@ public class ShopStockAnalysisServiceImp implements ShopStockAnalysisService {
             if (code.contains("super")) {
                 return code;
             }
-            if (code.contains("admin")) {
-                targetRole = code;
-            } else if (targetRole == null && code.contains("user")) {
+            if (code.contains("admin") || (targetRole == null && code.contains("user"))) {
                 targetRole = code;
             }
         }

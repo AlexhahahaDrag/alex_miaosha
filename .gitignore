@@ -45,18 +45,24 @@ qodana.yaml
 .vscode/
 .vscode/*
 .idea/
-*.iml
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+*.code-workspace
 
 .worktrees/
 
 # graphify
-graphify-out/cache
+graphify-out/
 
 # env variables
 .env
 *.env
+.superpowers
+.mybatis
+skills-lock.json
+
+# local maven wrapper config (contains machine-specific absolute paths)
+.mvn/

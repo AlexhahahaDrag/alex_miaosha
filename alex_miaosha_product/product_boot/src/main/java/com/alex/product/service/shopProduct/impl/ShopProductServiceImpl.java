@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -29,34 +28,29 @@ public class ShopProductServiceImpl implements ShopProductService {
     private final PmsShopWantProductService pmsShopWantProductService;
 
     @Override
-    public List<Content> getShopProduct() throws Exception {
+    public List<Content> getShopProduct() {
 
         PmsShopWantProductVo pmsShopWantProductVo = PmsShopWantProductVo.builder().status(1).build();
         List<PmsShopWantProductVo> productList = pmsShopWantProductService.getList(pmsShopWantProductVo);
         List<Content> result = Lists.newArrayList();
         SourceType[] sourceTypeArr = SourceType.values();
         for (SourceType sourceType : sourceTypeArr) {
-            switch (sourceType) {
-                case JD:
-                    List<String> jdList = productList.parallelStream()
-                            .filter(item -> SourceType.JD.getCode().equals(item.getSource()))
-                            .map(this::getStr)
-                            .collect(Collectors.toList());
-                    if (jdList.isEmpty()) {
-                        break;
-                    }
+            if (sourceType == SourceType.JD) {
+                List<String> jdList = productList.parallelStream()
+                        .filter(item -> SourceType.JD.getCode().equals(item.getSource()))
+                        .map(this::getStr)
+                        .toList();
+                if (!jdList.isEmpty()) {
                     result.addAll(jdProductService.parse(jdList, sourceType.getCode()));
-                    break;
-                case TB:
-                    List<String> tbList = productList.parallelStream()
-                            .filter(item -> SourceType.TB.getCode().equals(item.getSource()))
-                            .map(this::getStr)
-                            .collect(Collectors.toList());
-                    if (tbList.isEmpty()) {
-                        break;
-                    }
+                }
+            } else if (sourceType == SourceType.TB) {
+                List<String> tbList = productList.parallelStream()
+                        .filter(item -> SourceType.TB.getCode().equals(item.getSource()))
+                        .map(this::getStr)
+                        .toList();
+                if (!tbList.isEmpty()) {
                     result.addAll(jdProductService.parse(tbList, sourceType.getCode()));
-                    break;
+                }
             }
         }
         if (!result.isEmpty()) {
@@ -65,7 +59,7 @@ public class ShopProductServiceImpl implements ShopProductService {
                 BeanUtils.copyProperties(item, pmsShopProduct);
                 pmsShopProduct.setPrice(Optional.of(item).map(a -> new BigDecimal(a.getPrice())).orElse(null));
                 return pmsShopProduct;
-            }).collect(Collectors.toList());
+            }).toList();
             pmsShopProductService.saveBatch(collect);
         }
         return result;

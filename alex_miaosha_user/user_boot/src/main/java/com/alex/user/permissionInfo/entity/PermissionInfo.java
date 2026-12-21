@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -17,6 +18,7 @@ import lombok.experimental.Accessors;
  */
 @Getter
 @Setter
+@EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
 @TableName("t_permission_info")
 @ApiModel(value = "PermissionInfo对象", description = "权限信息表")

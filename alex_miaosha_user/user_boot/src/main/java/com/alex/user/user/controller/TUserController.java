@@ -1,9 +1,14 @@
 package com.alex.user.user.controller;
 
+import com.alex.api.user.menuInfo.vo.MenuInfoVo;
+import com.alex.api.user.orgInfo.vo.OrgInfoVo;
 import com.alex.api.user.userInfo.vo.TUserVo;
+import com.alex.api.user.userInfo.vo.UserRegisterReq;
 import com.alex.base.common.Result;
 import com.alex.common.annotations.AvoidRepeatableCommit;
 import com.alex.common.annotations.LogRestRequest;
+import com.alex.common.annotations.rate.LimitType;
+import com.alex.common.annotations.rate.RateLimiter;
 import com.alex.common.annotations.user.AccessLimit;
 import com.alex.common.validator.group.Insert;
 import com.alex.common.validator.group.Update;
@@ -55,7 +60,7 @@ public class TUserController {
     )
     public Result<Page<TUserVo>> getPage(@RequestParam(value = "pageNum", required = false) Long pageNum,
                                          @RequestParam(value = "pageSize", required = false) Long pageSize,
-                                         @RequestBody(required = false) TUserVo tUserVo) throws Exception {
+                                         @RequestBody(required = false) TUserVo tUserVo) {
         return Result.success(tUserService.getPage(pageNum, pageSize, tUserVo));
     }
 
@@ -84,6 +89,64 @@ public class TUserController {
         return Result.success(tUserService.updateTUser(tUserVo));
     }
 
+    /**
+     * RBAC-BE-USER-003: 用户启停专用接口。
+     * 支持 query 或 body 传入 id/status；仅更新 status，不改其它字段。
+     */
+    @LogRestRequest(apiName = "更新用户状态")
+    @ApiOperationSupport(order = 45, author = "alex")
+    @ApiOperation(value = "更新用户状态", notes = "仅更新用户启停状态（1/0）", response = Result.class)
+    @PutMapping("/status")
+    @ApiImplicitParams({
+            @ApiImplicitParam(value = "用户ID", name = "id", dataTypeClass = String.class),
+            @ApiImplicitParam(value = "状态(1有效/0无效)", name = "status", dataTypeClass = String.class)
+    })
+    public Result<Boolean> updateStatus(@RequestParam(value = "id", required = false) String id,
+                                        @RequestParam(value = "status", required = false) String status,
+                                        @RequestBody(required = false) TUserVo body) {
+        String resolvedId = id;
+        String resolvedStatus = status;
+        if (body != null) {
+            if ((resolvedId == null || resolvedId.isEmpty()) && body.getId() != null) {
+                resolvedId = String.valueOf(body.getId());
+            }
+            if ((resolvedStatus == null || resolvedStatus.isEmpty()) && body.getStatus() != null) {
+                resolvedStatus = body.getStatus();
+            }
+        }
+        Long userId = resolvedId == null || resolvedId.isEmpty() ? null : Long.valueOf(resolvedId);
+        return Result.success(tUserService.updateUserStatus(userId, resolvedStatus));
+    }
+
+    /**
+     * RBAC-BE-USER-004: 用户重置密码专用接口。
+     * 支持 query 或 body 传入 id/newPassword；仅更新密码，不改其它字段。
+     */
+    @LogRestRequest(apiName = "重置用户密码")
+    @ApiOperationSupport(order = 46, author = "alex")
+    @ApiOperation(value = "重置用户密码", notes = "管理员重置用户密码（至少6位）", response = Result.class)
+    @PutMapping("/password/reset")
+    @ApiImplicitParams({
+            @ApiImplicitParam(value = "用户ID", name = "id", dataTypeClass = String.class),
+            @ApiImplicitParam(value = "新密码", name = "newPassword", dataTypeClass = String.class)
+    })
+    public Result<Boolean> resetPassword(@RequestParam(value = "id", required = false) String id,
+                                         @RequestParam(value = "newPassword", required = false) String newPassword,
+                                         @RequestBody(required = false) TUserVo body) {
+        String resolvedId = id;
+        String resolvedPassword = newPassword;
+        if (body != null) {
+            if ((resolvedId == null || resolvedId.isEmpty()) && body.getId() != null) {
+                resolvedId = String.valueOf(body.getId());
+            }
+            if ((resolvedPassword == null || resolvedPassword.isEmpty()) && body.getPassword() != null) {
+                resolvedPassword = body.getPassword();
+            }
+        }
+        Long userId = resolvedId == null || resolvedId.isEmpty() ? null : Long.valueOf(resolvedId);
+        return Result.success(tUserService.resetUserPassword(userId, resolvedPassword));
+    }
+
     @LogRestRequest(apiName = "刪除管理员表")
     @ApiOperationSupport(order = 50, author = "alex")
     @ApiOperation(value = "刪除管理员表", notes = "刪除管理员表", response = Result.class)
@@ -94,6 +157,7 @@ public class TUserController {
 
     @LogRestRequest(apiName = "用户登录")
     @ApiOperationSupport(order = 60, author = "alex")
+    @RateLimiter(limitType = LimitType.IP, count = 5, time = 60, message = "登录过于频繁，请稍后再试")
     @AccessLimit()
     @PostMapping("/login")
     @ApiOperation(value = "登录")
@@ -105,8 +169,43 @@ public class TUserController {
     public Result<Map<String, Object>> doLogin(HttpServletRequest request,
                                                @RequestParam(value = "username", required = false) String username,
                                                @RequestParam(value = "password", required = false) String password,
-                                               @RequestParam(value = "isRememberMe", required = false) Boolean isRememberMe) throws Exception {
+                                               @RequestParam(value = "isRememberMe", required = false) Boolean isRememberMe) {
         return Result.success(tUserService.login(request, username, password, isRememberMe));
+    }
+
+    @LogRestRequest(apiName = "获取图形验证码")
+    @ApiOperationSupport(order = 61, author = "alex")
+    @RateLimiter(limitType = LimitType.IP, count = 20, time = 60, message = "获取验证码过于频繁，请稍后再试")
+    @GetMapping("/captcha")
+    @ApiOperation(value = "获取注册图形验证码")
+    public Result<Map<String, String>> getCaptcha() {
+        return Result.success(tUserService.getCaptcha());
+    }
+
+    @LogRestRequest(apiName = "获取注册可选机构列表")
+    @ApiOperationSupport(order = 62, author = "alex")
+    @GetMapping("/register/orgs")
+    @ApiOperation(value = "获取注册可选机构列表")
+    public Result<List<OrgInfoVo>> listRegisterOrgs() {
+        return Result.success(tUserService.listRegisterOrgs());
+    }
+
+    @LogRestRequest(apiName = "手机号自助注册")
+    @AvoidRepeatableCommit
+    @ApiOperationSupport(order = 63, author = "alex")
+    @RateLimiter(limitType = LimitType.IP, count = 5, time = 60, message = "注册请求过于频繁，请稍后再试")
+    @PostMapping("/register")
+    @ApiOperation(value = "手机号自助注册")
+    public Result<Boolean> register(@RequestBody UserRegisterReq req) {
+        return Result.success(tUserService.register(req));
+    }
+
+    @LogRestRequest(apiName = "获取当前用户可见菜单")
+    @ApiOperationSupport(order = 64, author = "alex")
+    @GetMapping("/menus")
+    @ApiOperation(value = "当前用户可见菜单树", notes = "需登录；按权限裁剪，不含匿名全树")
+    public Result<List<MenuInfoVo>> listCurrentUserMenus() {
+        return Result.success(tUserService.listCurrentUserMenus());
     }
 
     @LogRestRequest(apiName = "第三方登录渲染")
@@ -129,6 +228,20 @@ public class TUserController {
     @ApiOperation(value = "登出")
     public Result<Boolean> logout(HttpServletRequest request) {
         return tUserService.logout(request);
+    }
+
+    @LogRestRequest(apiName = "刷新访问Token")
+    @ApiOperationSupport(order = 66, author = "alex")
+    @PostMapping("/refreshToken")
+    @ApiOperation(value = "使用 refreshToken 换取新 token")
+    public Result<Map<String, Object>> refreshToken(
+            @RequestParam(value = "refreshToken", required = false) String refreshToken,
+            @RequestBody(required = false) Map<String, String> body) {
+        String resolvedToken = refreshToken;
+        if ((resolvedToken == null || resolvedToken.isBlank()) && body != null) {
+            resolvedToken = body.get("refreshToken");
+        }
+        return Result.success(tUserService.refreshToken(resolvedToken));
     }
 
     @LogRestRequest(apiName = "获取管理员列表")

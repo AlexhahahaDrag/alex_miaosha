@@ -1,5 +1,6 @@
 package com.alex.finance.shopOrder.service.impl;
 
+import com.alex.common.utils.date.DateUtils;
 import com.alex.api.finance.shopOrder.vo.ShopOrderVo;
 import com.alex.api.finance.shopOrderDetail.vo.ShopOrderDetailVo;
 import com.alex.base.constants.SysConf;
@@ -17,7 +18,7 @@ import com.alex.finance.shopOrderDetail.service.ShopOrderDetailService;
 import com.alex.finance.shopStock.entity.ShopStock;
 import com.alex.finance.shopStock.service.ShopStockService;
 import com.alex.finance.utils.CodeUtils;
-import com.alibaba.fastjson.JSONObject;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -25,18 +26,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.RequestContextHolder;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -55,8 +51,6 @@ public class ShopOrderServiceImp extends ServiceImpl<ShopOrderMapper, ShopOrder>
     private final ShopOrderMapper shopOrderMapper;
 
     private final ShopStockService shopStockService;
-
-    private final Executor taskExecutor;
 
     private final ShopFinanceService shopFinanceService;
 
@@ -99,7 +93,7 @@ public class ShopOrderServiceImp extends ServiceImpl<ShopOrderMapper, ShopOrder>
             return true;
         }
         List<String> idArr = Arrays.asList(ids.split(","));
-        shopOrderMapper.deleteBatchIds(idArr);
+        shopOrderMapper.deleteByIds(idArr);
         return true;
     }
 
@@ -131,60 +125,34 @@ public class ShopOrderServiceImp extends ServiceImpl<ShopOrderMapper, ShopOrder>
         // 1.保存订单数据
         // 计算商品总数
         BigDecimal saleCount = shopOrderDetailVoList.parallelStream().map(ShopOrderDetailVo::getSaleNum).reduce(BigDecimal.ZERO, BigDecimal::add);
-        shopOrderVo.setSaleDate(LocalDateTime.now());
+        shopOrderVo.setSaleDate(DateUtils.now());
         ShopOrder shopOrder = new ShopOrder();
         BeanUtils.copyProperties(shopOrderVo, shopOrder);
-        String saleOrderCode = codeUtils.getCode(ShopStockKey.shopStockKey, shopOrderVo.getSaleDate().format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+        String saleOrderCode = codeUtils.getCode(ShopStockKey.shopStockKey, shopOrderVo.getSaleDate().format(DateUtils.FORMATTER_YYYYMMDD));
         shopOrder.setSaleOrderCode(saleOrderCode);
         shopOrder.setSaleCount(saleCount);
         shopOrder.setSaleOrderName("销售单");
         shopOrder.setIsValid(SysConf.VALID_STATUS);
         shopOrder.insert();
         shopOrderVo.setId(shopOrder.getId());
-        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
-        taskExecutor.execute(() -> {
-            try {
-                RequestContextHolder.setRequestAttributes(attributes);
-                //2. 更新订单明细
-                shopOrderDetailVoList.forEach(item -> item.setOrderId(shopOrder.getId()));
-                shopOrderDetailService.batchUpdateShopOrderDetail(shopOrderDetailVoList);
-            } catch (Exception e) {
-                // TODO (majf) 2024/4/9 15:53 将来插入到日志表中，方便补偿数据
-                log.error("更新订单明细失败：{}", e.getMessage());
-            }
-        });
-        taskExecutor.execute(() -> {
-            try {
-                RequestContextHolder.setRequestAttributes(attributes);
-                //2. 更新库存信息
-                shopStockService.updateBatchById(shopStockList);
-            } catch (Exception e) {
-                log.error("更新库存信息失败：{}", e.getMessage());
-            }
-        });
-        taskExecutor.execute(() -> {
-            try {
-                //2. 更新销售信息
-                RequestContextHolder.setRequestAttributes(attributes);
-                saveFinanceInfo(shopOrderVo);
-            } catch (Exception e) {
-                log.error("更新销售信息失败：{}", e.getMessage());
-            }
-        });
+
+        // 2. 更新订单明细（同步在主事务中执行）
+        shopOrderDetailVoList.forEach(item -> item.setOrderId(shopOrder.getId()));
+        shopOrderDetailService.batchUpdateShopOrderDetail(shopOrderDetailVoList);
+
+        // 3. 更新库存信息（同步在主事务中执行）
+        shopStockService.updateBatchById(shopStockList);
+
+        // 4. 更新销售财务信息（同步在主事务中执行）
+        saveFinanceInfo(shopOrderVo);
+
+        // 5. 删除购物车信息
         List<Long> shopCartIds = shopOrderDetailVoList.parallelStream()
                 .map(ShopOrderDetailVo::getShopCartId)
                 .filter(Objects::nonNull)
                 .toList();
         if (!shopCartIds.isEmpty()) {
-            taskExecutor.execute(() -> {
-                try {
-                    //3. 删除购物车信息
-                    RequestContextHolder.setRequestAttributes(attributes);
-                    shopCartService.removeByIds(shopCartIds);
-                } catch (Exception e) {
-                    log.error("删除购物车信息失败：{}", e.getMessage());
-                }
-            });
+            shopCartService.removeByIds(shopCartIds);
         }
         return true;
     }
@@ -206,7 +174,7 @@ public class ShopOrderServiceImp extends ServiceImpl<ShopOrderMapper, ShopOrder>
         BigDecimal finalAvg = avg;
         AtomicBoolean first = new AtomicBoolean(true);
         List<ShopFinance> shopFinanceList = shopOrderDetailVoList.stream().map(item -> {
-            log.info("订单信息：{}", JSONObject.toJSONString(item));
+            log.info("订单信息：{}", JSON.toJSONString(item));
             ShopFinance shopFinance = new ShopFinance();
             BeanUtils.copyProperties(item, shopFinance, "id");
             shopFinance.setSaleAmount(getSaleAmount(item.getSaleAmount(), item.getSaleNum(), needReallocation, first.get(),
