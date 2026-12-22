@@ -12,12 +12,21 @@ import com.alex.common.utils.string.StringUtils;
 import com.alex.finance.accountRecordInfo.entity.AccountRecordInfo;
 import com.alex.finance.accountRecordInfo.mapper.AccountRecordInfoMapper;
 import com.alex.finance.cpnCouponInfo.mapper.CpnCouponInfoMapper;
+import com.alex.finance.finance.entity.FinanceBudgetInfo;
+import com.alex.finance.finance.entity.FinanceInfo;
+import com.alex.finance.finance.mapper.FinanceBudgetInfoMapper;
+import com.alex.finance.finance.mapper.FinanceInfoMapper;
 import com.alex.finance.gift.event.entity.GiftEventInfo;
 import com.alex.finance.gift.event.mapper.GiftEventInfoMapper;
+import com.alex.finance.gift.person.entity.GiftPersonInfo;
+import com.alex.finance.gift.person.mapper.GiftPersonInfoMapper;
+import com.alex.finance.gift.record.entity.GiftRecordInfo;
+import com.alex.finance.gift.record.mapper.GiftRecordInfoMapper;
 import com.alex.finance.gift.support.GiftDataScopeSupport;
 import com.alex.finance.message.entity.SysMessageInfo;
 import com.alex.finance.message.mapper.SysMessageInfoMapper;
 import com.alex.finance.message.service.SysMessageInfoService;
+import com.alex.finance.message.service.UserNoticeConfigService;
 import com.alex.finance.prepaidCardInfoT.mapper.PrepaidCardInfoTMapper;
 import com.alex.finance.wechat.service.WeChatService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -26,6 +35,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -95,14 +105,14 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
     private final CpnCouponInfoMapper cpnCouponInfoMapper;
     private final AccountRecordInfoMapper accountRecordInfoMapper;
     private final PrepaidCardInfoTMapper prepaidCardInfoTMapper;
-    private final com.alex.finance.gift.record.mapper.GiftRecordInfoMapper giftRecordInfoMapper;
-    private final com.alex.finance.gift.person.mapper.GiftPersonInfoMapper giftPersonInfoMapper;
-    private final com.alex.finance.finance.mapper.FinanceBudgetInfoMapper financeBudgetInfoMapper;
-    private final com.alex.finance.finance.mapper.FinanceInfoMapper financeInfoMapper;
+    private final GiftRecordInfoMapper giftRecordInfoMapper;
+    private final GiftPersonInfoMapper giftPersonInfoMapper;
+    private final FinanceBudgetInfoMapper financeBudgetInfoMapper;
+    private final FinanceInfoMapper financeInfoMapper;
     private final WeChatService weChatService;
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    private com.alex.finance.message.service.UserNoticeConfigService userNoticeConfigService;
+    @Autowired(required = false)
+    private UserNoticeConfigService userNoticeConfigService;
 
     private final AtomicBoolean tableChecked = new AtomicBoolean(false);
 
@@ -516,14 +526,14 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
             if (giftRecordInfoMapper == null || giftPersonInfoMapper == null) {
                 return;
             }
-            List<com.alex.finance.gift.record.entity.GiftRecordInfo> records = giftRecordInfoMapper.selectList(null);
+            List<GiftRecordInfo> records = giftRecordInfoMapper.selectList(null);
             if (records == null || records.isEmpty()) {
                 return;
             }
 
             // 按 (userId, personId) 分组统计收礼、随礼与最新往来时间
             Map<String, UserPersonGiftAgg> aggMap = new LinkedHashMap<>();
-            for (com.alex.finance.gift.record.entity.GiftRecordInfo r : records) {
+            for (GiftRecordInfo r : records) {
                 if (r == null || r.getUserId() == null || r.getAmount() == null) {
                     continue;
                 }
@@ -563,7 +573,7 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
                 }
 
                 // 查询亲友姓名与关系
-                com.alex.finance.gift.person.entity.GiftPersonInfo person = giftPersonInfoMapper.selectById(agg.personId);
+                GiftPersonInfo person = giftPersonInfoMapper.selectById(agg.personId);
                 String personName = (person != null && StringUtils.isNotEmpty(person.getPersonName())) ? person.getPersonName() : "亲友";
                 String relation = (person != null && StringUtils.isNotEmpty(person.getRelationType())) ? person.getRelationType() : "人情往来";
 
@@ -609,14 +619,14 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
             LocalDate monthStart = today.withDayOfMonth(1);
             LocalDate monthEnd = today.withDayOfMonth(today.lengthOfMonth());
 
-            List<com.alex.finance.finance.entity.FinanceBudgetInfo> budgetList = financeBudgetInfoMapper.selectList(null);
+            List<FinanceBudgetInfo> budgetList = financeBudgetInfoMapper.selectList(null);
             if (budgetList == null || budgetList.isEmpty()) {
                 return;
             }
 
             // 按 orgId 过滤或聚合当月生效的预算配置（匹配当月配置或历史继承配置）
-            Map<Long, com.alex.finance.finance.entity.FinanceBudgetInfo> orgBudgetMap = new LinkedHashMap<>();
-            for (com.alex.finance.finance.entity.FinanceBudgetInfo b : budgetList) {
+            Map<Long, FinanceBudgetInfo> orgBudgetMap = new LinkedHashMap<>();
+            for (FinanceBudgetInfo b : budgetList) {
                 if (b == null || b.getOrgId() == null || b.getBudgetAmount() == null || b.getBudgetAmount().compareTo(BigDecimal.ZERO) <= 0) {
                     continue;
                 }
@@ -631,14 +641,14 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
             }
 
             // 统计当月各机构/用户的实际支出流水
-            List<com.alex.finance.finance.entity.FinanceInfo> financeList = financeInfoMapper.selectList(null);
+            List<FinanceInfo> financeList = financeInfoMapper.selectList(null);
             if (financeList == null) {
                 financeList = Collections.emptyList();
             }
 
-            for (Map.Entry<Long, com.alex.finance.finance.entity.FinanceBudgetInfo> entry : orgBudgetMap.entrySet()) {
+            for (Map.Entry<Long, FinanceBudgetInfo> entry : orgBudgetMap.entrySet()) {
                 Long orgId = entry.getKey();
-                com.alex.finance.finance.entity.FinanceBudgetInfo budget = entry.getValue();
+                FinanceBudgetInfo budget = entry.getValue();
                 BigDecimal budgetAmount = budget.getBudgetAmount();
 
                 Set<String> categoryFilter = null;
@@ -653,7 +663,7 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
                 BigDecimal actualExpense = BigDecimal.ZERO;
                 Long representativeUserId = budget.getBelongTo() != null ? budget.getBelongTo() : budget.getCreator();
 
-                for (com.alex.finance.finance.entity.FinanceInfo f : financeList) {
+                for (FinanceInfo f : financeList) {
                     if (f == null || f.getAmount() == null || !"1".equals(f.getIsValid())) {
                         continue;
                     }
