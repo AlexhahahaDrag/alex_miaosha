@@ -28,6 +28,7 @@ import com.alex.user.config.properties.OAuthProperties;
 import com.alex.user.online.service.OnlineUserService;
 import com.alex.user.orgInfo.entity.OrgInfo;
 import com.alex.user.orgInfo.mapper.OrgInfoMapper;
+import com.alex.user.orgUserInfo.entity.OrgUserInfo;
 import com.alex.user.orgUserInfo.service.OrgUserInfoService;
 import com.alex.user.rbac.service.PermissionContextCacheService;
 import com.alex.user.rbac.service.UserDeleteCleanupService;
@@ -84,6 +85,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.security.SecureRandom;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.*;
@@ -107,6 +109,8 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
     private static final int MAX_LOGIN_RETRY_LIMIT = 5;
 
     private static final String CAPTCHA_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private static final long CAPTCHA_TTL_SECONDS = 120L;
 
@@ -183,23 +187,23 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         return userPage;
     }
 
-    private void populateRoleInfo(TUserVo record) {
-        if (record == null || record.getId() == null) {
+    private void populateRoleInfo(TUserVo userVo) {
+        if (userVo == null || userVo.getId() == null) {
             return;
         }
-        List<RoleInfoVo> roleList = roleUserInfoService.getRoleInfoList(record.getId(), false);
-        record.setRoleInfoVoList(roleList);
+        List<RoleInfoVo> roleList = roleUserInfoService.getRoleInfoList(userVo.getId(), false);
+        userVo.setRoleInfoVoList(roleList);
         if (roleList == null || roleList.isEmpty()) {
             return;
         }
-        if (StringUtils.isEmpty(record.getRoleName())) {
-            record.setRoleName(roleList.stream()
+        if (StringUtils.isEmpty(userVo.getRoleName())) {
+            userVo.setRoleName(roleList.stream()
                     .map(RoleInfoVo::getRoleName)
                     .filter(StringUtils::isNotEmpty)
                     .collect(Collectors.joining(",")));
         }
-        if (StringUtils.isEmpty(record.getRoleCode())) {
-            record.setRoleCode(roleList.stream()
+        if (StringUtils.isEmpty(userVo.getRoleCode())) {
+            userVo.setRoleCode(roleList.stream()
                     .map(RoleInfoVo::getRoleCode)
                     .filter(StringUtils::isNotEmpty)
                     .collect(Collectors.joining(",")));
@@ -210,33 +214,34 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
     public TUserVo queryTUser(String id) {
         TUserVo user = tUserMapper.queryTUser(id);
         setAvatarUrls(user);
-        if (user != null && user.getId() != null) {
-            applyPermissionContext(user, userPermissionContextService.buildContext(user.getId()));
-            if (user.getOrgId() == null && user.getOrgInfoVo() != null) {
-                user.setOrgId(user.getOrgInfoVo().getId());
-                user.setOrgName(user.getOrgInfoVo().getOrgName());
-            }
-            if (user.getRoleIds() == null || user.getRoleIds().isEmpty()) {
-                user.setRoleIds(user.getRoleInfoVoList() == null ? Collections.emptyList()
-                        : user.getRoleInfoVoList().stream().map(RoleInfoVo::getId).toList());
-            }
-            if (StringUtils.isEmpty(user.getRoleName()) && user.getRoleInfoVoList() != null && !user.getRoleInfoVoList().isEmpty()) {
-                user.setRoleName(user.getRoleInfoVoList().stream()
-                        .map(RoleInfoVo::getRoleName)
-                        .filter(StringUtils::isNotEmpty)
-                        .collect(Collectors.joining(",")));
-            }
-            List<com.alex.user.orgUserInfo.entity.OrgUserInfo> activeOrgRows = orgUserInfoService.list(
-                    com.baomidou.mybatisplus.core.toolkit.Wrappers.<com.alex.user.orgUserInfo.entity.OrgUserInfo>lambdaQuery()
-                            .eq(com.alex.user.orgUserInfo.entity.OrgUserInfo::getUserId, String.valueOf(user.getId()))
-                            .eq(com.alex.user.orgUserInfo.entity.OrgUserInfo::getStatus, SysConf.VALID_STATUS));
-            if (activeOrgRows != null) {
-                List<Long> auxOrgIds = activeOrgRows.stream()
-                        .filter(row -> "AUXILIARY".equalsIgnoreCase(row.getSummary()) && row.getOrgId() != null)
-                        .map(row -> Long.valueOf(row.getOrgId()))
-                        .toList();
-                user.setAuxiliaryOrgIds(auxOrgIds);
-            }
+        if (user == null || user.getId() == null) {
+            return user;
+        }
+        applyPermissionContext(user, userPermissionContextService.buildContext(user.getId()));
+        if (user.getOrgId() == null && user.getOrgInfoVo() != null) {
+            user.setOrgId(user.getOrgInfoVo().getId());
+            user.setOrgName(user.getOrgInfoVo().getOrgName());
+        }
+        List<RoleInfoVo> roles = user.getRoleInfoVoList();
+        if (user.getRoleIds() == null || user.getRoleIds().isEmpty()) {
+            user.setRoleIds(roles == null ? Collections.emptyList()
+                    : roles.stream().map(RoleInfoVo::getId).toList());
+        }
+        if (StringUtils.isEmpty(user.getRoleName()) && roles != null && !roles.isEmpty()) {
+            user.setRoleName(roles.stream()
+                    .map(RoleInfoVo::getRoleName)
+                    .filter(StringUtils::isNotEmpty)
+                    .collect(Collectors.joining(",")));
+        }
+        List<OrgUserInfo> activeOrgRows = orgUserInfoService.list(
+                Wrappers.<OrgUserInfo>lambdaQuery()
+                        .eq(OrgUserInfo::getUserId, String.valueOf(user.getId()))
+                        .eq(OrgUserInfo::getStatus, SysConf.VALID_STATUS));
+        if (activeOrgRows != null) {
+            user.setAuxiliaryOrgIds(activeOrgRows.stream()
+                    .filter(row -> "AUXILIARY".equalsIgnoreCase(row.getSummary()) && row.getOrgId() != null)
+                    .map(row -> Long.valueOf(row.getOrgId()))
+                    .toList());
         }
         return user;
     }
@@ -469,7 +474,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
     @Override
     public Map<String, String> getCaptcha() {
         String captchaId = StringUtils.getUUID();
-        ThreadLocalRandom random = ThreadLocalRandom.current();
+        SecureRandom random = SECURE_RANDOM;
         StringBuilder codeBuilder = new StringBuilder(4);
         for (int i = 0; i < 4; i++) {
             codeBuilder.append(CAPTCHA_CHARS.charAt(random.nextInt(CAPTCHA_CHARS.length())));
@@ -634,7 +639,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         if ("CREATE".equals(orgMode)) {
             String cleanOrgName = req.getOrgName().trim();
             OrgInfo orgInfo = new OrgInfo();
-            orgInfo.setOrgCode("org_" + System.currentTimeMillis() + "_" + ThreadLocalRandom.current().nextInt(1000, 9999));
+            orgInfo.setOrgCode("org_" + System.currentTimeMillis() + "_" + (1000 + SECURE_RANDOM.nextInt(9000)));
             orgInfo.setOrgName(cleanOrgName);
             orgInfo.setOrgShortName(cleanOrgName.length() > 16 ? cleanOrgName.substring(0, 16) : cleanOrgName);
             orgInfo.setParentId(0L);
@@ -692,93 +697,14 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         // 检查 Redis 是否命中，并验证 Token。注意由于 headers 参数不在 CompletableFuture
         // 闭包内，我们可直接在主线程安全使用它
         String headers = request.getHeader(audience.getTokenHeader());
-        if (redisUser != null && StringUtils.isNotBlank(headers) && authToken(headers)) {
-            // 更新 token过期时间
-            long expiration = isRemember != null && isRemember ? audience.getIsRememberMeExpiresSecond()
-                    : audience.getExpiresSecond();
-            refreshLoginPermissionContext(redisUser);
-
-            // headers 为 uuidToken，先取出其对应的 barToken(jwt)
-            String barToken = redisUtils.get(LoginKey.loginUuid, headers, String.class);
-            if (StringUtils.isBlank(barToken)) {
-                // 缺少映射时无法安全复用，进入正常登录流程重新签发
-                log.warn("检测到缺失 loginUuid 映射，降级为重新登录流程，username:{}", username);
-            } else {
-                final String finalBarToken = barToken;
-                final TUserVo finalRedisUser = redisUser;
-                final String finalLoginIp = ip;
-
-                // 并行异步更新三大 Token 映射的过期时间，消减多段网络 RTT 的累积延迟
-                CompletableFuture<Void> updateAdminFuture = CompletableFuture.runAsync(
-                        () -> redisUtils.setEx(LoginKey.loginAdmin,
-                                finalLoginIp + RedisConstants.SEGMENTATION + username,
-                                JSON.toJSONString(finalRedisUser,
-                                        SerializerFeature.DisableCircularReferenceDetect),
-                                expiration, TimeUnit.SECONDS),
-                        asyncTaskExecutor);
-
-                CompletableFuture<Void> updateUuidFuture = CompletableFuture.runAsync(
-                        () -> redisUtils.setEx(LoginKey.loginUuid, headers, finalBarToken, expiration,
-                                TimeUnit.SECONDS),
-                        asyncTaskExecutor);
-
-                CompletableFuture<Void> updateTokenFuture = CompletableFuture.runAsync(
-                        () -> redisUtils.setEx(LoginKey.loginToken, finalBarToken,
-                                JSON.toJSONString(finalRedisUser,
-                                        SerializerFeature.DisableCircularReferenceDetect),
-                                expiration, TimeUnit.SECONDS),
-                        asyncTaskExecutor);
-
-                CompletableFuture.allOf(updateAdminFuture, updateUuidFuture, updateTokenFuture).join();
-
-                log.info("用户 {} 已登录，更新token过期时间，新过期时间：{} 秒", username, expiration);
-                String refreshToken = issueRefreshToken(redisUser.getId(), username, Boolean.TRUE.equals(isRemember), headers);
-                result.put(SysConf.TOKEN, headers);
-                result.put(REFRESH_TOKEN_FIELD, refreshToken);
-                result.put(SysConf.ADMIN, redisUser);
-                return result;
-            }
+        Map<String, Object> reused = tryReuseActiveSession(redisUser, headers, ip, username, isRemember);
+        if (reused != null) {
+            return reused;
         }
         stopWatch.stop();
 
         stopWatch.start("2.数据库查询用户");
-        TUser admin;
-
-        // 1. 优先使用 username 精确查询（此字段拥有索引 user_uesrname_index 与
-        // t_username_status_IDX，查询极其高效）
-        LambdaQueryWrapper<TUser> queryByUsername = Wrappers.<TUser>lambdaQuery()
-                .eq(TUser::getStatus, EStatus.ENABLE.getCode())
-                .eq(TUser::getUsername, username)
-                .last(SysConf.LIMIT_ONE);
-        admin = this.getOne(queryByUsername);
-
-        // 2. 如果未查到，且输入包含 '@' 符号，通常为邮箱登录，使用 email 查询
-        if (admin == null && username.contains("@")) {
-            LambdaQueryWrapper<TUser> queryByEmail = Wrappers.<TUser>lambdaQuery()
-                    .eq(TUser::getStatus, EStatus.ENABLE.getCode())
-                    .eq(TUser::getEmail, username)
-                    .last(SysConf.LIMIT_ONE);
-            admin = this.getOne(queryByEmail);
-        }
-
-        // 3. 如果未查到，且输入为 11 位纯数字，通常为手机号登录，使用 mobile 查询
-        if (admin == null && username.length() == 11 && username.matches("\\d+")) {
-            LambdaQueryWrapper<TUser> queryByMobile = Wrappers.<TUser>lambdaQuery()
-                    .eq(TUser::getStatus, EStatus.ENABLE.getCode())
-                    .eq(TUser::getMobile, username)
-                    .last(SysConf.LIMIT_ONE);
-            admin = this.getOne(queryByMobile);
-        }
-
-        // 4. 兜底策略：如果是其它不合常规的输入，使用原来的 union/or 条件进行模糊/全面匹配
-        if (admin == null) {
-            LambdaQueryWrapper<TUser> fallbackQuery = Wrappers.<TUser>lambdaQuery()
-                    .eq(TUser::getStatus, EStatus.ENABLE.getCode())
-                    .last(SysConf.LIMIT_ONE);
-            fallbackQuery.and(qr -> qr.eq(TUser::getEmail, username).or().eq(TUser::getMobile, username).or()
-                    .eq(TUser::getUsername, username));
-            admin = this.getOne(fallbackQuery);
-        }
+        TUser admin = findEnabledUserForLogin(username);
 
         if (admin == null) {
             // 设置错误登录次数
@@ -806,7 +732,8 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         TUserVo tUserVo = new TUserVo();
         BeanUtils.copyProperties(admin, tUserVo, "password");
         // 在维护一张表，用于 uuid - token 互相转换
-        long expiration = isRemember != null && isRemember ? audience.getIsRememberMeExpiresSecond() : audience.getExpiresSecond();
+        long expiration = isRemember != null && isRemember ? audience.getIsRememberMeExpiresSecond()
+                : audience.getExpiresSecond();
         redisUtils.setEx(LoginKey.loginUuid, userLogin.getTokenId(), userLogin.getToken(), expiration,
                 TimeUnit.SECONDS);
         stopWatch.stop();
@@ -865,12 +792,100 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         }
         stopWatch.stop();
 
-        String refreshToken = issueRefreshToken(admin.getId(), admin.getUsername(), Boolean.TRUE.equals(isRemember), uuid);
+        String refreshToken = issueRefreshToken(admin.getId(), admin.getUsername(), Boolean.TRUE.equals(isRemember),
+                uuid);
         result.put(REFRESH_TOKEN_FIELD, refreshToken);
         result.put(SysConf.ADMIN, tUserVo);
         log.info("登录成功，耗时：\n{}, {} 秒", formatStopWatchInSeconds(stopWatch),
                 formatNanosToSeconds(stopWatch.getTotalTimeNanos()));
         return result;
+    }
+
+    private Map<String, Object> tryReuseActiveSession(TUserVo redisUser, String headers, String ip,
+            String username, Boolean isRemember) {
+        if (redisUser == null || StringUtils.isBlank(headers) || !authToken(headers)) {
+            return Collections.emptyMap();
+        }
+        long expiration = Boolean.TRUE.equals(isRemember) ? audience.getIsRememberMeExpiresSecond()
+                : audience.getExpiresSecond();
+        refreshLoginPermissionContext(redisUser);
+
+        // headers 为 uuidToken，先取出其对应的 barToken(jwt)
+        String barToken = redisUtils.get(LoginKey.loginUuid, headers, String.class);
+        if (StringUtils.isBlank(barToken)) {
+            // 缺少映射时无法安全复用，进入正常登录流程重新签发
+            log.warn("检测到缺失 loginUuid 映射，降级为重新登录流程，username:{}", username);
+            return Collections.emptyMap();
+        }
+
+        // 并行异步更新三大 Token 映射的过期时间，消减多段网络 RTT 的累积延迟
+        CompletableFuture<Void> updateAdminFuture = CompletableFuture.runAsync(
+                () -> redisUtils.setEx(LoginKey.loginAdmin,
+                        ip + RedisConstants.SEGMENTATION + username,
+                        JSON.toJSONString(redisUser, SerializerFeature.DisableCircularReferenceDetect),
+                        expiration, TimeUnit.SECONDS),
+                asyncTaskExecutor);
+
+        CompletableFuture<Void> updateUuidFuture = CompletableFuture.runAsync(
+                () -> redisUtils.setEx(LoginKey.loginUuid, headers, barToken, expiration, TimeUnit.SECONDS),
+                asyncTaskExecutor);
+
+        CompletableFuture<Void> updateTokenFuture = CompletableFuture.runAsync(
+                () -> redisUtils.setEx(LoginKey.loginToken, barToken,
+                        JSON.toJSONString(redisUser, SerializerFeature.DisableCircularReferenceDetect),
+                        expiration, TimeUnit.SECONDS),
+                asyncTaskExecutor);
+
+        CompletableFuture.allOf(updateAdminFuture, updateUuidFuture, updateTokenFuture).join();
+
+        log.info("用户 {} 已登录，更新token过期时间，新过期时间：{} 秒", username, expiration);
+        String refreshToken = issueRefreshToken(redisUser.getId(), username, Boolean.TRUE.equals(isRemember), headers);
+        Map<String, Object> reused = new HashMap<>();
+        reused.put(SysConf.TOKEN, headers);
+        reused.put(REFRESH_TOKEN_FIELD, refreshToken);
+        reused.put(SysConf.ADMIN, redisUser);
+        return reused;
+    }
+
+    private TUser findEnabledUserForLogin(String username) {
+        // 1. 优先使用 username 精确查询（命中索引 user_uesrname_index / t_username_status_IDX）
+        TUser admin = this.getOne(Wrappers.<TUser>lambdaQuery()
+                .eq(TUser::getStatus, EStatus.ENABLE.getCode())
+                .eq(TUser::getUsername, username)
+                .last(SysConf.LIMIT_ONE));
+        if (admin != null) {
+            return admin;
+        }
+
+        // 2. 输入包含 '@' 符号，按邮箱查询
+        if (username.contains("@")) {
+            admin = this.getOne(Wrappers.<TUser>lambdaQuery()
+                    .eq(TUser::getStatus, EStatus.ENABLE.getCode())
+                    .eq(TUser::getEmail, username)
+                    .last(SysConf.LIMIT_ONE));
+            if (admin != null) {
+                return admin;
+            }
+        }
+
+        // 3. 输入为 11 位纯数字，按手机号查询
+        if (username.length() == 11 && username.matches("\\d+")) {
+            admin = this.getOne(Wrappers.<TUser>lambdaQuery()
+                    .eq(TUser::getStatus, EStatus.ENABLE.getCode())
+                    .eq(TUser::getMobile, username)
+                    .last(SysConf.LIMIT_ONE));
+            if (admin != null) {
+                return admin;
+            }
+        }
+
+        // 4. 兜底策略：使用 OR 条件全面匹配
+        LambdaQueryWrapper<TUser> fallbackQuery = Wrappers.<TUser>lambdaQuery()
+                .eq(TUser::getStatus, EStatus.ENABLE.getCode())
+                .last(SysConf.LIMIT_ONE);
+        fallbackQuery.and(qr -> qr.eq(TUser::getEmail, username).or().eq(TUser::getMobile, username).or()
+                .eq(TUser::getUsername, username));
+        return this.getOne(fallbackQuery);
     }
 
     private static String formatStopWatchInSeconds(StopWatch stopWatch) {
@@ -945,7 +960,8 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
     private TUserLogin saveLoginLog(HttpServletRequest request, TUser admin, String uuid, String ip,
             Boolean isRemember) {
         String roleName = "";
-        long expiration = isRemember != null && isRemember ? audience.getIsRememberMeExpiresSecond() : audience.getExpiresSecond();
+        long expiration = isRemember != null && isRemember ? audience.getIsRememberMeExpiresSecond()
+                : audience.getExpiresSecond();
         String jwtToken = jwtTokenUtils.createJwt(admin.getUsername(), admin.getId(), roleName, audience.getClientId(),
                 audience.getName(), expiration * 1000, audience.getBase64Secret());
         Map<String, String> map = new HashMap<>();
@@ -1121,11 +1137,11 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
             long count = judgeValueCount(type, entry.getValue(), id);
             if (count > 0) {
                 switch (type) {
-                    case "username":
+                    case SysConf.USERNAME:
                         throw new UserException(ResultEnum.USER_USERNAME_EXISTS);
-                    case "mobile":
+                    case SysConf.MOBILE:
                         throw new UserException(ResultEnum.USER_MOBILE_EXISTS);
-                    case "email":
+                    case SysConf.EMAIL:
                         throw new UserException(ResultEnum.USER_EMAIL_EXISTS);
                     default:
                         throw new UserException(ResultEnum.PARAM_ERROR);
@@ -1151,14 +1167,14 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
             query.ne("id", id);
         }
         switch (type) {
-            case "username":
-                query.eq("username", value);
+            case SysConf.USERNAME:
+                query.eq(SysConf.USERNAME, value);
                 break;
-            case "mobile":
-                query.eq("mobile", value);
+            case SysConf.MOBILE:
+                query.eq(SysConf.MOBILE, value);
                 break;
-            case "email":
-                query.eq("email", value);
+            case SysConf.EMAIL:
+                query.eq(SysConf.EMAIL, value);
                 break;
             default:
                 throw new UserException("400", "请输入正确的字段");
@@ -1305,7 +1321,8 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
 
         session.put(UUID_TOKEN_FIELD, newUuidToken);
         long refreshTtl = resolveRefreshTtlSeconds();
-        redisUtils.setEx(LoginKey.loginRefreshToken, refreshToken, session.toJSONString(), refreshTtl, TimeUnit.SECONDS);
+        redisUtils.setEx(LoginKey.loginRefreshToken, refreshToken, session.toJSONString(), refreshTtl,
+                TimeUnit.SECONDS);
 
         Map<String, Object> result = new HashMap<>(2);
         result.put(SysConf.TOKEN, newUuidToken);

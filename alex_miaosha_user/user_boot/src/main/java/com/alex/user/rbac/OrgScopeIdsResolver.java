@@ -70,12 +70,13 @@ public class OrgScopeIdsResolver {
     }
 
     /**
-     * @return null when super (unrestricted); otherwise selfOrg ∪ descendants (admin) or singleton selfOrg (user).
+     * @return null when super (unrestricted); otherwise selfOrg ∪ descendants
+     *         (admin) or singleton selfOrg (user).
      *         Empty set when login org cannot be resolved.
      */
     public Set<Long> resolveOrgScopeIds(TUserVo loginUser) {
         if (isSuperAdmin(loginUser)) {
-            return null;
+            return Collections.emptySet();
         }
         Long selfOrgId = resolveLoginOrgId(loginUser);
         if (selfOrgId == null) {

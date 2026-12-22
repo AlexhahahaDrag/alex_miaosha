@@ -81,7 +81,7 @@ public class MenuPermissionFilterTest {
         jsonItem.put("name", "Finance");
         jsonItem.put("permissionCode", "selfFinance:financeManager");
 
-        @SuppressWarnings({"rawtypes", "unchecked"})
+        @SuppressWarnings("rawtypes")
         List rawList = Collections.singletonList(jsonItem);
 
         @SuppressWarnings("unchecked")
