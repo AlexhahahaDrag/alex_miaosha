@@ -127,7 +127,6 @@ class GatewayFullRouteConfigIT {
         return o instanceof List ? (List<Map<String, Object>>) o : null;
     }
 
-    @SuppressWarnings("unchecked")
     private static boolean predicatesContainPath(Map<String, Object> route, String path) {
         Object preds = route.get("predicates");
         if (!(preds instanceof List)) {
@@ -141,7 +140,6 @@ class GatewayFullRouteConfigIT {
         return false;
     }
 
-    @SuppressWarnings("unchecked")
     private static boolean filtersContainStripPrefix1(Map<String, Object> route) {
         Object filters = route.get("filters");
         if (!(filters instanceof List)) {
