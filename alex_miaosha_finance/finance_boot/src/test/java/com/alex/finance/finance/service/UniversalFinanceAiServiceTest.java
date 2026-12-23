@@ -8,7 +8,6 @@ import com.alex.api.user.userInfo.vo.TUserVo;
 import com.alex.finance.finance.service.impl.UniversalFinanceAiServiceImpl;
 import com.alex.finance.prepaidCardInfoT.entity.PrepaidCardInfoT;
 import com.alex.finance.prepaidCardInfoT.mapper.PrepaidCardInfoTMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -149,7 +148,7 @@ class UniversalFinanceAiServiceTest {
         starbucksCard.setCardStatus("正常");
         starbucksCard.setUserId(10088L);
 
-        when(prepaidCardInfoTMapper.selectList(any(LambdaQueryWrapper.class)))
+        when(prepaidCardInfoTMapper.selectList(any()))
                 .thenReturn(Collections.singletonList(starbucksCard));
 
         UniversalFinanceAiParseReq req = UniversalFinanceAiParseReq.builder()

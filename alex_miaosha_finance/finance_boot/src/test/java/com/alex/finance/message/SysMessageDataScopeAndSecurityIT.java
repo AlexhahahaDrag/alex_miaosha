@@ -56,7 +56,8 @@ class SysMessageDataScopeAndSecurityIT {
                 mock(GiftPersonInfoMapper.class),
                 mock(FinanceBudgetInfoMapper.class),
                 mock(FinanceInfoMapper.class),
-                mock(WeChatService.class)
+                mock(WeChatService.class),
+                null
         ));
         ReflectionTestUtils.setField(service, "baseMapper", sysMessageInfoMapper);
 

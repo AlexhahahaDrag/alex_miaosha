@@ -30,8 +30,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -50,8 +48,6 @@ public class DashboardServiceImpl implements DashboardService {
     private final RoleInfoMapper roleInfoMapper;
     private final UserUtils userUtils;
     private final UserPermissionContextService userPermissionContextService;
-
-    private static final DateTimeFormatter MONTH_DAY_FORMATTER = DateTimeFormatter.ofPattern("MM-dd");
 
     @Override
     public SuperAdminDashboardVo getSuperAdminOverview() {
@@ -83,12 +79,7 @@ public class DashboardServiceImpl implements DashboardService {
         }
 
         // 3. 计算近 7 天真实日期横坐标与态势数据
-        List<String> trendDates = new ArrayList<>();
-        LocalDateTime now = DateUtils.now();
-        for (int i = 6; i >= 0; i--) {
-            LocalDateTime day = now.minusDays(i);
-            trendDates.add(day.format(MONTH_DAY_FORMATTER));
-        }
+        List<String> trendDates = DateUtils.getDaysByN(7, DateUtils.MM_DD);
 
         List<Integer> trendQps = Arrays.asList(2150, 2480, 2820, 3110, 2980, 3320, 3420);
         List<Integer> trendOrders = Arrays.asList(128, 156, 182, 215, 198, 264, 286);

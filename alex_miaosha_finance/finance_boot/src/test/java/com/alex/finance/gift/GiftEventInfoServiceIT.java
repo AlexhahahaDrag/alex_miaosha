@@ -1,10 +1,15 @@
 package com.alex.finance.gift;
 
+import com.alex.api.finance.gift.event.query.GiftEventQuery;
+import com.alex.api.finance.gift.event.vo.GiftEventBusinessVo;
 import com.alex.api.finance.gift.event.vo.GiftEventInfoVo;
+import com.alex.api.finance.gift.event.vo.GiftEventSummaryVo;
+import com.alex.api.finance.gift.record.vo.GiftRecordInfoVo;
 import com.alex.api.user.orgInfo.vo.OrgInfoVo;
 import com.alex.api.user.userInfo.UserUtils;
 import com.alex.api.user.userInfo.vo.TUserVo;
 import com.alex.common.exception.SystemException;
+import com.alex.common.utils.date.DateUtils;
 import com.alex.finance.gift.event.entity.GiftEventInfo;
 import com.alex.finance.gift.event.mapper.GiftEventInfoMapper;
 import com.alex.finance.gift.event.service.impl.GiftEventInfoServiceImp;
@@ -13,14 +18,20 @@ import com.alex.finance.gift.person.entity.GiftPersonInfo;
 import com.alex.finance.gift.person.mapper.GiftPersonInfoMapper;
 import com.alex.finance.gift.record.service.GiftRecordInfoService;
 import com.alex.finance.gift.support.GiftDataScopeSupport;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -53,6 +64,9 @@ class GiftEventInfoServiceIT {
     private GiftPersonInfoMapper giftPersonInfoMapper;
     @Mock
     private UserUtils userUtils;
+
+    @Captor
+    private ArgumentCaptor<Page<GiftEventBusinessVo>> pageCaptor;
 
     private GiftEventInfoServiceImp service;
 
@@ -180,59 +194,57 @@ class GiftEventInfoServiceIT {
     @Test
     @DisplayName("H17: monthPendingCount_should_respect_user_timezone - 当月待办事件时区安全统计与聚合")
     void monthPendingCount_should_respect_user_timezone() {
-        LocalDateTime now = com.alex.common.utils.date.DateUtils.now();
+        LocalDateTime now = DateUtils.now();
         GiftEventInfo currentMonthEvent = event(10L, LOGIN_USER_ID, LOGIN_ORG_ID).setEventTime(now);
         GiftEventInfo lastMonthEvent = event(11L, LOGIN_USER_ID, LOGIN_ORG_ID).setEventTime(now.minusMonths(1));
         GiftEventInfo nextMonthEvent = event(12L, LOGIN_USER_ID, LOGIN_ORG_ID).setEventTime(now.plusMonths(1));
         GiftEventInfo nullTimeEvent = event(13L, LOGIN_USER_ID, LOGIN_ORG_ID).setEventTime(null);
 
         when(giftEventInfoMapper.listEntities(null)).thenReturn(
-                java.util.List.of(currentMonthEvent, lastMonthEvent, nextMonthEvent, nullTimeEvent));
+                List.of(currentMonthEvent, lastMonthEvent, nextMonthEvent, nullTimeEvent));
 
-        com.alex.api.finance.gift.record.vo.GiftRecordInfoVo r1 = new com.alex.api.finance.gift.record.vo.GiftRecordInfoVo();
-        r1.setAmount(new java.math.BigDecimal("200.00"));
+        GiftRecordInfoVo r1 = new GiftRecordInfoVo();
+        r1.setAmount(new BigDecimal("200.00"));
         r1.setGiverPersonId(101L);
         r1.setReceiverPersonId(102L);
 
-        com.alex.api.finance.gift.record.vo.GiftRecordInfoVo r2 = new com.alex.api.finance.gift.record.vo.GiftRecordInfoVo();
-        r2.setAmount(new java.math.BigDecimal("300.50"));
+        GiftRecordInfoVo r2 = new GiftRecordInfoVo();
+        r2.setAmount(new BigDecimal("300.50"));
         r2.setGiverPersonId(101L); // duplicate giver
         r2.setReceiverPersonId(null);
 
-        when(giftRecordInfoService.getList(any())).thenReturn(java.util.List.of(r1, r2));
+        when(giftRecordInfoService.getList(any())).thenReturn(List.of(r1, r2));
 
-        com.alex.api.finance.gift.event.vo.GiftEventSummaryVo summary = service.getSummary();
+        GiftEventSummaryVo summary = service.getSummary();
         assertEquals(1L, summary.getMonthPendingCount(), "仅统计当月待办事由");
-        assertEquals(new java.math.BigDecimal("500.50"), summary.getTotalAmount(), "礼金金额求和准确");
+        assertEquals(new BigDecimal("500.50"), summary.getTotalAmount(), "礼金金额求和准确");
         assertEquals(2L, summary.getActivePersonCount(), "活跃亲友去重统计为2 (101L, 102L)");
     }
 
     @Test
     @DisplayName("summary_should_handle_empty_events_and_records - 空事件与空记录安全兜底")
     void summary_should_handle_empty_events_and_records() {
-        when(giftEventInfoMapper.listEntities(null)).thenReturn(java.util.List.of());
-        when(giftRecordInfoService.getList(any())).thenReturn(java.util.List.of());
+        when(giftEventInfoMapper.listEntities(null)).thenReturn(List.of());
+        when(giftRecordInfoService.getList(any())).thenReturn(List.of());
 
-        com.alex.api.finance.gift.event.vo.GiftEventSummaryVo summary = service.getSummary();
+        GiftEventSummaryVo summary = service.getSummary();
         assertEquals(0L, summary.getMonthPendingCount());
-        assertEquals(java.math.BigDecimal.ZERO, summary.getTotalAmount());
+        assertEquals(BigDecimal.ZERO, summary.getTotalAmount());
         assertEquals(0L, summary.getActivePersonCount());
     }
 
     @Test
     @DisplayName("getBusinessPage_pagination_boundaries - 分页参数默认值与越界回退")
     void getBusinessPage_pagination_boundaries() {
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.alex.api.finance.gift.event.vo.GiftEventBusinessVo> pageResult =
-                new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(1, 10, 0);
+        Page<GiftEventBusinessVo> pageResult =
+                new Page<>(1, 10, 0);
         when(giftEventInfoMapper.getBusinessPage(any(), any())).thenReturn(pageResult);
 
         // pageNum=null, pageSize=null 自动降级为 1 与 10
-        service.getBusinessPage(null, null, new com.alex.api.finance.gift.event.query.GiftEventQuery());
-        org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.extension.plugins.pagination.Page<com.alex.api.finance.gift.event.vo.GiftEventBusinessVo>> captor =
-                org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.extension.plugins.pagination.Page.class);
-        verify(giftEventInfoMapper).getBusinessPage(captor.capture(), any());
-        assertEquals(1L, captor.getValue().getCurrent());
-        assertEquals(10L, captor.getValue().getSize());
+        service.getBusinessPage(null, null, new GiftEventQuery());
+        verify(giftEventInfoMapper).getBusinessPage(pageCaptor.capture(), any());
+        assertEquals(1L, pageCaptor.getValue().getCurrent());
+        assertEquals(10L, pageCaptor.getValue().getSize());
     }
 
     @Test

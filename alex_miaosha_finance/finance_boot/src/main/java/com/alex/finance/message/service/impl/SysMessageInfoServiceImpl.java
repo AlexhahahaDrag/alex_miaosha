@@ -35,7 +35,6 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -111,8 +110,7 @@ public class SysMessageInfoServiceImpl extends ServiceImpl<SysMessageInfoMapper,
     private final FinanceInfoMapper financeInfoMapper;
     private final WeChatService weChatService;
 
-    @Autowired(required = false)
-    private UserNoticeConfigService userNoticeConfigService;
+    private final UserNoticeConfigService userNoticeConfigService;
 
     private final AtomicBoolean tableChecked = new AtomicBoolean(false);
 

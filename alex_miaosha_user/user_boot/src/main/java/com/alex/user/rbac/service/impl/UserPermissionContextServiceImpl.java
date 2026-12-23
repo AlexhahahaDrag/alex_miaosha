@@ -15,6 +15,7 @@ import com.alex.user.rbac.service.UserPermissionContextService;
 import com.alex.user.roleUserInfo.service.RoleUserInfoService;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -31,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class UserPermissionContextServiceImpl implements UserPermissionContextService {
 
     private static final String PERMISSION_CONTEXT_CACHE_KEY = "permission_context";
@@ -38,20 +40,9 @@ public class UserPermissionContextServiceImpl implements UserPermissionContextSe
     private final OrgUserInfoService orgUserInfoService;
     private final RoleUserInfoService roleUserInfoService;
     private final MenuInfoService menuInfoService;
+    @Qualifier("asyncTaskExecutor")
     private final Executor asyncTaskExecutor;
     private final RedisUtils redisUtils;
-
-    public UserPermissionContextServiceImpl(OrgUserInfoService orgUserInfoService,
-            RoleUserInfoService roleUserInfoService,
-            MenuInfoService menuInfoService,
-            @Qualifier("asyncTaskExecutor") Executor asyncTaskExecutor,
-            RedisUtils redisUtils) {
-        this.orgUserInfoService = orgUserInfoService;
-        this.roleUserInfoService = roleUserInfoService;
-        this.menuInfoService = menuInfoService;
-        this.asyncTaskExecutor = asyncTaskExecutor;
-        this.redisUtils = redisUtils;
-    }
 
     @Override
     public UserPermissionContextVo buildContext(Long userId, boolean includeMenus) {

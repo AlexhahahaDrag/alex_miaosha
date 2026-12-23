@@ -77,7 +77,8 @@ class SysMessageLifecycleAndDedupIT {
                 giftPersonInfoMapper,
                 financeBudgetInfoMapper,
                 financeInfoMapper,
-                weChatService
+                weChatService,
+                null
         );
         ReflectionTestUtils.setField(service, "baseMapper", sysMessageInfoMapper);
 
