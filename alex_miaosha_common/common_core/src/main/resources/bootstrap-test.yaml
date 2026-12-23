@@ -50,7 +50,7 @@ spring:
         password: ${nacos.password}
 
 nacos:
-  url: ${info.ip:10.10.20.238:8848}
+  url: ${info.ip:127.0.0.1:8848}
   group: alex-miaosha-test
   namespace: ${nacos.namespace:alex-miaosha-test}
   namaspace: ${nacos.namespace}

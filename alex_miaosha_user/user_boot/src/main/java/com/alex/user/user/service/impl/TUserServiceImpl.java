@@ -709,7 +709,7 @@ public class TUserServiceImpl extends ServiceImpl<TUserMapper, TUser> implements
         // 闭包内，我们可直接在主线程安全使用它
         String headers = request.getHeader(audience.getTokenHeader());
         Map<String, Object> reused = tryReuseActiveSession(redisUser, headers, ip, username, isRemember);
-        if (reused != null) {
+        if (!reused.isEmpty()) {
             return reused;
         }
         stopWatch.stop();
