@@ -4,7 +4,7 @@
         <mirror>
             <id>alimaven</id>
             <name>aliyun</name>
-            <mirrorOf>central</mirrorOf>
+            <mirrorOf>*</mirrorOf>
             <url>https://maven.aliyun.com/repository/public</url>
         </mirror>
     </mirrors>
