@@ -12,7 +12,7 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
         path: /root/.m2/repository # Maven 依赖缓存卷，避免每次全量下载
     commands:
       # 使用 CI 专用 settings（不含本机 localRepository），依赖缓存到挂载卷
-      - mvn clean package -DskipTests=true -s settings-ci.xml -B -U
+      - mvn clean package -DskipTests=true -s settings-ci.xml -B
       - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/finance
       - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/gateway
       - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/user
