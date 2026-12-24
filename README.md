@@ -2,7 +2,7 @@
 
 <p align="center">
     <a href="https://github.com/AlexhahahaDrag/alex_miaosha">
-        <img src="./doc/img/favicon.ico" alt="Alex Logo" width="120">
+        <img src="./doc/img/logo.svg" alt="Alex Logo" width="160">
     </a>
 </p>
 
