@@ -7,23 +7,21 @@ import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 import com.alex.common.annotations.AvoidRepeatableCommit;
 import com.alex.common.annotations.LogRestRequest;
-import com.github.xiaoymin.knife4j.annotations.ApiSort;
-import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.alex.common.validator.group.Insert;
 import com.alex.common.validator.group.Update;
 import org.springframework.validation.annotation.Validated;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import com.alex.base.common.Result;
 import org.springframework.web.bind.annotation.RequestMapping;
 import com.alex.finance.cpnCouponInfo.service.CpnCouponInfoService;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 消费券信息表 控制器
@@ -32,8 +30,7 @@ import javax.servlet.http.HttpServletResponse;
  * @since 2025-12-17 17:54:42
  * @version 1.0.0
  */
-@ApiSort(105)
-@Api(value = "消费券信息表相关接口", tags = {"消费券信息表相关接口"})
+@Tag(name = "消费券信息表相关接口")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("${api.version:/api/v1}/cpn-coupon-info")
@@ -53,13 +50,12 @@ public class CpnCouponInfoController {
      * @return 分页结果
      */
     @LogRestRequest(apiName = "获取消费券信息表分页")
-    @ApiOperationSupport(order = 10, author = "alex")
-    @ApiOperation(value = "获取消费券信息表分页", notes = "分页查询消费券信息表列表", response = Result.class)
+    @Operation(summary = "获取消费券信息表分页", description = "分页查询消费券信息表列表")
     @PostMapping(value = "/page")
-    @ApiImplicitParams({
-            @ApiImplicitParam(value = "页码", name = "pageNum", dataTypeClass = Integer.class, example = "1"),
-            @ApiImplicitParam(value = "每页大小", name = "pageSize", dataTypeClass = Integer.class, example = "10"),
-            @ApiImplicitParam(value = "查询条件", name = "cpnCouponInfoVo", dataTypeClass = CpnCouponInfoVo.class)}
+    @Parameters({
+            @Parameter(description = "页码", name = "pageNum", example = "1"),
+            @Parameter(description = "每页大小", name = "pageSize", example = "10"),
+            @Parameter(description = "查询条件", name = "cpnCouponInfoVo")}
     )
     public Result<Page<CpnCouponInfoVo>> getPage(@RequestParam(value = "pageNum", required = false, defaultValue = "1") Long pageNum,
                                                   @RequestParam(value = "pageSize", required = false, defaultValue = "10") Long pageSize,
@@ -74,10 +70,9 @@ public class CpnCouponInfoController {
      * @return 消费券信息表详情
      */
     @LogRestRequest(apiName = "获取消费券信息表详情")
-    @ApiOperationSupport(order = 20, author = "alex")
-    @ApiOperation(value = "获取消费券信息表详情", notes = "根据ID 查询消费券信息表详细信息", response = Result.class)
+    @Operation(summary = "获取消费券信息表详情", description = "根据ID 查询消费券信息表详细信息")
     @GetMapping
-    @ApiImplicitParam(value = "主键 ID", name = "id", required = true, dataTypeClass = Long.class, paramType = "query")
+    @Parameter(description = "主键 ID", name = "id", required = true)
     public Result<CpnCouponInfoVo> query(@RequestParam Long id) {
         return Result.success(cpnCouponInfoService.queryCpnCouponInfo(id));
     }
@@ -90,8 +85,7 @@ public class CpnCouponInfoController {
      */
     @LogRestRequest(apiName = "新增消费券信息表")
     @AvoidRepeatableCommit
-    @ApiOperationSupport(order = 30, author = "alex")
-    @ApiOperation(value = "新增消费券信息表", notes = "创建新的消费券信息表记录", response = Result.class)
+    @Operation(summary = "新增消费券信息表", description = "创建新的消费券信息表记录")
     @PostMapping
     public Result<Boolean> add(@Validated({Insert.class}) @RequestBody CpnCouponInfoVo cpnCouponInfoVo) {
         return Result.success(cpnCouponInfoService.addCpnCouponInfo(cpnCouponInfoVo));
@@ -104,8 +98,7 @@ public class CpnCouponInfoController {
      * @return 操作结果
      */
     @LogRestRequest(apiName = "修改消费券信息表")
-    @ApiOperationSupport(order = 40, author = "alex")
-    @ApiOperation(value = "修改消费券信息表", notes = "更新消费券信息表信息", response = Result.class)
+    @Operation(summary = "修改消费券信息表", description = "更新消费券信息表信息")
     @PutMapping
     public Result<Boolean> update(@Validated({Update.class}) @RequestBody CpnCouponInfoVo cpnCouponInfoVo) {
         return Result.success(cpnCouponInfoService.updateCpnCouponInfo(cpnCouponInfoVo));
@@ -118,10 +111,9 @@ public class CpnCouponInfoController {
      * @return 操作结果
      */
     @LogRestRequest(apiName = "删除消费券信息表")
-    @ApiOperationSupport(order = 50, author = "alex")
-    @ApiOperation(value = "删除消费券信息表", notes = "根据ID 列表批量删除消费券信息表", response = Result.class)
+    @Operation(summary = "删除消费券信息表", description = "根据ID 列表批量删除消费券信息表")
     @DeleteMapping
-    @ApiImplicitParam(value = "主键ID列表，多个ID用逗号分隔", name = "ids", required = true, dataTypeClass = String.class, example = "1,2,3")
+    @Parameter(description = "主键ID列表，多个ID用逗号分隔", name = "ids", required = true, example = "1,2,3")
     public Result<Boolean> delete(@RequestParam String ids) {
         return Result.success(cpnCouponInfoService.deleteCpnCouponInfo(ids));
     }
@@ -134,10 +126,9 @@ public class CpnCouponInfoController {
      * @throws Exception 异常
      */
     @LogRestRequest(apiName = "导入消费券信息表")
-    @ApiOperationSupport(order = 60, author = "alex")
-    @ApiOperation(value = "导入消费券信息表", notes = "通过Excel 文件导入消费券信息表", response = Result.class)
+    @Operation(summary = "导入消费券信息表", description = "通过Excel 文件导入消费券信息表")
     @PostMapping(value = "/import")
-    @ApiImplicitParam(value = "Excel 文件", name = "file", required = true, dataTypeClass = MultipartFile.class)
+    @Parameter(description = "Excel 文件", name = "file", required = true)
     public Result<Boolean> importCpnCouponInfo(@RequestPart("file") MultipartFile file) {
         return Result.success(cpnCouponInfoService.importCpnCouponInfo(file));
     }
@@ -149,8 +140,7 @@ public class CpnCouponInfoController {
      * @throws Exception 异常
      */
     @LogRestRequest(apiName = "下载消费券信息表导入模版")
-    @ApiOperationSupport(order = 70, author = "alex")
-    @ApiOperation(value = "下载消费券信息表导入模版", notes = "下载消费券信息表Excel 导入模版文件", response = Result.class)
+    @Operation(summary = "下载消费券信息表导入模版", description = "下载消费券信息表Excel 导入模版文件")
     @GetMapping(value = "/template")
     public void downloadTemplate(HttpServletResponse response) {
         cpnCouponInfoService.downloadTemplate(response);
@@ -163,8 +153,7 @@ public class CpnCouponInfoController {
      * @return 策划方案
      */
     @LogRestRequest(apiName = "优惠券AI智能策划")
-    @ApiOperationSupport(order = 80, author = "alex")
-    @ApiOperation(value = "优惠券AI智能策划", notes = "根据预算与营销目标AI生成优惠券策略方案", response = Result.class)
+    @Operation(summary = "优惠券AI智能策划", description = "根据预算与营销目标AI生成优惠券策略方案")
     @RateLimiter(limitType = LimitType.USER, count = 5, time = 60, message = "消费券AI策划生成过于频繁，请稍后再试")
     @PostMapping(value = "/ai-plan")
     public Result<com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanVo> aiPlan(@RequestBody com.alex.api.finance.cpnCouponInfo.vo.CpnCouponAiPlanReq req) {

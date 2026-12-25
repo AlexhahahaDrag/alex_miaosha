@@ -1,7 +1,6 @@
 package com.alex.api.finance.gift.event.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -11,24 +10,24 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "GiftEventBusinessVo", description = "gift event aggregate row")
+@Schema(name = "GiftEventBusinessVo", description = "gift event aggregate row")
 public class GiftEventBusinessVo extends GiftEventInfoVo {
 
-    @ApiModelProperty(value = "participant count")
+    @Schema(description = "participant count")
     private Long participantCount = 0L;
 
-    @ApiModelProperty(value = "total amount")
+    @Schema(description = "total amount")
     private BigDecimal totalAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "receive amount")
+    @Schema(description = "receive amount")
     private BigDecimal receiveAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "give amount")
+    @Schema(description = "give amount")
     private BigDecimal giveAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "event status")
+    @Schema(description = "event status")
     private String eventStatus;
 
-    @ApiModelProperty(value = "location text")
+    @Schema(description = "location text")
     private String locationText;
 }

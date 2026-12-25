@@ -3,8 +3,7 @@ package com.alex.api.user.menuInfo.vo;
 import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,50 +17,50 @@ import java.util.List;
  */
 @Getter
 @Setter
-@ApiModel(value = "MenuInfoVo", description = "菜单管理表Vo")
+@Schema(name = "MenuInfoVo", description = "菜单管理表Vo")
 public class MenuInfoVo extends BaseVo<MenuInfoVo>{
 
-    @ApiModelProperty(value = "菜单名称")
+    @Schema(description = "菜单名称")
     private String name;
 
-    @ApiModelProperty(value = "菜单路径")
+    @Schema(description = "菜单路径")
     private String path;
 
-    @ApiModelProperty(value = "菜单标题")
+    @Schema(description = "菜单标题")
     private String title;
 
-    @ApiModelProperty(value = "组件")
+    @Schema(description = "组件")
     private String component;
 
-    @ApiModelProperty(value = "跳转")
+    @Schema(description = "跳转")
     private String redirect;
 
-    @ApiModelProperty(value = "菜单图标")
+    @Schema(description = "菜单图标")
     private String icon;
 
-    @ApiModelProperty(value = "是否隐藏菜单,字典(true_or_false) 1：有效,0:失效)")
+    @Schema(description = "是否隐藏菜单,字典(true_or_false) 1：有效,0:失效)")
     private String hideInMenu;
 
-    @ApiModelProperty(value = "是否在home中展示,字典(true_or_false) 1：展示,0:不展示)")
+    @Schema(description = "是否在home中展示,字典(true_or_false) 1：展示,0:不展示)")
     private String showInHome;
 
-    @ApiModelProperty(value = "父级菜单id")
+    @Schema(description = "父级菜单id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long parentId;
 
-    @ApiModelProperty(value = "备注")
+    @Schema(description = "备注")
     private String summary;
 
-    @ApiModelProperty(value = "状态,字典(is_valid) 1：有效,0:失效)")
+    @Schema(description = "状态,字典(is_valid) 1：有效,0:失效)")
     private String status;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     private Integer orderBy;
 
-    @ApiModelProperty(value = "权限编码")
+    @Schema(description = "权限编码")
     private String permissionCode;
 
-    @ApiModelProperty(value = "子菜单")
+    @Schema(description = "子菜单")
     private List<MenuInfoVo> children;
 
     @Override

@@ -6,8 +6,8 @@ import com.alex.api.user.userInfo.UserUtils;
 import com.alex.base.common.Result;
 import com.alex.common.exception.UserException;
 import com.alex.finance.message.service.UserNoticeConfigService;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 用户个性化消息通知渠道配置接口
  */
-@Api(value = "用户消息通知渠道配置", tags = {"用户消息通知渠道配置"})
+@Tag(name = "用户消息通知渠道配置")
 @RestController
 @RequestMapping("/user-notice-config")
 @Slf4j
@@ -27,7 +27,7 @@ public class UserNoticeConfigController {
     private final UserNoticeConfigService userNoticeConfigService;
     private final UserUtils userUtils;
 
-    @ApiOperation(value = "获取当前登录用户的 8 大业务消息通知渠道配置")
+    @Operation(summary = "获取当前登录用户的 8 大业务消息通知渠道配置")
     @GetMapping("/my-configs")
     public Result<List<UserNoticeConfigVo>> getMyConfigs() {
         Long loginUserId = getRequiredLoginUserId();
@@ -35,7 +35,7 @@ public class UserNoticeConfigController {
         return Result.success(configs);
     }
 
-    @ApiOperation(value = "保存/更新当前登录用户的特定业务通知渠道配置")
+    @Operation(summary = "保存/更新当前登录用户的特定业务通知渠道配置")
     @PutMapping("/save-my-config")
     public Result<Boolean> saveMyConfig(@RequestBody UserNoticeConfigVo vo) {
         Long loginUserId = getRequiredLoginUserId();

@@ -3,7 +3,7 @@ package com.alex.common.utils.secret;
 import com.alex.common.config.EncryptionProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.util.Base64Utils;
+import java.util.Base64;
 
 import javax.crypto.Cipher;
 import javax.crypto.NoSuchPaddingException;
@@ -65,7 +65,7 @@ public class AESUtils {
         // 将传入的文本加密
         byte[] encrypted = cipher.doFinal(text.getBytes(StandardCharsets.UTF_8));
         // 将密文进行Base64编码，方便传输
-        return Base64Utils.encodeToString(encrypted);
+        return Base64.getEncoder().encodeToString(encrypted);
     }
 
     /**
@@ -77,7 +77,7 @@ public class AESUtils {
     public static String decrypt(String base64Encrypted, String key, String iv, String type) throws Exception {
         Cipher cipher = getCipher(key, iv, type, Cipher.DECRYPT_MODE);
         // 将Base64编码的密文解码
-        byte[] encrypted = Base64Utils.decodeFromString(base64Encrypted);
+        byte[] encrypted = Base64.getDecoder().decode(base64Encrypted);
         // 解密
         byte[] decrypted = cipher.doFinal(encrypted);
         return new String(decrypted, StandardCharsets.UTF_8);

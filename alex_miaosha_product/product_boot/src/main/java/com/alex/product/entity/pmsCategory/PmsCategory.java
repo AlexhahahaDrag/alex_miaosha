@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -20,42 +19,42 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @TableName("pms_category")
-@ApiModel(value = "PmsCategory对象", description = "商品三级分类")
+@Schema(name = "PmsCategory对象", description = "商品三级分类")
 public class PmsCategory {
 
-    @ApiModelProperty(value = "分类id")
+    @Schema(description = "分类id")
     @TableId(value = "cat_id", type = IdType.ASSIGN_ID)
     private Long catId;
 
-    @ApiModelProperty(value = "分类名称")
+    @Schema(description = "分类名称")
     @TableField("`name`")
     private String name;
 
-    @ApiModelProperty(value = "父分类id")
+    @Schema(description = "父分类id")
     @TableField("parent_cid")
     private Long parentCid;
 
-    @ApiModelProperty(value = "层级")
+    @Schema(description = "层级")
     @TableField("cat_level")
     private Integer catLevel;
 
-    @ApiModelProperty(value = "是否显示[0-不显示，1显示]")
+    @Schema(description = "是否显示[0-不显示，1显示]")
     @TableField("show_status")
     private Integer showStatus;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     @TableField("sort")
     private Integer sort;
 
-    @ApiModelProperty(value = "图标地址")
+    @Schema(description = "图标地址")
     @TableField("icon")
     private String icon;
 
-    @ApiModelProperty(value = "计量单位")
+    @Schema(description = "计量单位")
     @TableField("product_unit")
     private String productUnit;
 
-    @ApiModelProperty(value = "商品数量")
+    @Schema(description = "商品数量")
     @TableField("product_count")
     private Integer productCount;
 

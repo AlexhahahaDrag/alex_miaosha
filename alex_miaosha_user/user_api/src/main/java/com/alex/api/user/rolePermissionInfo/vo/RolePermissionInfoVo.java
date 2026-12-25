@@ -1,8 +1,7 @@
 package com.alex.api.user.rolePermissionInfo.vo;
 
 import com.alex.common.common.BaseVo;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -16,19 +15,19 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "RolePermissionInfoVo", description = "角色权限信息表Vo")
+@Schema(name = "RolePermissionInfoVo", description = "角色权限信息表Vo")
 public class RolePermissionInfoVo extends BaseVo<RolePermissionInfoVo>{
 
-    @ApiModelProperty(value = "角色id")
+    @Schema(description = "角色id")
     private String roleId;
 
-    @ApiModelProperty(value = "权限id")
+    @Schema(description = "权限id")
     private String permissionId;
 
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     private String summary;
 
-    @ApiModelProperty(value = "状态,字典(is_valid) 1：有效,0:失效)")
+    @Schema(description = "状态,字典(is_valid) 1：有效,0:失效)")
     private String status;
 
 }

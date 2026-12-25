@@ -2,8 +2,7 @@ package com.alex.api.finance.vo.financeAnalysis;
 
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -19,40 +18,40 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "AnalysisVo", description = "分析vo")
+@Schema(name = "AnalysisVo", description = "分析vo")
 public class AnalysisVo {
 
-    @ApiModelProperty(name = "typeCode", value = "类别编码")
+    @Schema(name = "typeCode", description = "类别编码")
     private String typeCode;
 
-    @ApiModelProperty(name = "typeName", value = "类别")
+    @Schema(name = "typeName", description = "类别")
     private String typeName;
 
-    @ApiModelProperty(name = "incomeAndExpenses", value = "支出收入类型")
+    @Schema(name = "incomeAndExpenses", description = "支出收入类型")
     private String incomeAndExpenses;
 
-    @ApiModelProperty(name = "amount", value = "钱数")
+    @Schema(name = "amount", description = "钱数")
     private BigDecimal amount;
 
-    @ApiModelProperty(name = "incomeAmount", value = "收入金额")
+    @Schema(name = "incomeAmount", description = "收入金额")
     private BigDecimal incomeAmount;
 
-    @ApiModelProperty(name = "expenseAmount", value = "支出金额")
+    @Schema(name = "expenseAmount", description = "支出金额")
     private BigDecimal expenseAmount;
 
-    @ApiModelProperty(name = "infoDate", value = "业务日期")
+    @Schema(name = "infoDate", description = "业务日期")
     private String infoDate;
 
-    @ApiModelProperty(name = "userId", value = "用户id")
+    @Schema(name = "userId", description = "用户id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long userId;
 
-    @ApiModelProperty(name = "username", value = "用户名")
+    @Schema(name = "username", description = "用户名")
     private String username;
 
-    @ApiModelProperty(name = "yoyTrend", value = "同比")
+    @Schema(name = "yoyTrend", description = "同比")
     private String yoyTrend;
 
-    @ApiModelProperty(name = "momTrend", value = "环比")
+    @Schema(name = "momTrend", description = "环比")
     private String momTrend;
 }

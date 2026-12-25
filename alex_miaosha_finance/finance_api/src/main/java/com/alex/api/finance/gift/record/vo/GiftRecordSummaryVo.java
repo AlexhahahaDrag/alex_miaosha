@@ -1,6 +1,6 @@
 package com.alex.api.finance.gift.record.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "GiftRecordSummaryVo", description = "gift record filtered summary")
+@Schema(name = "GiftRecordSummaryVo", description = "gift record filtered summary")
 public class GiftRecordSummaryVo {
 
     private BigDecimal receiveAmount = BigDecimal.ZERO;

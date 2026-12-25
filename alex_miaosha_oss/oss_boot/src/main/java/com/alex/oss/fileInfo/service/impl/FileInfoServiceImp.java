@@ -310,11 +310,11 @@ public class FileInfoServiceImp extends ServiceImpl<FileInfoMapper, FileInfo> im
     }
 
     @Override
-    public void fileDownload(Long id, javax.servlet.http.HttpServletResponse response) {
+    public void fileDownload(Long id, jakarta.servlet.http.HttpServletResponse response) {
         FileInfoVo fileInfo = fileInfoMapper.queryFileInfo(id);
         if (fileInfo == null) {
             try {
-                response.setStatus(javax.servlet.http.HttpServletResponse.SC_NOT_FOUND);
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 response.setHeader("Content-type", "text/html;charset=UTF-8");
                 response.getOutputStream().write("文件不存在".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             } catch (IOException e) {
@@ -329,7 +329,7 @@ public class FileInfoServiceImp extends ServiceImpl<FileInfoMapper, FileInfo> im
             try (InputStream inputStream = service.fileDownload(fileInfo);
                     java.io.OutputStream outputStream = response.getOutputStream()) {
                 if (inputStream == null) {
-                    response.setStatus(javax.servlet.http.HttpServletResponse.SC_NOT_FOUND);
+                    response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                     return;
                 }
                 response.reset();

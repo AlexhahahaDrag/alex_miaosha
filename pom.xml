@@ -23,14 +23,11 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.7.18</version>
+        <version>4.1.4</version>
         <relativePath/>
     </parent>
 
     <properties>
-        <spring-boot.version>2.7.18</spring-boot.version>
-        <!-- 安全补丁：统一 Spring Framework 5.3.x -->
-        <spring-framework.version>5.3.39</spring-framework.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <!--项目编码规则-->
@@ -39,10 +36,9 @@
         <!--JAVA虚拟机版本-->
         <java.version>17</java.version>
         <java-compiler.version>17</java-compiler.version>
-        <springcloud.version>2021.0.9</springcloud.version>
-        <alibaba.version>2021.0.6.2</alibaba.version>
-        <nacos.version>2.4.3</nacos.version>
-        <knife4j.version>3.0.3</knife4j.version>
+        <springcloud.version>2025.1.6</springcloud.version>
+        <alibaba.version>2025.1.0.0</alibaba.version>
+        <knife4j.version>5.0.0</knife4j.version>
         <alex_miaosha_common.version>1.0-SNAPSHOT</alex_miaosha_common.version>
         <common_api.version>1.0-SNAPSHOT</common_api.version>
         <common_core.version>1.0-SNAPSHOT</common_core.version>
@@ -52,36 +48,22 @@
         <alex_miaosha_product_api.version>1.0-SNAPSHOT</alex_miaosha_product_api.version>
         <!-- AI Agent：AI 服务 API 模块版本 -->
         <alex_miaosha_ai_api.version>1.0-SNAPSHOT</alex_miaosha_ai_api.version>
-        <springinfo-version>3.1.8</springinfo-version>
-        <lombok.version>1.18.34</lombok.version>
-        <mybatisplus.version>3.5.7</mybatisplus.version>
-        <redis.version>2.7.18</redis.version>
-        <gson.version>2.9.0</gson.version>
-        <springboot.version>2.7.10</springboot.version>
-        <rabbit-mq.version>2.7.18</rabbit-mq.version>
+        <mybatisplus.version>3.5.16</mybatisplus.version>
+        <springboot.version>4.0.1</springboot.version>
         <!--国密sm-->
         <bcprov.version>1.78</bcprov.version>
-        <mysql.version>8.0.28</mysql.version>
-        <druid.version>1.2.15</druid.version>
-        <jwt.version>4.0.0</jwt.version>
-        <jjwt.version>0.9.1</jjwt.version>
-        <spring-security.version>5.7.3</spring-security.version>
+        <druid.version>1.2.28</druid.version>
+        <jwt.version>4.4.0</jwt.version>
+        <jjwt.version>0.12.6</jjwt.version>
         <beetl.version>3.9.3.RELEASE</beetl.version>
         <velocity.version>1.7</velocity.version>
         <easypoi.version>4.4.0</easypoi.version>
         <guava.version>33.3.1-jre</guava.version>
-        <jackson-bom.version>2.13.5</jackson-bom.version>
-        <logback.version>1.2.13</logback.version>
-        <netty.version>4.1.115.Final</netty.version>
-        <undertow.version>2.2.28.Final</undertow.version>
         <commons-io.version>2.16.1</commons-io.version>
         <commons-fileupload.version>1.5</commons-fileupload.version>
         <classgraph.version>4.8.179</classgraph.version>
-        <shardingsphere.version>5.2.1</shardingsphere.version>
-        <snakeyaml.version>1.33</snakeyaml.version>
         <ip2region.version>3.3.7</ip2region.version>
-        <prometheus.version>1.10.2</prometheus.version>
-        <jasypt.version>3.0.4</jasypt.version>
+        <jasypt.version>4.0.4</jasypt.version>
         <minio.version>8.5.1</minio.version>
         <weixin.version>4.4.0</weixin.version>
         <xxl-job.version>2.3.1</xxl-job.version>
@@ -132,49 +114,11 @@
             </dependency>
 
             <dependency>
-                <groupId>com.fasterxml.jackson</groupId>
-                <artifactId>jackson-bom</artifactId>
-                <version>${jackson-bom.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- 覆盖 SCA 默认 nacos-client 2.2.0，适配 Nacos Server 3.1.1 -->
-            <dependency>
-                <groupId>com.alibaba.nacos</groupId>
-                <artifactId>nacos-client</artifactId>
-                <version>${nacos.version}</version>
-            </dependency>
-
-            <dependency>
                 <groupId>org.jetbrains</groupId>
                 <artifactId>annotations</artifactId>
                 <version>${jetbrains-annotations.version}</version>
             </dependency>
 
-            <!-- 传递依赖安全补丁 -->
-            <dependency>
-                <groupId>ch.qos.logback</groupId>
-                <artifactId>logback-classic</artifactId>
-                <version>${logback.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.qos.logback</groupId>
-                <artifactId>logback-core</artifactId>
-                <version>${logback.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>io.netty</groupId>
-                <artifactId>netty-bom</artifactId>
-                <version>${netty.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>io.undertow</groupId>
-                <artifactId>undertow-core</artifactId>
-                <version>${undertow.version}</version>
-            </dependency>
             <dependency>
                 <groupId>commons-io</groupId>
                 <artifactId>commons-io</artifactId>
@@ -191,32 +135,11 @@
                 <version>${classgraph.version}</version>
             </dependency>
 
-            <!--alibaba nacos discovery-->
-            <dependency>
-                <groupId>com.alibaba.cloud</groupId>
-                <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-                <version>${alibaba.version}</version>
-            </dependency>
-
-            <!--alibaba nacos config-->
-            <dependency>
-                <groupId>com.alibaba.cloud</groupId>
-                <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
-                <version>${alibaba.version}</version>
-            </dependency>
-
             <!--knife4j-->
             <dependency>
                 <groupId>com.github.xiaoymin</groupId>
-                <artifactId>knife4j-spring-boot-starter</artifactId>
+                <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
                 <version>${knife4j.version}</version>
-            </dependency>
-
-            <!--feign-->
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-starter-openfeign</artifactId>
-                <version>${springinfo-version}</version>
             </dependency>
 
             <dependency>
@@ -231,17 +154,10 @@
                 <version>${common_core.version}</version>
             </dependency>
 
-            <!-- 引入 lombok -->
-            <dependency>
-                <groupId>org.projectlombok</groupId>
-                <artifactId>lombok</artifactId>
-                <version>${lombok.version}</version>
-            </dependency>
-
             <!--mybatis-plus-->
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
                 <version>${mybatisplus.version}</version>
             </dependency>
 
@@ -251,24 +167,10 @@
                 <version>${mybatisplus.version}</version>
             </dependency>
 
-            <!--- redis依赖 -->
             <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-data-redis</artifactId>
-                <version>${redis.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>com.google.code.gson</groupId>
-                <artifactId>gson</artifactId>
-                <version>${gson.version}</version>
-            </dependency>
-
-            <!--整合 Rabbit-->
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-amqp</artifactId>
-                <version>${rabbit-mq.version}</version>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatisplus.version}</version>
             </dependency>
 
             <!--国密 sm-->
@@ -278,12 +180,6 @@
                 <version>${bcprov.version}</version>
             </dependency>
 
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-aop</artifactId>
-                <version>${spring-boot.version}</version>
-            </dependency>
-
             <!--druid-->
             <dependency>
                 <groupId>com.alibaba</groupId>
@@ -291,32 +187,10 @@
                 <version>${druid.version}</version>
             </dependency>
 
-            <!--mysql-connector-java-->
             <dependency>
-                <groupId>mysql</groupId>
-                <artifactId>mysql-connector-java</artifactId>
-                <version>${mysql.version}</version>
-            </dependency>
-
-            <!--gateway-->
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-starter-gateway</artifactId>
-                <version>${springinfo-version}</version>
-            </dependency>
-
-            <!--负载均衡 -->
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-starter-loadbalancer</artifactId>
-                <version>${springinfo-version}</version>
-            </dependency>
-
-            <!--     nacos2.0之后不自动找bootstrap.yaml,需要添加依赖   -->
-            <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-starter-bootstrap</artifactId>
-                <version>${springinfo-version}</version>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid-spring-boot-4-starter</artifactId>
+                <version>${druid.version}</version>
             </dependency>
 
             <!--springboot admin server-->
@@ -339,12 +213,6 @@
             </dependency>
 
             <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-starter-security</artifactId>
-                <version>${spring-boot.version}</version>
-            </dependency>
-
-            <dependency>
                 <groupId>org.apache.skywalking</groupId>
                 <artifactId>apm-toolkit-logback-1.x</artifactId>
                 <version>8.9.0</version>
@@ -360,26 +228,18 @@
             <!--jwt-->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
-                <artifactId>jjwt</artifactId>
+                <artifactId>jjwt-api</artifactId>
                 <version>${jjwt.version}</version>
             </dependency>
-
             <dependency>
-                <groupId>javax.xml.bind</groupId>
-                <artifactId>jaxb-api</artifactId>
-                <version>2.3.1</version>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
             </dependency>
-
             <dependency>
-                <groupId>com.github.xiaoymin</groupId>
-                <artifactId>knife4j-spring-ui</artifactId>
-                <version>${knife4j.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-jsr310</artifactId>
-                <version>${jackson-bom.version}</version>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
             </dependency>
 
             <dependency>
@@ -415,44 +275,11 @@
                 <version>${guava.version}</version>
             </dependency>
 
-            <!--     设置分库分表       -->
-            <dependency>
-                <groupId>org.apache.shardingsphere</groupId>
-                <artifactId>shardingsphere-jdbc-core-spring-boot-starter</artifactId>
-                <version>${shardingsphere.version}</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>org.yaml</groupId>
-                        <artifactId>snakeyaml</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-
-            <dependency>
-                <groupId>org.yaml</groupId>
-                <artifactId>snakeyaml</artifactId>
-                <version>${snakeyaml.version}</version>
-            </dependency>
-
             <!--ip 2 region-->
             <dependency>
                 <groupId>org.lionsoul</groupId>
                 <artifactId>ip2region</artifactId>
                 <version>${ip2region.version}</version>
-            </dependency>
-
-            <!--actuator 依赖提供指标-->
-            <dependency>
-              <groupId>org.springframework.boot</groupId>
-              <artifactId>spring-boot-starter-actuator</artifactId>
-              <version>${spring-boot.version}</version>
-            </dependency>
-
-            <!--将指标转换成 prometheus可使用的格式-->
-            <dependency>
-              <groupId>io.micrometer</groupId>
-              <artifactId>micrometer-registry-prometheus</artifactId>
-              <version>${prometheus.version}</version>
             </dependency>
 
             <dependency>

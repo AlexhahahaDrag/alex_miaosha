@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -22,50 +21,50 @@ import java.math.BigDecimal;
 @Setter
 @Accessors(chain = true)
 @TableName("pms_sku_info")
-@ApiModel(value = "PmsSkuInfo对象", description = "sku信息")
+@Schema(name = "PmsSkuInfo对象", description = "sku信息")
 public class PmsSkuInfo {
 
-    @ApiModelProperty(value = "skuId")
+    @Schema(description = "skuId")
     @TableId(value = "sku_id", type = IdType.ASSIGN_ID)
     private Long skuId;
 
-    @ApiModelProperty(value = "spuId")
+    @Schema(description = "spuId")
     @TableField("spu_id")
     private Long spuId;
 
-    @ApiModelProperty(value = "sku名称")
+    @Schema(description = "sku名称")
     @TableField("sku_name")
     private String skuName;
 
-    @ApiModelProperty(value = "sku介绍描述")
+    @Schema(description = "sku介绍描述")
     @TableField("sku_desc")
     private String skuDesc;
 
-    @ApiModelProperty(value = "所属分类id")
+    @Schema(description = "所属分类id")
     @TableField("catalog_id")
     private Long catalogId;
 
-    @ApiModelProperty(value = "品牌id")
+    @Schema(description = "品牌id")
     @TableField("brand_id")
     private Long brandId;
 
-    @ApiModelProperty(value = "默认图片")
+    @Schema(description = "默认图片")
     @TableField("sku_default_img")
     private String skuDefaultImg;
 
-    @ApiModelProperty(value = "标题")
+    @Schema(description = "标题")
     @TableField("sku_title")
     private String skuTitle;
 
-    @ApiModelProperty(value = "副标题")
+    @Schema(description = "副标题")
     @TableField("sku_subtitle")
     private String skuSubtitle;
 
-    @ApiModelProperty(value = "价格")
+    @Schema(description = "价格")
     @TableField("price")
     private BigDecimal price;
 
-    @ApiModelProperty(value = "销量")
+    @Schema(description = "销量")
     @TableField("sale_count")
     private Long saleCount;
 

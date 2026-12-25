@@ -1,7 +1,6 @@
 package com.alex.api.finance.gift.person.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -11,36 +10,36 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "GiftPersonSummaryVo", description = "gift person page summary")
+@Schema(name = "GiftPersonSummaryVo", description = "gift person page summary")
 public class GiftPersonSummaryVo {
 
-    @ApiModelProperty(value = "person count")
+    @Schema(description = "person count")
     private Long personCount = 0L;
 
-    @ApiModelProperty(value = "net amount")
+    @Schema(description = "net amount")
     private BigDecimal netAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "total receive amount")
+    @Schema(description = "total receive amount")
     private BigDecimal totalReceiveAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "total give amount")
+    @Schema(description = "total give amount")
     private BigDecimal totalGiveAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "positive balance sum")
+    @Schema(description = "positive balance sum")
     private BigDecimal positiveBalanceSum = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "negative balance sum")
+    @Schema(description = "negative balance sum")
     private BigDecimal negativeBalanceSum = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "active count")
+    @Schema(description = "active count")
     private Long activeCount = 0L;
 
-    @ApiModelProperty(value = "pending maintenance count")
+    @Schema(description = "pending maintenance count")
     private Long pendingMaintenanceCount = 0L;
 
-    @ApiModelProperty(value = "year total amount")
+    @Schema(description = "year total amount")
     private BigDecimal yearTotalAmount = BigDecimal.ZERO;
 
-    @ApiModelProperty(value = "pending return amount")
+    @Schema(description = "pending return amount")
     private BigDecimal pendingReturnAmount = BigDecimal.ZERO;
 }

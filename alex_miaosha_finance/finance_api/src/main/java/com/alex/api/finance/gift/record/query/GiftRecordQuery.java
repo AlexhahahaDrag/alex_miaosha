@@ -1,7 +1,6 @@
 package com.alex.api.finance.gift.record.query;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,36 +12,36 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "GiftRecordQuery", description = "gift record query")
+@Schema(name = "GiftRecordQuery", description = "gift record query")
 public class GiftRecordQuery implements Serializable {
 
-    @ApiModelProperty(value = "keyword")
+    @Schema(description = "keyword")
     private String keyword;
 
-    @ApiModelProperty(value = "event id")
+    @Schema(description = "event id")
     private Long eventId;
 
-    @ApiModelProperty(value = "giver person id")
+    @Schema(description = "giver person id")
     private Long giverPersonId;
 
-    @ApiModelProperty(value = "receiver person id")
+    @Schema(description = "receiver person id")
     private Long receiverPersonId;
 
-    @ApiModelProperty(value = "direction")
+    @Schema(description = "direction")
     private String direction;
 
-    @ApiModelProperty(value = "return status")
+    @Schema(description = "return status")
     private String returnStatus;
 
-    @ApiModelProperty(value = "pay time start")
+    @Schema(description = "pay time start")
     private LocalDateTime payTimeStart;
 
-    @ApiModelProperty(value = "pay time end")
+    @Schema(description = "pay time end")
     private LocalDateTime payTimeEnd;
 
-    @ApiModelProperty(value = "amount min")
+    @Schema(description = "amount min")
     private BigDecimal amountMin;
 
-    @ApiModelProperty(value = "amount max")
+    @Schema(description = "amount max")
     private BigDecimal amountMax;
 }

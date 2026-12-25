@@ -3,8 +3,7 @@ package com.alex.api.finance.shopOrderDetail.vo;
 import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -21,43 +20,43 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "ShopOrderDetailVo", description = "商店订单明细表Vo")
+@Schema(name = "ShopOrderDetailVo", description = "商店订单明细表Vo")
 public class ShopOrderDetailVo extends BaseVo<ShopOrderDetailVo>{
 
-    @ApiModelProperty(value = "订单id")
+    @Schema(description = "订单id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long orderId;
 
-    @ApiModelProperty(value = "商品名称")
+    @Schema(description = "商品名称")
     private String shopName;
 
-    @ApiModelProperty(value = "商品编码")
+    @Schema(description = "商品编码")
     private String shopCode;
 
-    @ApiModelProperty(value = "原商品编码")
+    @Schema(description = "原商品编码")
     private String oldShopCode;
 
 
-    @ApiModelProperty(value = "售价")
+    @Schema(description = "售价")
     private BigDecimal saleAmount;
 
-    @ApiModelProperty(value = "是否有效")
+    @Schema(description = "是否有效")
     private String isValid;
 
-    @ApiModelProperty(value = "销售日期")
+    @Schema(description = "销售日期")
     private LocalDateTime saleDate;
 
-    @ApiModelProperty(value = "支付方式")
+    @Schema(description = "支付方式")
     private String payWay;
 
-    @ApiModelProperty(value = "个数")
+    @Schema(description = "个数")
     private BigDecimal saleNum;
 
-    @ApiModelProperty(value = "商品库存id")
+    @Schema(description = "商品库存id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long shopStockId;
 
-    @ApiModelProperty(value = "商品购物车id")
+    @Schema(description = "商品购物车id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long shopCartId;
 }

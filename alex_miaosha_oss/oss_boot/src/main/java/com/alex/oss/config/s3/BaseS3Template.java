@@ -17,7 +17,7 @@ import net.coobird.thumbnailator.tasks.UnsupportedFormatException;
 import org.apache.commons.lang3.BooleanUtils;
 
 import javax.imageio.ImageIO;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;

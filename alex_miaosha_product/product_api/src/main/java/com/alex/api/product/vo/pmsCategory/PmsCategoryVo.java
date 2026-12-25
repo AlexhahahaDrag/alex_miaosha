@@ -3,8 +3,7 @@ package com.alex.api.product.vo.pmsCategory;
 import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -18,35 +17,35 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "PmsCategoryVo", description = "商品三级分类Vo")
+@Schema(name = "PmsCategoryVo", description = "商品三级分类Vo")
 public class PmsCategoryVo extends BaseVo<PmsCategoryVo>{
 
-    @ApiModelProperty(value = "分类id")
+    @Schema(description = "分类id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long catId;
 
-    @ApiModelProperty(value = "分类名称")
+    @Schema(description = "分类名称")
     private String name;
 
-    @ApiModelProperty(value = "父分类id")
+    @Schema(description = "父分类id")
     private Long parentCid;
 
-    @ApiModelProperty(value = "层级")
+    @Schema(description = "层级")
     private Integer catLevel;
 
-    @ApiModelProperty(value = "是否显示[0-不显示，1显示]")
+    @Schema(description = "是否显示[0-不显示，1显示]")
     private Integer showStatus;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     private Integer sort;
 
-    @ApiModelProperty(value = "图标地址")
+    @Schema(description = "图标地址")
     private String icon;
 
-    @ApiModelProperty(value = "计量单位")
+    @Schema(description = "计量单位")
     private String productUnit;
 
-    @ApiModelProperty(value = "商品数量")
+    @Schema(description = "商品数量")
     private Integer productCount;
 
 }

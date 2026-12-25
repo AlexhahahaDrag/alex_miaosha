@@ -71,7 +71,7 @@ public class OpenAiCompatibleClient {
                     .block();
         } catch (WebClientResponseException e) {
             throw new IllegalStateException(
-                    label + " 请求失败，httpStatus=" + e.getRawStatusCode(), e);
+                    label + " 请求失败，httpStatus=" + e.getStatusCode().value(), e);
         } catch (IllegalStateException e) {
             throw e;
         } catch (Exception e) {
@@ -201,7 +201,7 @@ public class OpenAiCompatibleClient {
                     .blockLast();
         } catch (WebClientResponseException e) {
             throw new IllegalStateException(
-                    label + " 请求失败，httpStatus=" + e.getRawStatusCode(), e);
+                    label + " 请求失败，httpStatus=" + e.getStatusCode().value(), e);
         } catch (IllegalStateException e) {
             throw e;
         } catch (Exception e) {

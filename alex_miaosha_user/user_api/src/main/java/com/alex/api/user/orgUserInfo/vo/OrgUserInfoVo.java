@@ -1,8 +1,7 @@
 package com.alex.api.user.orgUserInfo.vo;
 
 import com.alex.common.common.BaseVo;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -16,31 +15,31 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "OrgUserInfoVo", description = "用户公司信息表Vo")
+@Schema(name = "OrgUserInfoVo", description = "用户公司信息表Vo")
 public class OrgUserInfoVo extends BaseVo<OrgUserInfoVo>{
 
-    @ApiModelProperty(value = "公司角色id")
+    @Schema(description = "公司角色id")
     private String orgId;
 
-    @ApiModelProperty(value = "用户id")
+    @Schema(description = "用户id")
     private String userId;
 
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     private String summary;
 
-    @ApiModelProperty(value = "状态,字典(is_valid) 1：有效,0:失效)")
+    @Schema(description = "状态,字典(is_valid) 1：有效,0:失效)")
     private String status;
 
-    @ApiModelProperty(value = "用户名（关联展示）")
+    @Schema(description = "用户名（关联展示）")
     private String username;
 
-    @ApiModelProperty(value = "用户昵称（关联展示）")
+    @Schema(description = "用户昵称（关联展示）")
     private String nickName;
 
-    @ApiModelProperty(value = "手机号（关联展示）")
+    @Schema(description = "手机号（关联展示）")
     private String mobile;
 
-    @ApiModelProperty(value = "是否审批通过（true通过/false拒绝）")
+    @Schema(description = "是否审批通过（true通过/false拒绝）")
     private Boolean approved;
 
 }

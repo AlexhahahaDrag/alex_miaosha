@@ -3,13 +3,12 @@ package com.alex.api.finance.prepaidCardInfoT.vo;
 import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -22,30 +21,30 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "PrepaidCardConsumeVo", description = "消费卡消费Vo")
+@Schema(name = "PrepaidCardConsumeVo", description = "消费卡消费Vo")
 public class PrepaidCardConsumeVo extends BaseVo<PrepaidCardConsumeVo> {
 
-    @ApiModelProperty(value = "卡编码")
+    @Schema(description = "卡编码")
     @JsonSerialize(using = Long2StringSerializer.class)
     private String cardId;
 
-    @ApiModelProperty(value = "卡名称")
+    @Schema(description = "卡名称")
     private String cardName;
 
-    @ApiModelProperty(value = "当前操作人")
+    @Schema(description = "当前操作人")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long userId;
 
-    @ApiModelProperty(value = "消费金额")
+    @Schema(description = "消费金额")
     private BigDecimal consumeAmount;
 
     @NotBlank(message = "操作类型不能为空")
-    @ApiModelProperty(value = "操作类型", required = true)
+    @Schema(description = "操作类型", required = true)
     private String type;
 
-    @ApiModelProperty(value = "消费日期")
+    @Schema(description = "消费日期")
     private LocalDateTime consumeTime;
 
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     private String description;
 }

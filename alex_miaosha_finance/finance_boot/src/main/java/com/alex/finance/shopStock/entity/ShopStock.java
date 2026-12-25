@@ -3,8 +3,7 @@ package com.alex.finance.shopStock.entity;
 import com.alex.common.common.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -22,54 +21,54 @@ import java.time.LocalDateTime;
 @Setter
 @Accessors(chain = true)
 @TableName("t_shop_stock")
-@ApiModel(value = "ShopStock对象", description = "商店库存表")
+@Schema(name = "ShopStock对象", description = "商店库存表")
 public class ShopStock extends BaseEntity<ShopStock>{
 
-    @ApiModelProperty(value = "商品名称")
+    @Schema(description = "商品名称")
     @TableField("shop_name")
     private String shopName;
 
-    @ApiModelProperty(value = "商品编码")
+    @Schema(description = "商品编码")
     @TableField("shop_code")
     private String shopCode;
 
-    @ApiModelProperty(value = "成本价")
+    @Schema(description = "成本价")
     @TableField("cost_amount")
     private BigDecimal costAmount;
 
-    @ApiModelProperty(value = "零售价")
+    @Schema(description = "零售价")
     @TableField("sale_amount")
     private BigDecimal saleAmount;
 
-    @ApiModelProperty(value = "状态,字典(is_valid) 1：有效,0:失效)")
+    @Schema(description = "状态,字典(is_valid) 1：有效,0:失效)")
     @TableField("is_valid")
     private String isValid;
 
-    @ApiModelProperty(value = "进货日期")
+    @Schema(description = "进货日期")
     @TableField("sale_date")
     private LocalDateTime saleDate;
 
-    @ApiModelProperty(value = "类别,字典(shop_category)")
+    @Schema(description = "类别,字典(shop_category)")
     @TableField("category")
     private String category;
 
-    @ApiModelProperty(value = "进货地点,字典(stock_place) ")
+    @Schema(description = "进货地点,字典(stock_place) ")
     @TableField("purchase_place")
     private String purchasePlace;
 
-    @ApiModelProperty(value = "数量")
+    @Schema(description = "数量")
     @TableField("sale_num")
     private BigDecimal saleNum;
 
-    @ApiModelProperty(value = "原商品编码")
+    @Schema(description = "原商品编码")
     @TableField("old_shop_code")
     private String oldShopCode;
 
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     @TableField("description")
     private String description;
 
-    @ApiModelProperty(value = "库存批次")
+    @Schema(description = "库存批次")
     @TableField("stock_batch")
     private String stockBatch;
 }

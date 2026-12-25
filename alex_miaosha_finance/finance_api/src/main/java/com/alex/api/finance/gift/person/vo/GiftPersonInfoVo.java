@@ -5,8 +5,7 @@ import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -15,45 +14,45 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@ApiModel(value = "GiftPersonInfoVo", description = "gift person vo")
+@Schema(name = "GiftPersonInfoVo", description = "gift person vo")
 public class GiftPersonInfoVo extends BaseVo<GiftPersonInfoVo> {
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "org id")
+    @Schema(description = "org id")
     private Long orgId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "user id")
+    @Schema(description = "user id")
     private Long userId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "bound system user id")
+    @Schema(description = "bound system user id")
     private Long bindUserId;
 
-    @ApiModelProperty(value = "person name")
+    @Schema(description = "person name")
     private String personName;
 
-    @ApiModelProperty(value = "phone")
+    @Schema(description = "phone")
     private String phone;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "avatar file id")
+    @Schema(description = "avatar file id")
     private Long avatar;
 
     /** 只读：OSS 回填，勿写回 entity */
-    @ApiModelProperty(value = "avatar file info")
+    @Schema(description = "avatar file info")
     private FileInfoVo fileInfoVo;
 
-    @ApiModelProperty(value = "relation type")
+    @Schema(description = "relation type")
     private String relationType;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "relation option id")
+    @Schema(description = "relation option id")
     private Long relationOptionId;
 
-    @ApiModelProperty(value = "remark")
+    @Schema(description = "remark")
     private String remark;
 
-    @ApiModelProperty(value = "relation grade: CORE, IMPORTANT, NORMAL, WEAK")
+    @Schema(description = "relation grade: CORE, IMPORTANT, NORMAL, WEAK")
     private String relationGrade;
 }

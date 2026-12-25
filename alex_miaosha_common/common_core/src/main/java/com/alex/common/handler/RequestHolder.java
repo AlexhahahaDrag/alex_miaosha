@@ -7,9 +7,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 /**
@@ -24,7 +24,7 @@ public class RequestHolder {
     /**
      * description: 获取request
      * author: alex
-     * return: javax.servlet.http.HttpServletRequest
+     * return: jakarta.servlet.http.HttpServletRequest
      */
     public static HttpServletRequest getRequest() {
         log.debug("getRequest: Thread id: {}, name: {}", Thread.currentThread().getId(), Thread.currentThread().getName());
@@ -35,7 +35,7 @@ public class RequestHolder {
     /**
      * description: 获取response
      * author: alex
-     * return: javax.servlet.http.HttpServletResponse
+     * return: jakarta.servlet.http.HttpServletResponse
      */
     public static HttpServletResponse getResponse() {
         log.debug("getResponse: Thread id: {}, name: {}", Thread.currentThread().getId(), Thread.currentThread().getName());
@@ -46,7 +46,7 @@ public class RequestHolder {
     /**
      * description: 获取session
      * author: alex
-     * return: javax.servlet.http.HttpSession
+     * return: jakarta.servlet.http.HttpSession
      */
     public static HttpSession getSession() {
         log.debug("getSession: Thread id: {}, name: {}", Thread.currentThread().getId(), Thread.currentThread().getName());

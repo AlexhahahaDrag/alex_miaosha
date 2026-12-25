@@ -49,7 +49,7 @@ class UserLoginRateLimiterTest {
     @DisplayName("验证 TUserController.doLogin 上的 @RateLimiter 属性契约: IP 维度 + 60s/5次限制")
     void testLoginRateLimiterAnnotationContract() throws Exception {
         Method doLoginMethod = TUserController.class.getMethod("doLogin",
-                javax.servlet.http.HttpServletRequest.class, String.class, String.class, Boolean.class);
+                jakarta.servlet.http.HttpServletRequest.class, String.class, String.class, Boolean.class);
         RateLimiter rateLimiter = doLoginMethod.getAnnotation(RateLimiter.class);
 
         assertNotNull(rateLimiter, "doLogin 必须标注 @RateLimiter");

@@ -15,8 +15,8 @@ import org.springframework.mock.web.server.MockServerWebExchange;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.reactive.CorsWebFilter;
 import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+import com.alex.gateway.config.SwaggerResourceConfig.SwaggerResource;
 import reactor.core.publisher.Flux;
-import springfox.documentation.swagger.web.SwaggerResource;
 
 import java.lang.reflect.Field;
 import java.net.URI;

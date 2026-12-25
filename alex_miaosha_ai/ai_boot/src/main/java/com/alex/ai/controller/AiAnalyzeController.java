@@ -8,8 +8,8 @@ import com.alex.api.ai.vo.AiAnalyzeReq;
 import com.alex.api.ai.vo.AiAnalyzeResp;
 import com.alex.base.common.Result;
 import com.alex.common.annotations.LogRestRequest;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * AI Agent：
  * AI 对话接口（对外路径 /chat；内部仍复用 AiAnalyze* 契约与实现）
  */
-@Api(value = "AI 对话相关接口", tags = {"AI 对话相关接口"})
+@Tag(name = "AI 对话相关接口")
 @RestController
 @RequestMapping("${api.version:/api/v1}/ai/chat")
 @RequiredArgsConstructor
@@ -40,19 +40,16 @@ public class AiAnalyzeController {
     private final AiStreamBackpressureManager backpressureManager;
 
     @LogRestRequest(apiName = "AI 对话")
-    @ApiOperation(
-            value = "AI 对话",
-            notes = "对话入口；响应为结构化摘要（summary/keyPoints）。请求体与流式接口相同。",
-            response = Result.class)
+    @Operation(summary = "AI 对话",
+            description = "对话入口；响应为结构化摘要（summary/keyPoints）。请求体与流式接口相同。")
     @PostMapping
     public Result<AiAnalyzeResp> chat(@RequestBody AiAnalyzeReq req) {
         return Result.success(aiAnalyzeService.analyze(req));
     }
 
     @LogRestRequest(apiName = "AI 流式对话")
-    @ApiOperation(
-            value = "AI 流式对话",
-            notes = "SSE 推送 meta/delta/done/error；与 /chat 请求体相同。done 为结构化摘要。")
+    @Operation(summary = "AI 流式对话",
+            description = "SSE 推送 meta/delta/done/error；与 /chat 请求体相同。done 为结构化摘要。")
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter chatStream(@RequestBody AiAnalyzeReq req) {
         long timeout = resolveStreamTimeoutMs();

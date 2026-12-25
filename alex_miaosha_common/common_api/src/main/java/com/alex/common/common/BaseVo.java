@@ -3,7 +3,7 @@ package com.alex.common.common;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -17,38 +17,38 @@ public class BaseVo<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @ApiModelProperty(value = "id")
+    @Schema(description = "id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long id;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty("创建人")
+    @Schema(description = "创建人")
     private Long creator;
 
-    @ApiModelProperty("创建时间")
+    @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty("更新人")
+    @Schema(description = "更新人")
     private Long updater;
 
-    @ApiModelProperty("更新时间")
+    @Schema(description = "更新时间")
     private LocalDateTime updateTime;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty("操作人")
+    @Schema(description = "操作人")
     private Long operator;
 
-    @ApiModelProperty("操作时间")
+    @Schema(description = "操作时间")
     private LocalDateTime operateTime;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty("删除人")
+    @Schema(description = "删除人")
     private Long deleter;
 
-    @ApiModelProperty("操作时间")
+    @Schema(description = "操作时间")
     private LocalDateTime deleteTime;
 
-    @ApiModelProperty("是否删除")
+    @Schema(description = "是否删除")
     private Integer isDelete;
 }

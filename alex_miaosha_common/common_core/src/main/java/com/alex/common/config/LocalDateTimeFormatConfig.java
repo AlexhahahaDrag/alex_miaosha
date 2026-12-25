@@ -1,15 +1,17 @@
 package com.alex.common.config;
 
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalTimeDeserializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-import com.fasterxml.jackson.datatype.jsr310.ser.LocalTimeSerializer;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.ext.javatime.deser.LocalDateDeserializer;
+import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer;
+import tools.jackson.databind.ext.javatime.deser.LocalTimeDeserializer;
+import tools.jackson.databind.ext.javatime.ser.LocalDateSerializer;
+import tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer;
+import tools.jackson.databind.ext.javatime.ser.LocalTimeSerializer;
+import tools.jackson.databind.module.SimpleModule;
 
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -20,10 +22,10 @@ import java.util.TimeZone;
 
 /**
  * description:  全局 Jackson 日期时间序列化与反序列化定制
- * 采用 Jackson2ObjectMapperBuilderCustomizer 避免粗暴 new ObjectMapper() 破坏 Spring Boot 自动配置体系
+ * 采用 JsonMapperBuilderCustomizer 避免粗暴 new ObjectMapper() 破坏 Spring Boot 自动配置体系
  * author:       alex
  * createDate:   2022/7/12
- * version:      2.0.0
+ * version:      3.0.0
  */
 @Configuration
 public class LocalDateTimeFormatConfig {
@@ -53,18 +55,20 @@ public class LocalDateTimeFormatConfig {
     }
 
     @Bean
-    public Jackson2ObjectMapperBuilderCustomizer jackson2ObjectMapperBuilderCustomizer() {
+    public JsonMapperBuilderCustomizer jsonMapperBuilderCustomizer() {
         return builder -> {
-            builder.serializerByType(LocalDateTime.class, localDateTimeSerializer());
-            builder.serializerByType(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_PATTERN)));
-            builder.serializerByType(LocalTime.class, new LocalTimeSerializer(DateTimeFormatter.ofPattern(DEFAULT_TIME_PATTERN)));
+            SimpleModule javaTimeModule = new SimpleModule();
+            javaTimeModule.addSerializer(LocalDateTime.class, localDateTimeSerializer());
+            javaTimeModule.addSerializer(LocalDate.class, new LocalDateSerializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_PATTERN)));
+            javaTimeModule.addSerializer(LocalTime.class, new LocalTimeSerializer(DateTimeFormatter.ofPattern(DEFAULT_TIME_PATTERN)));
 
-            builder.deserializerByType(LocalDateTime.class, localDateTimeDeserializer());
-            builder.deserializerByType(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_PATTERN)));
-            builder.deserializerByType(LocalTime.class, new LocalTimeDeserializer(DateTimeFormatter.ofPattern(DEFAULT_TIME_PATTERN)));
+            javaTimeModule.addDeserializer(LocalDateTime.class, localDateTimeDeserializer());
+            javaTimeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(DateTimeFormatter.ofPattern(DEFAULT_DATE_PATTERN)));
+            javaTimeModule.addDeserializer(LocalTime.class, new LocalTimeDeserializer(DateTimeFormatter.ofPattern(DEFAULT_TIME_PATTERN)));
 
-            builder.simpleDateFormat(DEFAULT_DATE_TIME_PATTERN);
-            builder.timeZone(TimeZone.getTimeZone("GMT+8"));
+            builder.addModule(javaTimeModule);
+            builder.defaultDateFormat(new SimpleDateFormat(DEFAULT_DATE_TIME_PATTERN));
+            builder.defaultTimeZone(TimeZone.getTimeZone("GMT+8"));
         };
     }
-}
+}

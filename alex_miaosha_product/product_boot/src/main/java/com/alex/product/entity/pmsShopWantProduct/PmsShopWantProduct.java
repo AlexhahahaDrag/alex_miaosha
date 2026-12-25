@@ -3,8 +3,7 @@ package com.alex.product.entity.pmsShopWantProduct;
 import com.alex.common.common.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -19,26 +18,26 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @TableName("pms_shop_want_product")
-@ApiModel(value = "PmsShopWantProduct对象", description = "商品想买网上商品信息")
+@Schema(name = "PmsShopWantProduct对象", description = "商品想买网上商品信息")
 public class PmsShopWantProduct extends BaseEntity<PmsShopWantProduct>{
 
-    @ApiModelProperty(value = "商品名称")
+    @Schema(description = "商品名称")
     @TableField("`name`")
     private String name;
 
-    @ApiModelProperty(value = "商铺")
+    @Schema(description = "商铺")
     @TableField("shop")
     private String shop;
 
-    @ApiModelProperty(value = "标签")
+    @Schema(description = "标签")
     @TableField("icons")
     private String icons;
 
-    @ApiModelProperty(value = "来源")
+    @Schema(description = "来源")
     @TableField("`source`")
     private String source;
 
-    @ApiModelProperty(value = "状态")
+    @Schema(description = "状态")
     @TableField("status")
     private Integer status;
 }

@@ -1,8 +1,7 @@
 package com.alex.api.product.vo.pmsShopWantProduct;
 
 import com.alex.common.common.BaseVo;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import lombok.experimental.Accessors;
 
@@ -15,24 +14,24 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "PmsShopWantProductVo", description = "商品想买网上商品信息Vo")
+@Schema(name = "PmsShopWantProductVo", description = "商品想买网上商品信息Vo")
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class PmsShopWantProductVo extends BaseVo<PmsShopWantProductVo>{
 
-    @ApiModelProperty(value = "商品名称")
+    @Schema(description = "商品名称")
     private String name;
 
-    @ApiModelProperty(value = "商铺")
+    @Schema(description = "商铺")
     private String shop;
 
-    @ApiModelProperty(value = "标签")
+    @Schema(description = "标签")
     private String icons;
 
-    @ApiModelProperty(value = "来源")
+    @Schema(description = "来源")
     private String source;
 
-    @ApiModelProperty(value = "状态")
+    @Schema(description = "状态")
     private Integer status;
 }

@@ -7,12 +7,10 @@ import com.alex.common.validator.group.Insert;
 import com.alex.common.validator.group.Update;
 import com.alex.finance.shopStock.service.ShopStockService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
-import com.github.xiaoymin.knife4j.annotations.ApiSort;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -26,68 +24,54 @@ import java.util.List;
  * createDate:   2024-03-12 16:49:20
  * version:      1.0.0
  */
-@ApiSort(105)
-@Api(value = "商店库存表相关接口", tags = {"商店库存表相关接口"})
+@Tag(name = "商店库存表相关接口")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("${api.version:/api/v1}/shop-stock")
 public class ShopStockController {
 
     private final ShopStockService shopStockService;
-
-    @ApiOperationSupport(order = 10, author = "alex")
-    @ApiOperation(value = "获取商店库存表分页", notes = "获取商店库存表分页", response = Result.class)
+    @Operation(summary = "获取商店库存表分页", description = "获取商店库存表分页")
     @PostMapping(value = "/page")
-    @ApiImplicitParams({
-            @ApiImplicitParam(value = "页码", name = "pageNum", dataTypeClass = Integer.class),
-            @ApiImplicitParam(value = "每页大小", name = "pageSize", dataTypeClass = Integer.class),
-            @ApiImplicitParam(value = "查询条件", name = "shopStockVo", dataTypeClass = ShopStockVo.class)}
+    @Parameters({
+            @Parameter(description = "页码", name = "pageNum"),
+            @Parameter(description = "每页大小", name = "pageSize"),
+            @Parameter(description = "查询条件", name = "shopStockVo")}
     )
     public Result<Page<ShopStockVo>> getPage(@RequestParam(value = "pageNum", required = false) Long pageNum,
                                              @RequestParam(value = "pageSize", required = false) Long pageSize,
                                              @RequestBody(required = false) ShopStockVo shopStockVo) {
         return Result.success(shopStockService.getPage(pageNum, pageSize, shopStockVo));
     }
-
-    @ApiOperationSupport(order = 20, author = "alex")
-    @ApiOperation(value = "获取商店库存表详情", notes = "获取商店库存表详情", response = Result.class)
+    @Operation(summary = "获取商店库存表详情", description = "获取商店库存表详情")
     @GetMapping
     public Result<ShopStockVo> query(@RequestParam(value = "id") Long id) {
         return Result.success(shopStockService.queryShopStock(id));
     }
 
     @AvoidRepeatableCommit
-    @ApiOperationSupport(order = 30, author = "alex")
-    @ApiOperation(value = "新增商店库存表", notes = "新增商店库存表", response = Result.class)
+    @Operation(summary = "新增商店库存表", description = "新增商店库存表")
     @PostMapping
     public Result<Boolean> add(@Validated({Insert.class}) @RequestBody ShopStockVo shopStockVo) {
         return Result.success(shopStockService.addShopStock(shopStockVo));
     }
-
-    @ApiOperationSupport(order = 40, author = "alex")
-    @ApiOperation(value = "修改商店库存表", notes = "修改商店库存表", response = Result.class)
+    @Operation(summary = "修改商店库存表", description = "修改商店库存表")
     @PutMapping
     public Result<Boolean> update(@Validated({Update.class}) @RequestBody ShopStockVo shopStockVo) {
         return Result.success(shopStockService.updateShopStock(shopStockVo));
     }
-
-    @ApiOperationSupport(order = 50, author = "alex")
-    @ApiOperation(value = "刪除商店库存表", notes = "刪除商店库存表", response = Result.class)
+    @Operation(summary = "刪除商店库存表", description = "刪除商店库存表")
     @DeleteMapping
     public Result<Boolean> delete(@RequestParam("ids") String ids) {
         return Result.success(shopStockService.deleteShopStock(ids));
     }
-
-    @ApiOperationSupport(order = 60, author = "alex")
-    @ApiOperation(value = "根据商品ids获取商品列表", notes = "根据商品ids获取商品列表", response = Result.class)
+    @Operation(summary = "根据商品ids获取商品列表", description = "根据商品ids获取商品列表")
     @GetMapping(path = "/getShopList")
     public Result<List<ShopStockVo>> getShopList(@RequestParam(value = "ids") String ids)  {
         return Result.success(shopStockService.getShopList(ids));
     }
-
-    @ApiOperationSupport(order = 70, author = "alex")
     @PostMapping(value = "/importShopStockInfo")
-    @ApiOperation(value = "导入商品库存信息", notes = "导入商品库存信息", response = Result.class)
+    @Operation(summary = "导入商品库存信息", description = "导入商品库存信息")
     public Result<Boolean> importShopStockInfo(@RequestPart("file") MultipartFile file) {
         return Result.success(shopStockService.importShopStockInfo(file));
     }

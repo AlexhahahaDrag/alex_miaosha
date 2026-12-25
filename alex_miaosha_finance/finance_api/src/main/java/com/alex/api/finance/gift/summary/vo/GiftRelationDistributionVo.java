@@ -1,6 +1,6 @@
 package com.alex.api.finance.gift.summary.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -8,7 +8,7 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "GiftRelationDistributionVo", description = "gift relation distribution")
+@Schema(name = "GiftRelationDistributionVo", description = "gift relation distribution")
 public class GiftRelationDistributionVo {
 
     private String relationType;

@@ -8,8 +8,7 @@ import java.time.LocalDateTime;
 import com.alex.common.config.Long2StringSerializer;
 import com.baomidou.mybatisplus.annotation.Version;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -23,36 +22,36 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "PrepaidCardInfoTVo", description = "消费卡信息表Vo")
+@Schema(name = "PrepaidCardInfoTVo", description = "消费卡信息表Vo")
 public class PrepaidCardInfoTVo extends BaseVo<PrepaidCardInfoTVo>{
 
-    @ApiModelProperty(value = "卡号（业务唯一标识）")
+    @Schema(description = "卡号（业务唯一标识）")
     @JsonSerialize(using = Long2StringSerializer.class)
     private String cardId;
 
-    @ApiModelProperty(value = "卡名称")
+    @Schema(description = "卡名称")
     private String cardName;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "持卡人ID")
+    @Schema(description = "持卡人ID")
     private Long userId;
 
-    @ApiModelProperty(value = "初始金额")
+    @Schema(description = "初始金额")
     private BigDecimal initialBalance;
 
-    @ApiModelProperty(value = "当前余额")
+    @Schema(description = "当前余额")
     private BigDecimal currentBalance;
 
-    @ApiModelProperty(value = "过期日期")
+    @Schema(description = "过期日期")
     private LocalDateTime expireDate;
 
-    @ApiModelProperty(value = "状态（正常/冻结/挂失/过期）")
+    @Schema(description = "状态（正常/冻结/挂失/过期）")
     private String cardStatus;
 
-    @ApiModelProperty(value = "版本")
+    @Schema(description = "版本")
     @Version
     private Integer version;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     private Integer orderNo;
 }

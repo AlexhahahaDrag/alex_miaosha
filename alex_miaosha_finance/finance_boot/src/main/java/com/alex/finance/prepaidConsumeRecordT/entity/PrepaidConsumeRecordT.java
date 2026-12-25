@@ -5,8 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -21,34 +20,34 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @TableName("prepaid_consume_record_t")
-@ApiModel(value = "PrepaidConsumeRecordT对象", description = "消费卡交易记录表")
+@Schema(name = "PrepaidConsumeRecordT对象", description = "消费卡交易记录表")
 public class PrepaidConsumeRecordT extends BaseEntity<PrepaidConsumeRecordT>{
 
-    @ApiModelProperty(value = "卡号（关联prepaid_card_info_t.card_id）")
+    @Schema(description = "卡号（关联prepaid_card_info_t.card_id）")
     @TableField("card_id")
     private Long cardId;
 
-    @ApiModelProperty(value = "交易流水号（业务唯一）")
+    @Schema(description = "交易流水号（业务唯一）")
     @TableField("order_no")
     private String orderNo;
 
-    @ApiModelProperty(value = "交易金额（正消费，负充值）")
+    @Schema(description = "交易金额（正消费，负充值）")
     @TableField("amount")
     private BigDecimal amount;
 
-    @ApiModelProperty(value = "交易后余额")
+    @Schema(description = "交易后余额")
     @TableField("balance_after")
     private BigDecimal balanceAfter;
 
-    @ApiModelProperty(value = "商户名称")
+    @Schema(description = "商户名称")
     @TableField("merchant_name")
     private String merchantName;
 
-    @ApiModelProperty(value = "交易时间")
+    @Schema(description = "交易时间")
     @TableField("consume_time")
     private LocalDateTime consumeTime;
 
-    @ApiModelProperty(value = "交易描述")
+    @Schema(description = "交易描述")
     @TableField("`description`")
     private String description;
 

@@ -1,7 +1,6 @@
 package com.alex.api.user.roleInfo.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -10,12 +9,12 @@ import java.util.List;
  * 角色分配权限请求体
  */
 @Data
-@ApiModel(value = "RolePermissionAssignRequest", description = "角色分配权限请求")
+@Schema(name = "RolePermissionAssignRequest", description = "角色分配权限请求")
 public class RolePermissionAssignRequest {
 
-    @ApiModelProperty(value = "角色id")
+    @Schema(description = "角色id")
     private Long roleId;
 
-    @ApiModelProperty(value = "权限id列表")
+    @Schema(description = "权限id列表")
     private List<Long> permissionIds;
 }

@@ -3,8 +3,7 @@ package com.alex.finance.dict.entity;
 import com.alex.common.common.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -19,27 +18,27 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @TableName("dict_info")
-@ApiModel(value = "DictInfo对象", description = "字典表")
+@Schema(name = "DictInfo对象", description = "字典表")
 public class DictInfo extends BaseEntity<DictInfo>{
 
-    @ApiModelProperty(value = "名称")
+    @Schema(description = "名称")
     @TableField("type_code")
     private String typeCode;
 
-    @ApiModelProperty(value = "类别")
+    @Schema(description = "类别")
     @TableField("type_name")
     private String typeName;
 
-    @ApiModelProperty(value = "分类编码")
+    @Schema(description = "分类编码")
     private String belongTo;
 
-    @ApiModelProperty(value = "分类")
+    @Schema(description = "分类")
     private String belongToName;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     private Integer orderBy;
 
-    @ApiModelProperty(value = "是否有效")
+    @Schema(description = "是否有效")
     @TableField("is_valid")
     private String isValid;
 

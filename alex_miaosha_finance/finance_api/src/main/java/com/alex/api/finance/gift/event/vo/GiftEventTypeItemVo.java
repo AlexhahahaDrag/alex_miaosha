@@ -2,41 +2,40 @@ package com.alex.api.finance.gift.event.vo;
 
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
 @Data
 @Accessors(chain = true)
-@ApiModel(value = "GiftEventTypeItemVo", description = "事由类型选项")
+@Schema(name = "GiftEventTypeItemVo", description = "事由类型选项")
 public class GiftEventTypeItemVo {
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty("选项ID")
+    @Schema(description = "选项ID")
     private Long id;
 
-    @ApiModelProperty("展示名称")
+    @Schema(description = "展示名称")
     private String name;
 
-    @ApiModelProperty("编码 (预设使用)")
+    @Schema(description = "编码 (预设使用)")
     private String eventCode;
 
-    @ApiModelProperty("事由分类")
+    @Schema(description = "事由分类")
     private String category;
 
-    @ApiModelProperty("图标/Emoji")
+    @Schema(description = "图标/Emoji")
     private String icon;
 
-    @ApiModelProperty("状态: 0禁用, 1启用")
+    @Schema(description = "状态: 0禁用, 1启用")
     private Integer status;
 
-    @ApiModelProperty("累计使用次数")
+    @Schema(description = "累计使用次数")
     private Integer useCount;
 
-    @ApiModelProperty("默认推荐金额")
+    @Schema(description = "默认推荐金额")
     private java.math.BigDecimal defaultAmount;
 
-    @ApiModelProperty("排序值")
+    @Schema(description = "排序值")
     private Integer sortOrder;
 }

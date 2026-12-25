@@ -4,16 +4,14 @@ import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 import com.alex.common.annotations.AvoidRepeatableCommit;
 import com.alex.common.annotations.LogRestRequest;
-import com.github.xiaoymin.knife4j.annotations.ApiSort;
-import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.alex.common.validator.group.Insert;
 import com.alex.common.validator.group.Update;
 import org.springframework.validation.annotation.Validated;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 
 import com.alex.api.user.orgUserInfo.vo.OrgUserInfoVo;
 import com.alex.base.common.Result;
@@ -29,8 +27,7 @@ import java.util.List;
  * createDate:   2024-01-15 15:12:05
  * version:      1.0.0
  */
-@ApiSort(105)
-@Api(value = "用户公司信息表相关接口", tags = {"用户公司信息表相关接口"})
+@Tag(name = "用户公司信息表相关接口")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("${api.version:/api/v1}/org-user-info")
@@ -39,13 +36,12 @@ public class OrgUserInfoController {
     private final OrgUserInfoService orgUserInfoService;
 
     @LogRestRequest(apiName = "获取用户公司信息表分页")
-    @ApiOperationSupport(order = 10, author = "majf")
-    @ApiOperation(value = "获取用户公司信息表分页", notes = "获取用户公司信息表分页", response = Result.class)
+    @Operation(summary = "获取用户公司信息表分页", description = "获取用户公司信息表分页")
     @PostMapping(value = "/page")
-    @ApiImplicitParams({
-            @ApiImplicitParam(value = "页码", name = "pageNum", dataTypeClass = Integer.class),
-            @ApiImplicitParam(value = "每页大小", name = "pageSize", dataTypeClass = Integer.class),
-            @ApiImplicitParam(value = "查询条件", name = "orgUserInfoVo", dataTypeClass = OrgUserInfoVo.class)}
+    @Parameters({
+            @Parameter(description = "页码", name = "pageNum"),
+            @Parameter(description = "每页大小", name = "pageSize"),
+            @Parameter(description = "查询条件", name = "orgUserInfoVo")}
     )
     public Result<Page<OrgUserInfoVo>> getPage(@RequestParam(value = "pageNum", required = false) Long pageNum,
                                                 @RequestParam(value = "pageSize", required = false) Long pageSize,
@@ -54,8 +50,7 @@ public class OrgUserInfoController {
     }
 
     @LogRestRequest(apiName = "获取用户公司信息表详情")
-    @ApiOperationSupport(order = 20, author = "majf")
-    @ApiOperation(value = "获取用户公司信息表详情", notes = "获取用户公司信息表详情", response = Result.class)
+    @Operation(summary = "获取用户公司信息表详情", description = "获取用户公司信息表详情")
     @GetMapping
     public Result<OrgUserInfoVo> query(@RequestParam(value = "id") Long id) {
         return Result.success(orgUserInfoService.queryOrgUserInfo(id));
@@ -63,40 +58,35 @@ public class OrgUserInfoController {
 
     @LogRestRequest(apiName = "新增用户公司信息表")
     @AvoidRepeatableCommit
-    @ApiOperationSupport(order = 30, author = "majf")
-    @ApiOperation(value = "新增用户公司信息表", notes = "等价 assignSingleOrg：单用户唯一有效机构", response = Result.class)
+    @Operation(summary = "新增用户公司信息表", description = "等价 assignSingleOrg：单用户唯一有效机构")
     @PostMapping
     public Result<Boolean> add(@Validated({Insert.class}) @RequestBody OrgUserInfoVo orgUserInfoVo) {
         return Result.success(orgUserInfoService.addOrgUserInfo(orgUserInfoVo));
     }
 
     @LogRestRequest(apiName = "修改用户公司信息表")
-    @ApiOperationSupport(order = 40, author = "majf")
-    @ApiOperation(value = "修改用户公司信息表", notes = "status=有效时等价 assignSingleOrg，避免多有效机构", response = Result.class)
+    @Operation(summary = "修改用户公司信息表", description = "status=有效时等价 assignSingleOrg，避免多有效机构")
     @PutMapping
     public Result<Boolean> update(@Validated({Update.class}) @RequestBody OrgUserInfoVo orgUserInfoVo) {
         return Result.success(orgUserInfoService.updateOrgUserInfo(orgUserInfoVo));
     }
 
     @LogRestRequest(apiName = "删除用户公司信息表")
-    @ApiOperationSupport(order = 50, author = "majf")
-    @ApiOperation(value = "删除用户公司信息表", notes = "删除用户公司信息表", response = Result.class)
+    @Operation(summary = "删除用户公司信息表", description = "删除用户公司信息表")
     @DeleteMapping
     public Result<Boolean> delete(@RequestParam("ids") String ids) {
         return Result.success(orgUserInfoService.deleteOrgUserInfo(ids));
     }
 
     @LogRestRequest(apiName = "移除用户机构归属")
-    @ApiOperationSupport(order = 60, author = "majf")
-    @ApiOperation(value = "移除用户机构归属", notes = "将用户从指定机构移除（失效并清理权限缓存）", response = Result.class)
+    @Operation(summary = "移除用户机构归属", description = "将用户从指定机构移除（失效并清理权限缓存）")
     @DeleteMapping("/unassign")
     public Result<Boolean> unassign(@RequestParam("userId") Long userId, @RequestParam("orgId") Long orgId) {
         return Result.success(orgUserInfoService.unassignUser(userId, orgId));
     }
 
     @LogRestRequest(apiName = "查询机构待审核入驻申请列表")
-    @ApiOperationSupport(order = 70, author = "alex")
-    @ApiOperation(value = "查询机构待审核入驻申请列表", notes = "查询指定机构下待审核(status=0, summary=APPLY)的成员申请", response = Result.class)
+    @Operation(summary = "查询机构待审核入驻申请列表", description = "查询指定机构下待审核(status=0, summary=APPLY)的成员申请")
     @GetMapping("/pending")
     public Result<List<OrgUserInfoVo>> listPending(@RequestParam("orgId") Long orgId) {
         return Result.success(orgUserInfoService.listPendingApplications(orgId));
@@ -104,8 +94,7 @@ public class OrgUserInfoController {
 
     @LogRestRequest(apiName = "审核机构入驻申请")
     @AvoidRepeatableCommit
-    @ApiOperationSupport(order = 80, author = "alex")
-    @ApiOperation(value = "审核机构入驻申请", notes = "通过或拒绝用户的机构入驻申请", response = Result.class)
+    @Operation(summary = "审核机构入驻申请", description = "通过或拒绝用户的机构入驻申请")
     @PostMapping("/audit")
     public Result<Boolean> audit(@RequestBody OrgUserInfoVo body) {
         Long orgId = body != null && body.getOrgId() != null && !body.getOrgId().isBlank()

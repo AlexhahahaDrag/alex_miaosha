@@ -1,15 +1,13 @@
 package com.alex.gateway.config;
 
 import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.config.GatewayProperties;
 import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.support.NameUtils;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
-import springfox.documentation.swagger.web.SwaggerResource;
-import springfox.documentation.swagger.web.SwaggerResourcesProvider;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,14 +21,19 @@ import java.util.List;
  */
 @Slf4j
 @Component
-@Primary
 @AllArgsConstructor
-public class SwaggerResourceConfig implements SwaggerResourcesProvider {
+public class SwaggerResourceConfig {
 
     private final RouteLocator routeLocator;
     private final GatewayProperties gatewayProperties;
 
-    @Override
+    @Data
+    public static class SwaggerResource {
+        private String name;
+        private String url;
+        private String swaggerVersion;
+    }
+
     public List<SwaggerResource> get() {
         List<SwaggerResource> resources = new ArrayList<>();
         List<String> routes;

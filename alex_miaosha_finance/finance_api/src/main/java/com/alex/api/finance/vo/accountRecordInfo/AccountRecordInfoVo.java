@@ -2,8 +2,7 @@ package com.alex.api.finance.vo.accountRecordInfo;
 
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -20,31 +19,31 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "AccountRecordInfoVo", description = "Vo")
+@Schema(name = "AccountRecordInfoVo", description = "Vo")
 public class AccountRecordInfoVo {
 
-    @ApiModelProperty(value = "id")
+    @Schema(description = "id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long id;
 
-    @ApiModelProperty(value = "名称")
+    @Schema(description = "名称")
     private String name;
 
-    @ApiModelProperty(value = "有效期")
+    @Schema(description = "有效期")
     private LocalDateTime avliDate;
 
-    @ApiModelProperty(value = "金额")
+    @Schema(description = "金额")
     private BigDecimal amount;
 
-    @ApiModelProperty(value = "账号")
+    @Schema(description = "账号")
     private String account;
 
-    @ApiModelProperty(value = "账号名称")
+    @Schema(description = "账号名称")
     private String accountName;
 
-    @ApiModelProperty(value = "是否发送提醒")
+    @Schema(description = "是否发送提醒")
     private Integer isSend;
 
-    @ApiModelProperty(value = "状态")
+    @Schema(description = "状态")
     private Integer status;
 }

@@ -43,5 +43,5 @@ public interface GiftRecordInfoService extends IService<GiftRecordInfo> {
 
     GiftRecordAiParseVo aiParse(GiftRecordAiParseReq req);
 
-    void exportGiftRecordInfo(GiftRecordQuery query, javax.servlet.http.HttpServletResponse response);
+    void exportGiftRecordInfo(GiftRecordQuery query, jakarta.servlet.http.HttpServletResponse response);
 }

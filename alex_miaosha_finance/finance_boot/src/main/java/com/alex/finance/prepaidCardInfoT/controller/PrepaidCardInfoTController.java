@@ -6,16 +6,14 @@ import com.alex.finance.prepaidCardInfoT.service.PrepaidCardInfoTService;
 import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 import com.alex.common.annotations.AvoidRepeatableCommit;
-import com.github.xiaoymin.knife4j.annotations.ApiSort;
-import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.alex.common.validator.group.Insert;
 import com.alex.common.validator.group.Update;
 import org.springframework.validation.annotation.Validated;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiImplicitParam;
-import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
 import com.alex.base.common.Result;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,8 +29,7 @@ import java.util.List;
  * @createDate:   2025-04-30 08:21:48
  * @version:      1.0.0
  */
-@ApiSort(105)
-@Api(value = "消费卡信息表相关接口", tags = {"消费卡信息表相关接口"})
+@Tag(name = "消费卡信息表相关接口")
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("${api.version:/api/v1}/prepaid-card-info-t")
@@ -41,65 +38,52 @@ public class PrepaidCardInfoTController {
     private static final Logger log = LoggerFactory.getLogger(PrepaidCardInfoTController.class);
 
     private final PrepaidCardInfoTService prepaidCardInfoTService;
-
-    @ApiOperationSupport(order = 10, author = "alex")
-    @ApiOperation(value = "获取消费卡信息表分页", notes = "获取消费卡信息表分页", response = Result.class)
+    @Operation(summary = "获取消费卡信息表分页", description = "获取消费卡信息表分页")
     @PostMapping(value = "/page")
-    @ApiImplicitParams({
-            @ApiImplicitParam(value = "页码", name = "pageNum", dataTypeClass = Integer.class),
-            @ApiImplicitParam(value = "每页大小", name = "pageSize", dataTypeClass = Integer.class),
-            @ApiImplicitParam(value = "查询条件", name = "prepaidCardInfoTVo", dataTypeClass = PrepaidCardInfoTVo.class)}
+    @Parameters({
+            @Parameter(description = "页码", name = "pageNum"),
+            @Parameter(description = "每页大小", name = "pageSize"),
+            @Parameter(description = "查询条件", name = "prepaidCardInfoTVo")}
     )
     public Result<Page<PrepaidCardInfoTVo>> getPage(@RequestParam(value = "pageNum", required = false) Long pageNum,
                                              @RequestParam(value = "pageSize", required = false) Long pageSize,
                                              @RequestBody(required = false) PrepaidCardInfoTVo prepaidCardInfoTVo) {
         return Result.success(prepaidCardInfoTService.getPage(pageNum, pageSize, prepaidCardInfoTVo));
     }
-
-    @ApiOperationSupport(order = 15, author = "alex")
-    @ApiOperation(value = "获取消费卡信列表", notes = "获取消费卡信列表", response = Result.class)
+    @Operation(summary = "获取消费卡信列表", description = "获取消费卡信列表")
     @PostMapping(value = "/list")
-    @ApiImplicitParams({
-            @ApiImplicitParam(value = "查询条件", name = "prepaidCardInfoTVo", dataTypeClass = PrepaidCardInfoTVo.class)}
+    @Parameters({
+            @Parameter(description = "查询条件", name = "prepaidCardInfoTVo")}
     )
     public Result<List<PrepaidCardInfoTVo>> getList(@RequestBody(required = false) PrepaidCardInfoTVo prepaidCardInfoTVo) {
         return Result.success(prepaidCardInfoTService.getList(prepaidCardInfoTVo));
     }
-
-    @ApiOperationSupport(order = 20, author = "alex")
-    @ApiOperation(value = "获取消费卡信息表详情", notes = "获取消费卡信息表详情", response = Result.class)
+    @Operation(summary = "获取消费卡信息表详情", description = "获取消费卡信息表详情")
     @GetMapping
     public Result<PrepaidCardInfoTVo> query(@RequestParam(value = "id") Long id) {
         return Result.success(prepaidCardInfoTService.queryPrepaidCardInfoT(id));
     }
 
     @AvoidRepeatableCommit
-    @ApiOperationSupport(order = 30, author = "alex")
-    @ApiOperation(value = "新增消费卡信息表", notes = "新增消费卡信息表", response = Result.class)
+    @Operation(summary = "新增消费卡信息表", description = "新增消费卡信息表")
     @PostMapping
     public Result<PrepaidCardInfoTVo> add(@Validated({Insert.class}) @RequestBody PrepaidCardInfoTVo prepaidCardInfoTVo) {
         return Result.success(prepaidCardInfoTService.addPrepaidCardInfoT(prepaidCardInfoTVo));
     }
-
-    @ApiOperationSupport(order = 40, author = "alex")
-    @ApiOperation(value = "修改消费卡信息表", notes = "修改消费卡信息表", response = Result.class)
+    @Operation(summary = "修改消费卡信息表", description = "修改消费卡信息表")
     @PutMapping
     public Result<Boolean> update(@Validated({Update.class}) @RequestBody PrepaidCardInfoTVo prepaidCardInfoTVo) {
         return Result.success(prepaidCardInfoTService.updatePrepaidCardInfoT(prepaidCardInfoTVo));
     }
-
-    @ApiOperationSupport(order = 50, author = "alex")
-    @ApiOperation(value = "刪除消费卡信息表", notes = "刪除消费卡信息表", response = Result.class)
+    @Operation(summary = "刪除消费卡信息表", description = "刪除消费卡信息表")
     @DeleteMapping
     public Result<Boolean> delete(@RequestParam("ids") String ids) {
         return Result.success(prepaidCardInfoTService.deletePrepaidCardInfoT(ids));
     }
-
-    @ApiOperationSupport(order = 60, author = "alex")
-    @ApiOperation(value = "消费/充值金额", notes = "消费/充值金额", response = Result.class, tags = {"消费卡信息表相关接口"})
+    @Operation(summary = "消费/充值金额", description = "消费/充值金额", tags = {"消费卡信息表相关接口"})
     @PostMapping(value = "consumeAndRecharge")
-    @ApiImplicitParams({
-            @ApiImplicitParam(value = "消费/充值信息", name = "prepaidCardConsumeVo", dataTypeClass = PrepaidCardConsumeVo.class, required = true)
+    @Parameters({
+            @Parameter(description = "消费/充值信息", name = "prepaidCardConsumeVo", required = true)
     })
     public Result<Boolean> consumeAndRecharge(@RequestBody @Validated PrepaidCardConsumeVo prepaidCardConsumeVo) {
         try {
@@ -121,12 +105,10 @@ public class PrepaidCardInfoTController {
             return Result.error("500", "消费/充值操作失败: " + e.getMessage());
         }
     }
-
-    @ApiOperationSupport(order = 70, author = "alex")
-    @ApiOperation(value = "仪表盘总览", notes = "返回总卡数、总余额、本月消费与充值及环比", response = Result.class, tags = {"消费卡信息表相关接口"})
+    @Operation(summary = "仪表盘总览", description = "返回总卡数、总余额、本月消费与充值及环比", tags = {"消费卡信息表相关接口"})
     @GetMapping(value = "/dashboard/overview")
-    @ApiImplicitParams({
-            @ApiImplicitParam(value = "用户ID", name = "userId", dataTypeClass = Long.class, required = false)
+    @Parameters({
+            @Parameter(description = "用户ID", name = "userId", required = false)
     })
     public Result<PrepaidDashboardOverviewVo> dashboard(@RequestParam(value = "userId", required = false) Long userId) {
         try {

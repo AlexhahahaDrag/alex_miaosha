@@ -1,6 +1,6 @@
 package com.alex.api.finance.gift.summary.vo;
 
-import io.swagger.annotations.ApiModel;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "GiftDirectionAggVo", description = "gift per-direction aggregation")
+@Schema(name = "GiftDirectionAggVo", description = "gift per-direction aggregation")
 public class GiftDirectionAggVo {
 
     /** 礼金方向：RECEIVE / GIVE / RETURN */

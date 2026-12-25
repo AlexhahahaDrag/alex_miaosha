@@ -4,8 +4,7 @@ import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -17,73 +16,73 @@ import java.time.LocalDateTime;
 @Setter
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@ApiModel(value = "GiftRecordInfoVo", description = "gift record vo")
+@Schema(name = "GiftRecordInfoVo", description = "gift record vo")
 public class GiftRecordInfoVo extends BaseVo<GiftRecordInfoVo> {
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "org id")
+    @Schema(description = "org id")
     private Long orgId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "user id")
+    @Schema(description = "user id")
     private Long userId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "event id")
+    @Schema(description = "event id")
     private Long eventId;
 
-    @ApiModelProperty(value = "event type code or custom label")
+    @Schema(description = "event type code or custom label")
     private String eventType;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "event type option id")
+    @Schema(description = "event type option id")
     private Long eventOptionId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "giver person id")
+    @Schema(description = "giver person id")
     private Long giverPersonId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "receiver person id")
+    @Schema(description = "receiver person id")
     private Long receiverPersonId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "related source record id")
+    @Schema(description = "related source record id")
     private Long relatedRecordId;
 
-    @ApiModelProperty(value = "gift direction: GIVE/RECEIVE/RETURN")
+    @Schema(description = "gift direction: GIVE/RECEIVE/RETURN")
     private String direction;
 
-    @ApiModelProperty(value = "amount")
+    @Schema(description = "amount")
     private BigDecimal amount;
 
-    @ApiModelProperty(value = "pay time")
+    @Schema(description = "pay time")
     private LocalDateTime payTime;
 
-    @ApiModelProperty(value = "returned flag")
+    @Schema(description = "returned flag")
     private Integer returnedFlag;
 
-    @ApiModelProperty(value = "remark")
+    @Schema(description = "remark")
     private String remark;
 
-    @ApiModelProperty(value = "event name")
+    @Schema(description = "event name")
     private String eventName;
 
-    @ApiModelProperty(value = "giver person name")
+    @Schema(description = "giver person name")
     private String giverPersonName;
 
-    @ApiModelProperty(value = "receiver person name")
+    @Schema(description = "receiver person name")
     private String receiverPersonName;
 
-    @ApiModelProperty(value = "display person name")
+    @Schema(description = "display person name")
     private String personName;
 
-    @ApiModelProperty(value = "relation type")
+    @Schema(description = "relation type")
     private String relationType;
 
-    @ApiModelProperty(value = "payment method")
+    @Schema(description = "payment method")
     private String paymentMethod;
 
-    @ApiModelProperty(value = "handler name")
+    @Schema(description = "handler name")
     private String handlerName;
 }

@@ -1,7 +1,6 @@
 package com.alex.api.finance.shopStockAnalysis.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -17,22 +16,22 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "ShopStockAnalysisVo", description = "商店库存分析Vo")
+@Schema(name = "ShopStockAnalysisVo", description = "商店库存分析Vo")
 public class ShopStockAnalysisVo {
 
-    @ApiModelProperty(value = "机构id")
+    @Schema(description = "机构id")
     private Long orgId;
 
-    @ApiModelProperty(value = "业务日期")
+    @Schema(description = "业务日期")
     private String infoDate;
 
-    @ApiModelProperty(value = "成本总数")
+    @Schema(description = "成本总数")
     private BigDecimal costAmount;
 
-    @ApiModelProperty(value = "销售总数")
+    @Schema(description = "销售总数")
     private BigDecimal saleAmount;
 
-    @ApiModelProperty(value = "总数量")
+    @Schema(description = "总数量")
     private BigDecimal saleNum;
 }
 

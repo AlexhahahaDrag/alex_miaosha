@@ -2,8 +2,7 @@ package com.alex.api.product.vo.pmsBrand;
 
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -17,33 +16,33 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "PmsBrandVo", description = "品牌Vo")
+@Schema(name = "PmsBrandVo", description = "品牌Vo")
 public class PmsBrandVo {
 
-    @ApiModelProperty(value = "品牌id")
+    @Schema(description = "品牌id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long brandId;
 
-    @ApiModelProperty(value = "品牌名")
+    @Schema(description = "品牌名")
     private String name;
 
-    @ApiModelProperty(value = "品牌logo地址")
+    @Schema(description = "品牌logo地址")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long logo;
 
-    @ApiModelProperty(value = "品牌logo地址url")
+    @Schema(description = "品牌logo地址url")
     private String logoUrl;
 
-    @ApiModelProperty(value = "介绍")
+    @Schema(description = "介绍")
     private String descript;
 
-    @ApiModelProperty(value = "显示状态[0-不显示；1-显示]")
+    @Schema(description = "显示状态[0-不显示；1-显示]")
     private Integer showStatus;
 
-    @ApiModelProperty(value = "检索首字母")
+    @Schema(description = "检索首字母")
     private String firstLetter;
 
-    @ApiModelProperty(value = "排序")
+    @Schema(description = "排序")
     private Integer sort;
 
 }

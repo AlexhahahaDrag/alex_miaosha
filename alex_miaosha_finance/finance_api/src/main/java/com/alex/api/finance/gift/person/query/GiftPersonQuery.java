@@ -1,7 +1,6 @@
 package com.alex.api.finance.gift.person.query;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -11,21 +10,21 @@ import java.io.Serializable;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "GiftPersonQuery", description = "gift person query")
+@Schema(name = "GiftPersonQuery", description = "gift person query")
 public class GiftPersonQuery implements Serializable {
 
-    @ApiModelProperty(value = "keyword")
+    @Schema(description = "keyword")
     private String keyword;
 
-    @ApiModelProperty(value = "relation type")
+    @Schema(description = "relation type")
     private String relationType;
 
-    @ApiModelProperty(value = "relation grade")
+    @Schema(description = "relation grade")
     private String relationGrade;
 
-    @ApiModelProperty(value = "relation status: ACTIVE | GENERAL | DISTANT")
+    @Schema(description = "relation status: ACTIVE | GENERAL | DISTANT")
     private String relationStatus;
 
-    @ApiModelProperty(value = "person scope: CONTACT | ORG_MEMBER | ALL")
+    @Schema(description = "person scope: CONTACT | ORG_MEMBER | ALL")
     private String personScope;
 }

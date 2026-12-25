@@ -57,6 +57,6 @@ public interface GiftAnalysisService {
      * @param searchKey    可选搜索关键字（亲友姓名）
      * @param response     HTTP 响应
      */
-    void exportBalanceMatrix(String relationType, String searchKey, javax.servlet.http.HttpServletResponse response);
+    void exportBalanceMatrix(String relationType, String searchKey, jakarta.servlet.http.HttpServletResponse response);
 }
 

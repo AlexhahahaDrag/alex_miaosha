@@ -5,13 +5,12 @@ import com.alex.user.utils.security.SecurityUser;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
-import javax.crypto.spec.SecretKeySpec;
-import java.security.Key;
+import javax.crypto.SecretKey;
 import java.util.Base64;
 import java.util.Date;
 
@@ -35,8 +34,12 @@ public class JwtTokenUtils {
      */
     public Claims parseJwt(String token, String base64Security) {
         try {
-            return Jwts.parser().setSigningKey(Base64.getDecoder().decode(base64Security))
-                    .parseClaimsJws(token).getBody();
+            SecretKey key = Keys.hmacShaKeyFor(Base64.getDecoder().decode(base64Security));
+            return Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
         } catch (Exception e) {
             log.error("解析token异常", e);
             return null;
@@ -57,24 +60,23 @@ public class JwtTokenUtils {
      */
     public String createJwt(String username, Long adminId, String roleName,
             String audience, String issuer, long ttlMillis, String base64Security) {
-        // HS256是一种对称算法，双方之间仅共享一个密钥
-        SignatureAlgorithm signatureAlgorithm = SignatureAlgorithm.HS256;
         // 生成签名密钥
         byte[] base64Binary = Base64.getDecoder().decode(base64Security);
-        Key signKey = new SecretKeySpec(base64Binary, signatureAlgorithm.getJcaName());
+        SecretKey signKey = Keys.hmacShaKeyFor(base64Binary);
         // 添加构成jwt 参数
-        JwtBuilder builder = Jwts.builder().setHeaderParam("type", "JWT")
+        JwtBuilder builder = Jwts.builder()
+                .header().add("type", "JWT").and()
                 .claim(SysConf.ADMIN_ID, adminId)
                 .claim(SysConf.ROLE, roleName)
                 .claim(SysConf.CREATE_TIME, new Date())
-                .setSubject(username)
-                .setIssuer(issuer)
-                .setAudience(audience)
-                .signWith(signatureAlgorithm, signKey);
+                .subject(username)
+                .issuer(issuer)
+                .audience().add(audience).and()
+                .signWith(signKey);
         long nowMillis = System.currentTimeMillis();
         // 添加过期时间
         if (ttlMillis >= 0) {
-            builder.setExpiration(new Date(nowMillis + ttlMillis));
+            builder.expiration(new Date(nowMillis + ttlMillis));
         }
         // 生成 jwt
         return builder.compact();
@@ -154,9 +156,12 @@ public class JwtTokenUtils {
             try {
                 Claims claims = parseJwt(token, base64Security);
                 if (claims != null) {
+                    String audience = claims.getAudience() != null
+                            ? claims.getAudience().stream().findFirst().orElse(null)
+                            : null;
                     refreshedToken = createJwt(claims.getSubject(), claims.get(SysConf.ADMIN_ID, Long.class),
                             claims.get(SysConf.ROLE, String.class),
-                            claims.getAudience(), claims.getIssuer(), ttlMillis, base64Security);
+                            audience, claims.getIssuer(), ttlMillis, base64Security);
                 }
             } catch (Exception e) {
                 log.error("刷新token报错", e);

@@ -3,8 +3,7 @@ package com.alex.user.orgInfo.entity;
 import com.alex.common.common.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -19,30 +18,30 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @TableName("t_org_info")
-@ApiModel(value = "OrgInfo对象", description = "机构表")
+@Schema(name = "OrgInfo对象", description = "机构表")
 public class OrgInfo extends BaseEntity<OrgInfo>{
 
-    @ApiModelProperty(value = "机构编码")
+    @Schema(description = "机构编码")
     @TableField("org_code")
     private String orgCode;
 
-    @ApiModelProperty(value = "机构名称")
+    @Schema(description = "机构名称")
     @TableField("org_name")
     private String orgName;
 
-    @ApiModelProperty(value = "机构简称")
+    @Schema(description = "机构简称")
     @TableField("org_short_name")
     private String orgShortName;
 
-    @ApiModelProperty(value = "父级机构id")
+    @Schema(description = "父级机构id")
     @TableField("parent_id")
     private Long parentId;
 
-    @ApiModelProperty(value = "简介最多50字")
+    @Schema(description = "简介最多50字")
     @TableField("summary")
     private String summary;
 
-    @ApiModelProperty(value = "状态字典(is_valid) 1：有效 0:失效")
+    @Schema(description = "状态字典(is_valid) 1：有效 0:失效")
     @TableField("`status`")
     private String status;
 

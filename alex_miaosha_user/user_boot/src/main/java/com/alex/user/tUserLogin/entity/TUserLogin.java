@@ -3,8 +3,7 @@ package com.alex.user.tUserLogin.entity;
 import com.alex.common.common.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import lombok.experimental.Accessors;
 
@@ -23,46 +22,46 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@ApiModel(value = "TUserLogin 对象", description = "用户登录表")
+@Schema(name = "TUserLogin 对象", description = "用户登录表")
 public class TUserLogin extends BaseEntity<TUserLogin>{
 
-    @ApiModelProperty(value = "用户 id")
+    @Schema(description = "用户 id")
     @TableField("user_id")
     private Long userId;
 
-    @ApiModelProperty(value = "用户名")
+    @Schema(description = "用户名")
     @TableField(exist = false)
     private String username;
 
-    @ApiModelProperty(value = "昵称")
+    @Schema(description = "昵称")
     @TableField(exist = false)
     private String nickName;
 
-    @ApiModelProperty(value = "最后登录时间")
+    @Schema(description = "最后登录时间")
     @TableField("last_login_time")
     private LocalDateTime lastLoginTime;
 
-    @ApiModelProperty(value = "token在redis中对应的tokenId")
+    @Schema(description = "token在redis中对应的tokenId")
     @TableField("token_id")
     private String tokenId;
 
-    @ApiModelProperty(value = "token信息")
+    @Schema(description = "token信息")
     @TableField("token")
     private String token;
 
-    @ApiModelProperty(value = "系统")
+    @Schema(description = "系统")
     @TableField("os")
     private String os;
 
-    @ApiModelProperty(value = "登录浏览器")
+    @Schema(description = "登录浏览器")
     @TableField("broswer")
     private String broswer;
 
-    @ApiModelProperty(value = "登录IP")
+    @Schema(description = "登录IP")
     @TableField("login_ip")
     private String loginIp;
 
-    @ApiModelProperty(value = "登录地址")
+    @Schema(description = "登录地址")
     @TableField("login_location")
     private String loginLocation;
 }

@@ -4,8 +4,7 @@ import com.alex.common.common.BaseVo;
 import com.alex.common.config.Long2StringSerializer;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -17,43 +16,43 @@ import java.time.LocalDateTime;
 @Setter
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@ApiModel(value = "GiftEventInfoVo", description = "gift event vo")
+@Schema(name = "GiftEventInfoVo", description = "gift event vo")
 public class GiftEventInfoVo extends BaseVo<GiftEventInfoVo> {
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "org id")
+    @Schema(description = "org id")
     private Long orgId;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "user id")
+    @Schema(description = "user id")
     private Long userId;
 
-    @ApiModelProperty(value = "event name")
+    @Schema(description = "event name")
     private String eventName;
 
-    @ApiModelProperty(value = "event type")
+    @Schema(description = "event type")
     private String eventType;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "event type option id")
+    @Schema(description = "event type option id")
     private Long eventTypeOptionId;
 
-    @ApiModelProperty(value = "event time")
+    @Schema(description = "event time")
     private LocalDateTime eventTime;
 
     @JsonSerialize(using = Long2StringSerializer.class)
-    @ApiModelProperty(value = "host person id")
+    @Schema(description = "host person id")
     private Long hostPersonId;
 
-    @ApiModelProperty(value = "host person name")
+    @Schema(description = "host person name")
     private String hostPersonName;
 
-    @ApiModelProperty(value = "participant count")
+    @Schema(description = "participant count")
     private Long participantCount;
 
-    @ApiModelProperty(value = "total amount")
+    @Schema(description = "total amount")
     private BigDecimal totalAmount;
 
-    @ApiModelProperty(value = "remark")
+    @Schema(description = "remark")
     private String remark;
 }

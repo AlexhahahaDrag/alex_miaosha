@@ -46,7 +46,7 @@ public interface FileInfoService extends IService<FileInfo> {
 
     InputStream fileDownload(Long id);
 
-    void fileDownload(Long id, javax.servlet.http.HttpServletResponse response);
+    void fileDownload(Long id, jakarta.servlet.http.HttpServletResponse response);
 
     /**
      * 根据文件id列表获取文件信息

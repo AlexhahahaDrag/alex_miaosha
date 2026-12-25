@@ -3,8 +3,7 @@ package com.alex.finance.shopFinance.entity;
 import com.alex.common.common.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -22,46 +21,46 @@ import java.time.LocalDateTime;
 @Setter
 @Accessors(chain = true)
 @TableName("t_shop_finance")
-@ApiModel(value = "ShopFinance对象", description = "商店财务表")
+@Schema(name = "ShopFinance对象", description = "商店财务表")
 public class ShopFinance extends BaseEntity<ShopFinance>{
 
-    @ApiModelProperty(value = "商品名称")
+    @Schema(description = "商品名称")
     @TableField("shop_name")
     private String shopName;
 
-    @ApiModelProperty(value = "商品编码")
+    @Schema(description = "商品编码")
     @TableField("shop_code")
     private String shopCode;
 
-    @ApiModelProperty(value = "售价")
+    @Schema(description = "售价")
     @TableField("sale_amount")
     private BigDecimal saleAmount;
 
-    @ApiModelProperty(value = "是否有效")
+    @Schema(description = "是否有效")
     @TableField("is_valid")
     private String isValid;
 
-    @ApiModelProperty(value = "销售日期")
+    @Schema(description = "销售日期")
     @TableField("sale_date")
     private LocalDateTime saleDate;
 
-    @ApiModelProperty(value = "收支类型")
+    @Schema(description = "收支类型")
     @TableField("income_and_expenses")
     private String incomeAndExpenses;
 
-    @ApiModelProperty(value = "支付方式")
+    @Schema(description = "支付方式")
     @TableField("pay_way")
     private String payWay;
 
-    @ApiModelProperty(value = "个数")
+    @Schema(description = "个数")
     @TableField("sale_num")
     private BigDecimal saleNum;
 
-    @ApiModelProperty(value = "销售订单id")
+    @Schema(description = "销售订单id")
     @TableField("shop_order_id")
     private Long shopOrderId;
 
-    @ApiModelProperty(value = "商品库存id")
+    @Schema(description = "商品库存id")
     @TableField("shop_stock_id")
     private Long shopStockId;
 }

@@ -6,7 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.web.reactive.error.ErrorWebExceptionHandler;
+import org.springframework.boot.webflux.error.ErrorWebExceptionHandler;
 import org.springframework.cloud.gateway.support.NotFoundException;
 import org.springframework.cloud.gateway.support.TimeoutException;
 import org.springframework.core.Ordered;
@@ -60,7 +60,7 @@ public class GatewayJsonErrorWebExceptionHandler implements ErrorWebExceptionHan
         String code = "500";
         String message = "网关内部处理异常，请稍后重试！";
 
-        if (ex instanceof NotFoundException || (ex instanceof ResponseStatusException rse && rse.getStatus() == HttpStatus.NOT_FOUND)) {
+        if (ex instanceof NotFoundException || (ex instanceof ResponseStatusException rse && rse.getStatusCode().value() == HttpStatus.NOT_FOUND.value())) {
             status = HttpStatus.NOT_FOUND;
             code = "404";
             message = "网关未找到对应服务路由或资源不存在！";
@@ -73,8 +73,9 @@ public class GatewayJsonErrorWebExceptionHandler implements ErrorWebExceptionHan
             code = "504";
             message = "下游微服务响应超时，请稍后重试！";
         } else if (ex instanceof ResponseStatusException rse) {
-            status = rse.getStatus();
-            code = String.valueOf(status.value());
+            HttpStatus resolved = HttpStatus.resolve(rse.getStatusCode().value());
+            status = resolved != null ? resolved : HttpStatus.INTERNAL_SERVER_ERROR;
+            code = String.valueOf(rse.getStatusCode().value());
             message = rse.getReason() != null ? rse.getReason() : status.getReasonPhrase();
         }
 

@@ -1,8 +1,7 @@
 package com.alex.api.finance.gift.event.query;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -14,21 +13,21 @@ import java.time.LocalDateTime;
 @Setter
 @Accessors(chain = true)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@ApiModel(value = "GiftEventQuery", description = "gift event query")
+@Schema(name = "GiftEventQuery", description = "gift event query")
 public class GiftEventQuery implements Serializable {
 
-    @ApiModelProperty(value = "keyword")
+    @Schema(description = "keyword")
     private String keyword;
 
-    @ApiModelProperty(value = "event type")
+    @Schema(description = "event type")
     private String eventType;
 
-    @ApiModelProperty(value = "event status")
+    @Schema(description = "event status")
     private String eventStatus;
 
-    @ApiModelProperty(value = "event time start")
+    @Schema(description = "event time start")
     private LocalDateTime eventTimeStart;
 
-    @ApiModelProperty(value = "event time end")
+    @Schema(description = "event time end")
     private LocalDateTime eventTimeEnd;
 }

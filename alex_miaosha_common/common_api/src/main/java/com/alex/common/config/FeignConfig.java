@@ -16,7 +16,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.RequestContextListener;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -126,7 +126,7 @@ public class FeignConfig implements RequestInterceptor {
     }
 
     @Bean
-    @ConditionalOnClass(name = "javax.servlet.ServletRequestListener")
+    @ConditionalOnClass(name = "jakarta.servlet.ServletRequestListener")
     @ConditionalOnMissingBean
     public RequestContextListener requestContextListener() {
         return new RequestContextListener();

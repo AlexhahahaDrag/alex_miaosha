@@ -1,7 +1,6 @@
 package com.alex.api.finance.vo.accountRecordInfo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -15,15 +14,15 @@ import lombok.experimental.Accessors;
 @Getter
 @Setter
 @Accessors(chain = true)
-@ApiModel(value = "AccountCountInfoVo", description = "过期单据账号统计对象")
+@Schema(name = "AccountCountInfoVo", description = "过期单据账号统计对象")
 public class AccountCountInfoVo {
 
-    @ApiModelProperty(value = "账号")
+    @Schema(description = "账号")
     private String account;
 
-    @ApiModelProperty(value = "账号名称")
+    @Schema(description = "账号名称")
     private String accountName;
 
-    @ApiModelProperty(value = "数量")
+    @Schema(description = "数量")
     private Long num;
 }

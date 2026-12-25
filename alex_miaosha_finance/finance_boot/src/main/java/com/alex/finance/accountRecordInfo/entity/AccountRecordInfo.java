@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -23,30 +22,30 @@ import java.time.LocalDateTime;
 @Setter
 @Accessors(chain = true)
 @TableName("account_record_info")
-@ApiModel(value = "AccountRecordInfo对象", description = "")
+@Schema(name = "AccountRecordInfo对象", description = "")
 public class AccountRecordInfo {
 
-    @ApiModelProperty(value = "id")
+    @Schema(description = "id")
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
-    @ApiModelProperty(value = "名称")
+    @Schema(description = "名称")
     @TableField("`name`")
     private String name;
 
-    @ApiModelProperty(value = "有效期")
+    @Schema(description = "有效期")
     @TableField("avli_date")
     private LocalDateTime avliDate;
 
-    @ApiModelProperty(value = "金额")
+    @Schema(description = "金额")
     @TableField("amount")
     private BigDecimal amount;
 
-    @ApiModelProperty(value = "账号")
+    @Schema(description = "账号")
     @TableField("`account`")
     private String account;
 
-    @ApiModelProperty(value = "是否发送提醒")
+    @Schema(description = "是否发送提醒")
     @TableField("is_send")
     private Integer isSend;
 }

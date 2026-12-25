@@ -8,15 +8,14 @@ import com.alex.common.config.Long2StringSerializer;
 import com.alex.common.validator.group.Insert;
 import com.alex.common.validator.group.Update;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
@@ -30,134 +29,134 @@ import java.util.List;
  */
 @Getter
 @Setter
-@ApiModel(value = "TUserVo", description = "管理员表Vo")
+@Schema(name = "TUserVo", description = "管理员表Vo")
 @AllArgsConstructor
 @NoArgsConstructor
 public class TUserVo extends BaseVo<TUserVo>{
 
-    @ApiModelProperty(value = "用户名")
+    @Schema(description = "用户名")
     @NotBlank(groups = {Insert.class, Update.class}, message = "用户名不能为空！")
     private String username;
 
-    @ApiModelProperty(value = "用户综合查询关键字")
+    @Schema(description = "用户综合查询关键字")
     private String keyword;
 
-    @ApiModelProperty(value = "密码")
+    @Schema(description = "密码")
     private String password;
 
-    @ApiModelProperty(value = "性别(1:男2:女)")
+    @Schema(description = "性别(1:男2:女)")
     private String gender;
 
-    @ApiModelProperty(value = "个人头像id")
+    @Schema(description = "个人头像id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long avatar;
 
-    @ApiModelProperty(value = "个人头像url")
+    @Schema(description = "个人头像url")
     private String avatarUrl;
 
-    @ApiModelProperty(value = "个人头像缩略图url")
+    @Schema(description = "个人头像缩略图url")
     private String avatarThumbnailUrl;
 
-    @ApiModelProperty(value = "邮箱")
+    @Schema(description = "邮箱")
 //    @Email(message = "邮箱不合法！", groups = {Insert.class, Update.class})
     private String email;
 
-    @ApiModelProperty(value = "出生年月日")
+    @Schema(description = "出生年月日")
     private LocalDateTime birthday;
 
-    @ApiModelProperty(value = "手机")
+    @Schema(description = "手机")
     @Pattern(regexp = "^$|^1[0-9]{10}$", message = "手机号不合法!", groups = {Insert.class, Update.class})
     private String mobile;
 
-    @ApiModelProperty(value = "邮箱验证码")
+    @Schema(description = "邮箱验证码")
     private String validCode;
 
-    @ApiModelProperty(value = "自我简介最多150字")
+    @Schema(description = "自我简介最多150字")
     private String summary;
 
-    @ApiModelProperty(value = "状态")
+    @Schema(description = "状态")
     private String status;
 
-    @ApiModelProperty(value = "昵称")
+    @Schema(description = "昵称")
     private String nickName;
 
-    @ApiModelProperty(value = "QQ号")
+    @Schema(description = "QQ号")
     private String qqNumber;
 
-    @ApiModelProperty(value = "微信号")
+    @Schema(description = "微信号")
     private String weChat;
 
-    @ApiModelProperty(value = "职业")
+    @Schema(description = "职业")
     private String occupation;
 
-    @ApiModelProperty(value = "github地址")
+    @Schema(description = "github地址")
     private String github;
 
-    @ApiModelProperty(value = "gitee地址")
+    @Schema(description = "gitee地址")
     private String gitee;
 
-    @ApiModelProperty(value = "拥有的角色uid")
+    @Schema(description = "拥有的角色uid")
     private String roleId;
 
-    @ApiModelProperty(value = "所属机构id")
+    @Schema(description = "所属机构id")
     @JsonSerialize(using = Long2StringSerializer.class)
     private Long orgId;
 
-    @ApiModelProperty(value = "兼职/附属机构id列表")
+    @Schema(description = "兼职/附属机构id列表")
     @JsonSerialize(contentUsing = Long2StringSerializer.class)
     private List<Long> auxiliaryOrgIds;
 
-    @ApiModelProperty(value = "兼职/附属机构列表明细")
+    @Schema(description = "兼职/附属机构列表明细")
     private List<OrgInfoVo> auxiliaryOrgList;
 
-    @ApiModelProperty(value = "兼职/附属机构名称拼接")
+    @Schema(description = "兼职/附属机构名称拼接")
     private String auxiliaryOrgNames;
 
-    @ApiModelProperty(value = "角色id列表")
+    @Schema(description = "角色id列表")
     @JsonSerialize(contentUsing = Long2StringSerializer.class)
     private List<Long> roleIds;
 
-    @ApiModelProperty(value = "履历")
+    @Schema(description = "履历")
     private String personResume;
 
-    @ApiModelProperty(value = "机构信息 (已迁移至 permissionContext.orgInfo，不再序列化)")
+    @Schema(description = "机构信息 (已迁移至 permissionContext.orgInfo，不再序列化)")
     @JsonIgnore
     @JSONField(serialize = false)
     private OrgInfoVo orgInfoVo;
 
-    @ApiModelProperty(value = "菜单信息 (已迁移至 permissionContext.menuList，不再序列化)")
+    @Schema(description = "菜单信息 (已迁移至 permissionContext.menuList，不再序列化)")
     @JsonIgnore
     @JSONField(serialize = false)
     private List<MenuInfoVo> menuInfoVoList;
 
-    @ApiModelProperty(value = "权限上下文")
+    @Schema(description = "权限上下文")
     private UserPermissionContextVo permissionContext;
 
-    @ApiModelProperty(value = "角色信息列表 (已迁移至 permissionContext.roleList，不再序列化)")
+    @Schema(description = "角色信息列表 (已迁移至 permissionContext.roleList，不再序列化)")
     @JsonIgnore
     @JSONField(serialize = false)
     private List<RoleInfoVo> roleInfoVoList;
 
-    @ApiModelProperty(value = "权限编码列表 (已迁移至 permissionContext.permissionCodes，不再序列化)")
+    @Schema(description = "权限编码列表 (已迁移至 permissionContext.permissionCodes，不再序列化)")
     @JsonIgnore
     @JSONField(serialize = false)
     private List<String> permissionCodes;
 
-    @ApiModelProperty(value = "按钮权限编码列表 (已迁移至 permissionContext.buttonPermissionCodes，不再序列化)")
+    @Schema(description = "按钮权限编码列表 (已迁移至 permissionContext.buttonPermissionCodes，不再序列化)")
     @JsonIgnore
     @JSONField(serialize = false)
     private List<String> buttonPermissionCodes;
 
-    @ApiModelProperty(value = "所属机构名称")
+    @Schema(description = "所属机构名称")
     private String orgName;
 
-    @ApiModelProperty(value = "所属机构编码")
+    @Schema(description = "所属机构编码")
     private String orgCode;
 
-    @ApiModelProperty(value = "角色名称")
+    @Schema(description = "角色名称")
     private String roleName;
 
-    @ApiModelProperty(value = "角色编码")
+    @Schema(description = "角色编码")
     private String roleCode;
 
     @JsonIgnore

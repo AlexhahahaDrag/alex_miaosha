@@ -1,13 +1,12 @@
 package com.alex.api.finance.vo.finance;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import lombok.experimental.Accessors;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotBlank;
 import java.io.Serializable;
 
 /**
@@ -22,20 +21,20 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @Accessors(chain = true)
-@ApiModel(value = "FinanceBudgetAiParseReq", description = "AI 自然语言预算指令解析请求")
+@Schema(name = "FinanceBudgetAiParseReq", description = "AI 自然语言预算指令解析请求")
 public class FinanceBudgetAiParseReq implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @NotBlank(message = "自然语言指令内容不能为空")
-    @ApiModelProperty(value = "自然语言指令(如: 帮我设3000预算，只管餐饮和交通)", required = true)
+    @Schema(description = "自然语言指令(如: 帮我设3000预算，只管餐饮和交通)", required = true)
     @JsonAlias({"command"})
     private String text;
 
-    @ApiModelProperty(value = "自然语言指令(兼容前端 command 字段)")
+    @Schema(description = "自然语言指令(兼容前端 command 字段)")
     private String command;
 
-    @ApiModelProperty(value = "预算月份(YYYY-MM，如 2026-10，为空默认当月)")
+    @Schema(description = "预算月份(YYYY-MM，如 2026-10，为空默认当月)")
     private String budgetMonth;
 
     public String getText() {

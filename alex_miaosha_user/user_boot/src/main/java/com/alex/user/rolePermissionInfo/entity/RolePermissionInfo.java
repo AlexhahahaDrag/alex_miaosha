@@ -3,8 +3,7 @@ package com.alex.user.rolePermissionInfo.entity;
 import com.alex.common.common.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -19,22 +18,22 @@ import lombok.experimental.Accessors;
 @Setter
 @Accessors(chain = true)
 @TableName("t_role_permission_info")
-@ApiModel(value = "RolePermissionInfo 对象", description = "角色权限信息表")
+@Schema(name = "RolePermissionInfo 对象", description = "角色权限信息表")
 public class RolePermissionInfo extends BaseEntity<RolePermissionInfo>{
 
-    @ApiModelProperty(value = "角色 id")
+    @Schema(description = "角色 id")
     @TableField("role_id")
     private String roleId;
 
-    @ApiModelProperty(value = "权限id")
+    @Schema(description = "权限id")
     @TableField("permission_id")
     private String permissionId;
 
-    @ApiModelProperty(value = "描述")
+    @Schema(description = "描述")
     @TableField("summary")
     private String summary;
 
-    @ApiModelProperty(value = "状态字典(is_valid) 1：有效 0:失效")
+    @Schema(description = "状态字典(is_valid) 1：有效 0:失效")
     @TableField("`status`")
     private String status;
 
