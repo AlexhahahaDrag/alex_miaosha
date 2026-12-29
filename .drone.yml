@@ -252,6 +252,11 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
       FEISHU_SIGN:
         from_secret: ssh_feishu_sign    # 可选：机器人开启「签名校验」时填密钥，未开启可不配置该 secret
     commands:
+      - |
+        if [ -z "$$FEISHU_WEBHOOK" ] || [ "$$FEISHU_WEBHOOK" = "disabled" ]; then
+          echo "FEISHU_WEBHOOK not configured, skip notification"
+          exit 0
+        fi
       - apk add --no-cache curl openssl jq >/dev/null 2>&1
       - |
         TIMESTAMP=$$(date +%s)
