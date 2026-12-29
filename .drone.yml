@@ -67,7 +67,7 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
         - date -Is
         - docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
         - docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}'
-        - docker events --since 30m --filter event=oom --filter event=restart || true
+        - timeout 5 docker events --since 30m --until 0s --filter event=oom --filter event=restart || true
 
   - name: ssh-finance
     pull: if-not-exists
