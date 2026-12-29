@@ -55,7 +55,7 @@ INSERT INTO `t_menu_info` VALUES
   (5,'finance','/finance','财务管理','Layout','/finance/shopFinance','financeManager','0',NULL,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,50,'0','finance'),
   (6,'financeManager','/selfFinance/financeManager','账单流水','/src/views/finance/financeManager/index.vue',NULL,'finance','0',6789,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,10,'1','selfFinance:financeManager'),
   (7,'financeAnalysis','/selfFinance/financeAnalysis','收支分析','/src/views/finance/financeAnalysis/index.vue',NULL,'financeAnalysis','0',6789,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,40,'1','selfFinance:financeAnalysis'),
-  (8,'accountRecordInfo','/selfFinance/accountRecordInfo','账户流水信息','/src/views/selfFinance/accountRecordInfo/index.vue',NULL,'accountRecordInfo','0',NULL,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,40,'1','selfFinance:accountRecordInfo'),
+  (8,'accountRecordInfo','/selfFinance/accountRecordInfo','账户流水信息','/src/views/selfFinance/accountRecordInfo/index.vue',NULL,'accountRecordInfo','0',6789,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,40,'1','selfFinance:accountRecordInfo'),
   (9,'dict','/dict/dictInfo','字典信息','/src/views/dict/index.vue',NULL,'dict','0',2000000000000000001,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,10,'1','dict:dictInfo'),
   (10,'userManager','/user/userManager','用户管理','/src/views/user/userManager/index.vue',NULL,'user','0',3,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,20,'1','user:userManager'),
   (11,'orgManager','/user/orgManager','机构管理','/src/views/user/orgInfo/index.vue',NULL,'org','0',3,NULL,'1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,10,'1','user:orgManager'),
