@@ -1,0 +1,24 @@
+spring:
+  boot:
+    admin:
+      client:
+        instance:
+          service-url: http://monitor:${server.port}
+          name: ${spring.application.name}
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    prometheus:
+      enabled: true
+    health:
+      show-details: ALWAYS
+  metrics:
+    export:
+      prometheus:
+        enabled: true

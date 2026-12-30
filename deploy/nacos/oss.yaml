@@ -1,0 +1,12 @@
+oss:
+  active: garage
+
+garage:
+  url: garage
+  port: 3900
+  accessKey: ${GARAGE_S3_ACCESS_KEY}
+  secretKey: ${GARAGE_S3_SECRET_KEY}
+  bucketName: common-bucket
+  region: garage
+  secure: false
+  publicUrl: ${OSS_PUBLIC_URL}

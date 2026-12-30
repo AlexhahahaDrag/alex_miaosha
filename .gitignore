@@ -66,3 +66,7 @@ skills-lock.json
 
 # local maven wrapper config (contains machine-specific absolute paths)
 .mvn/
+
+deploy/.env
+deploy/nacos/.rendered/
+deploy/conf/.rendered/

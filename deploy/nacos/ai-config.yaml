@@ -1,0 +1,12 @@
+ai:
+  engine: deepseek
+  fallback:
+    enabled: true
+  stream:
+    read-timeout-ms: 120000
+  deepseek:
+    api-key: ${AI_DEEPSEEK_API_KEY}
+    base-url: https://api.deepseek.com
+    model: deepseek-chat
+  sensenova:
+    api-key: ${AI_SENSENOVA_API_KEY}

@@ -1,0 +1,13 @@
+port 6679
+bind 0.0.0.0
+protected-mode yes
+requirepass ${REDIS_PASSWORD}
+daemonize no
+databases 16
+appendonly yes
+save 900 1
+save 300 10
+save 60 10000
+maxmemory 512mb
+maxmemory-policy volatile-lru
+cluster-enabled no
