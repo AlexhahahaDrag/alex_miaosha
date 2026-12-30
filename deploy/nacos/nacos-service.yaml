@@ -1,0 +1,9 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${nacos.url}
+        group: ${nacos.group}
+        namespace: ${nacos.namaspace}
+        username: ${nacos.username}
+        password: ${nacos.password}

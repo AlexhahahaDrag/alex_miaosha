@@ -60,7 +60,9 @@ public class WebSecurityConfig {
                 apiVersion + "/user/getUserInfo",
                 apiVersion + "/user/authToken",
                 apiVersion + "/user/third",
-                apiVersion + "/file-info/getFileInfo"
+                apiVersion + "/file-info/getFileInfo",
+                // 内部服务间无登录态调用，由 InternalSysMessageController 校验 X-Internal-Token
+                apiVersion + "/internal/sys-message-info/**"
         };
         // 合并固定白名单与带版本前缀的路径
         String[] whiteList = java.util.stream.Stream

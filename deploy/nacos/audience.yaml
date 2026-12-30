@@ -1,0 +1,11 @@
+audience:
+  clientId: ${JWT_CLIENT_ID}
+  base64Secret: ${JWT_BASE64_SECRET}
+  name: alex_miaosha
+  expiresSecond: 259200
+  refreshSecond: 86400
+  isRememberMeExpiresSecond: 1296000
+  defaultPassword: ${DEFAULT_USER_PASSWORD}
+  tokenHead: bearer_
+  tokenHeader: Authorization
+  whiteList: /am-user${api.version:/api/v1}/user/login,/swagger-resources/**,/doc.html,/**/v3/api-docs/**,/am-user${api.version:/api/v1}/menu-info/list,/am-user${api.version:/api/v1}/menu-info

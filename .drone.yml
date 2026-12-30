@@ -17,33 +17,37 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
       - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/gateway
       - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/user
       - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/oss
+      - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/ai
       - mkdir -p /usr/local/soft/alex_miaosha/drone/alex_miaosha/product
       # 将打包后的jar包，拷贝到挂载目录
       - cp /drone/src/alex_miaosha_finance/finance_boot/target/finance_boot-1.0-SNAPSHOT.jar  /usr/local/soft/alex_miaosha/drone/alex_miaosha/finance/
       - cp /drone/src/alex_miaosha_gateway/target/alex_miaosha_gateway-1.0-SNAPSHOT.jar  /usr/local/soft/alex_miaosha/drone/alex_miaosha/gateway/
       - cp /drone/src/alex_miaosha_user/user_boot/target/user_boot-1.0-SNAPSHOT.jar  /usr/local/soft/alex_miaosha/drone/alex_miaosha/user/
       - cp /drone/src/alex_miaosha_oss/oss_boot/target/oss_boot-1.0-SNAPSHOT.jar  /usr/local/soft/alex_miaosha/drone/alex_miaosha/oss/
+      - cp /drone/src/alex_miaosha_ai/ai_boot/target/ai_boot-1.0-SNAPSHOT.jar  /usr/local/soft/alex_miaosha/drone/alex_miaosha/ai/
       - cp /drone/src/alex_miaosha_product/product_boot/target/product_boot-1.0-SNAPSHOT.jar  /usr/local/soft/alex_miaosha/drone/alex_miaosha/product/
       # 将Dockerfile拷贝到挂载目录
       - cp /drone/src/alex_miaosha_finance/finance_boot/Dockerfile /usr/local/soft/alex_miaosha/drone/alex_miaosha/finance/
       - cp /drone/src/alex_miaosha_gateway/Dockerfile /usr/local/soft/alex_miaosha/drone/alex_miaosha/gateway/
       - cp /drone/src/alex_miaosha_user/user_boot/Dockerfile /usr/local/soft/alex_miaosha/drone/alex_miaosha/user/
       - cp /drone/src/alex_miaosha_oss/oss_boot/Dockerfile /usr/local/soft/alex_miaosha/drone/alex_miaosha/oss/
+      - cp /drone/src/alex_miaosha_ai/ai_boot/Dockerfile /usr/local/soft/alex_miaosha/drone/alex_miaosha/ai/
       - cp /drone/src/alex_miaosha_product/product_boot/Dockerfile /usr/local/soft/alex_miaosha/drone/alex_miaosha/product/
       # ---- 增量部署检测：比对本次 push 前后 SHA 的变更文件，生成分服务部署标记 ----
       # 公共变更（根 pom/common 模块/构建配置）或 diff 不可用（首次构建、force push）时全量部署，失败兜底
       - |
         FLAG_DIR=/usr/local/soft/alex_miaosha/drone/alex_miaosha
-        rm -f $FLAG_DIR/.deploy-finance $FLAG_DIR/.deploy-user $FLAG_DIR/.deploy-oss $FLAG_DIR/.deploy-gateway
+        rm -f $FLAG_DIR/.deploy-finance $FLAG_DIR/.deploy-user $FLAG_DIR/.deploy-oss $FLAG_DIR/.deploy-gateway $FLAG_DIR/.deploy-ai
         CHANGED=$(git diff --name-only ${DRONE_COMMIT_BEFORE} ${DRONE_COMMIT_SHA} 2>/dev/null)
         if [ -z "$CHANGED" ] || echo "$CHANGED" | grep -qE '^(pom\.xml|settings(-ci)?\.xml|\.drone\.yml|alex_miaosha_common/)'; then
           echo "shared/common changes or diff unavailable, deploy ALL services"
-          touch $FLAG_DIR/.deploy-finance $FLAG_DIR/.deploy-user $FLAG_DIR/.deploy-oss $FLAG_DIR/.deploy-gateway
+          touch $FLAG_DIR/.deploy-finance $FLAG_DIR/.deploy-user $FLAG_DIR/.deploy-oss $FLAG_DIR/.deploy-gateway $FLAG_DIR/.deploy-ai
         else
           echo "$CHANGED" | grep -q '^alex_miaosha_finance/' && touch $FLAG_DIR/.deploy-finance
           echo "$CHANGED" | grep -q '^alex_miaosha_user/' && touch $FLAG_DIR/.deploy-user
           echo "$CHANGED" | grep -q '^alex_miaosha_oss/' && touch $FLAG_DIR/.deploy-oss
           echo "$CHANGED" | grep -q '^alex_miaosha_gateway/' && touch $FLAG_DIR/.deploy-gateway
+          echo "$CHANGED" | grep -q '^alex_miaosha_ai/' && touch $FLAG_DIR/.deploy-ai
         fi
         echo "--- changed files ---"
         echo "$CHANGED" | head -50
@@ -67,7 +71,7 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
         - date -Is
         - docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
         - docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.MemPerc}}\t{{.NetIO}}\t{{.BlockIO}}\t{{.PIDs}}'
-        - docker events --since 30m --filter event=oom --filter event=restart || true
+        - timeout 5 docker events --since 30m --until 0s --filter event=oom --filter event=restart || true
 
   - name: ssh-finance
     pull: if-not-exists
@@ -221,6 +225,40 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
         - if [ ! -f /usr/local/soft/alex_miaosha/drone/alex_miaosha/.deploy-gateway ]; then echo "skip gateway health (deploy skipped)"; exit 0; fi
         - n=0; while [ $n -lt 30 ]; do curl -sf http://127.0.0.1:30001/actuator/health | grep -q '"UP"' && echo gateway UP && exit 0; n=$((n+1)); sleep 5; done; echo gateway health-check TIMEOUT; exit 1
 
+  - name: ssh-ai
+    pull: if-not-exists
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_ip
+      port: 22
+      username:
+        from_secret: ssh_root
+      password:
+        from_secret: ssh_password
+      script:
+        - if [ ! -f /usr/local/soft/alex_miaosha/drone/alex_miaosha/.deploy-ai ]; then echo "skip ai deploy (no related changes)"; exit 0; fi
+        - cd /usr/local/soft/alex_miaosha/drone/alex_miaosha/ai
+        - docker rm -f ai || true
+        - docker build -t alex_miaosha_ai:${DRONE_BUILD_NUMBER} -t alex_miaosha_ai:latest .
+        - docker run -p 32010:32010 --network=alex_miaosha_net --log-opt max-size=10m --log-opt max-file=30 --memory=768m --memory-swap=768m --cpus=0.5 --restart unless-stopped --name=ai -v /usr/local/soft/alex_miaosha/drone/alex_miaosha/logs:/logs -d alex_miaosha_ai:${DRONE_BUILD_NUMBER}
+
+  - name: health-ai
+    pull: if-not-exists
+    image: appleboy/drone-ssh
+    settings:
+      host:
+        from_secret: ssh_ip
+      port: 22
+      username:
+        from_secret: ssh_root
+      password:
+        from_secret: ssh_password
+      script:
+        # 轮询 actuator 健康端点，最多 150s，超时判定部署失败
+        - if [ ! -f /usr/local/soft/alex_miaosha/drone/alex_miaosha/.deploy-ai ]; then echo "skip ai health (deploy skipped)"; exit 0; fi
+        - n=0; while [ $n -lt 30 ]; do curl -sf http://127.0.0.1:32010/actuator/health | grep -q '"UP"' && echo ai UP && exit 0; n=$((n+1)); sleep 5; done; echo ai health-check TIMEOUT; exit 1
+
   # - name: ssh-product
   #   pull: if-not-exists
   #   image: appleboy/drone-ssh
@@ -252,8 +290,14 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
       FEISHU_SIGN:
         from_secret: ssh_feishu_sign    # 可选：机器人开启「签名校验」时填密钥，未开启可不配置该 secret
     commands:
+      - |
+        if [ -z "$$FEISHU_WEBHOOK" ] || [ "$$FEISHU_WEBHOOK" = "disabled" ]; then
+          echo "FEISHU_WEBHOOK not configured, skip notification"
+          exit 0
+        fi
       - apk add --no-cache curl openssl jq >/dev/null 2>&1
       - |
+        if [ "$$FEISHU_SIGN" = "disabled" ]; then FEISHU_SIGN=""; fi
         TIMESTAMP=$$(date +%s)
         TEXT=$$(printf 'Drone 构建 #%s 状态: %s\n仓库: %s\n分支: %s\n提交信息: %s\n构建链接: %s' "${DRONE_BUILD_NUMBER}" "${DRONE_BUILD_STATUS}" "${DRONE_REPO}" "${DRONE_BRANCH}" "${DRONE_COMMIT_MESSAGE}" "${DRONE_BUILD_LINK}")
         if [ -n "$$FEISHU_SIGN" ]; then

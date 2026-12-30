@@ -1,0 +1,15 @@
+wechat:
+  appId: ${WECHAT_APP_ID}
+  secret: ${WECHAT_APP_SECRET}
+  userId: ${WECHAT_USER_ID}
+  url: https://api.weixin.qq.com
+  accountTimeOutTemplateId:
+  shopFinanceTemplateId:
+  accountUserId:
+  shopFinanceUserId:
+  loveDate: 2022-05-20
+  birthday: 1994-02-10
+  rainbowKey:
+
+accountNotice:
+  difDay: 2

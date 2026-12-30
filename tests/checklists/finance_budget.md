@@ -1,7 +1,7 @@
 # Finance Budget (零花钱预算) Checklist
 
 > **关联项目**：`alex_miaosha_finance`（后端）+ `alex_miaosha_front`（PC）+ `alex_miaosha_mobile`（移动端）
-> **关联文档**：`TESTING_STANDARD.md`、`doc/sql/alex_finance.sql`、`my_alex_brain/02-Features/05-SelfFinance-个人资产财务/TechSpec-零花钱预算与分类消费契约.md`
+> **关联文档**：`TESTING_STANDARD.md`、`deploy/sql/init/04-alex_finance.sql`、`my_alex_brain/02-Features/05-SelfFinance-个人资产财务/TechSpec-零花钱预算与分类消费契约.md`
 > **最后更新**：2026-10-09
 
 ---

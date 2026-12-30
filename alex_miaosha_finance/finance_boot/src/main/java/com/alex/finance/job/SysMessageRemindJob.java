@@ -1,6 +1,6 @@
 package com.alex.finance.job;
 
-import com.alex.finance.message.service.SysMessageInfoService;
+import com.alex.finance.reminder.ReminderCollectService;
 import com.xxl.job.core.context.XxlJobHelper;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ import java.time.Duration;
 @RequiredArgsConstructor
 public class SysMessageRemindJob {
 
-    private final SysMessageInfoService sysMessageInfoService;
+    private final ReminderCollectService reminderCollectService;
 
     /**
      * 每日定时巡检：礼尚往来事件（提前1天/当天）、消费券到期、猫超卡与预付卡到期提醒
@@ -26,7 +26,7 @@ public class SysMessageRemindJob {
     public void sysMessageRemind() {
         log.info("=============== 开始执行系统消息与到期提醒 XXL-Job 巡检任务 ===============");
         long startTime = System.nanoTime();
-        int insertedCount = sysMessageInfoService.executeRemindJob();
+        int insertedCount = reminderCollectService.executeRemindJob();
         Duration cost = Duration.ofNanos(System.nanoTime() - startTime);
         String resultMsg = String.format("到期提醒巡检完成，本次新生成提醒消息 %d 条，耗时：%s", insertedCount, cost);
         log.info("=============== {} ===============", resultMsg);

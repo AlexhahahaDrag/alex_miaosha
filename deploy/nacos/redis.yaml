@@ -1,0 +1,7 @@
+spring:
+  redis:
+    host: redis
+    port: 6679
+    database: 0
+    timeout: 1800000
+    password: "${REDIS_PASSWORD}"

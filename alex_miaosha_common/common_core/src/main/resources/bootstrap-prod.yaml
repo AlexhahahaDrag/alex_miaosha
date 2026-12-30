@@ -46,8 +46,8 @@ nacos:
   group: alex-miaosha-prod
   namespace: 439dbcdc-b721-4afd-abee-08184739eb75
   namaspace: ${nacos.namespace}
-  username: nacos
-  password: nacos
+  username: ${NACOS_USERNAME:nacos}
+  password: ${NACOS_PASSWORD:nacos}
   file-extension: yaml
   knife4j: knife4j
   admin: springbootadmin
