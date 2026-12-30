@@ -48,7 +48,6 @@ public class OrgUserSingleActiveAssignmentIT {
 
     private static class StubOrgUserInfoService extends OrgUserInfoServiceImp {
         private final List<OrgUserInfo> activeRows = new ArrayList<>();
-        private final List<OrgUserInfo> inactiveRows = new ArrayList<>();
         public final List<OrgUserInfo> updatedEntities = new ArrayList<>();
         public final List<OrgUserInfo> savedEntities = new ArrayList<>();
         public boolean saveShouldFail = false;
@@ -59,10 +58,6 @@ public class OrgUserSingleActiveAssignmentIT {
 
         public void addActive(OrgUserInfo... rows) {
             Collections.addAll(activeRows, rows);
-        }
-
-        public void addInactive(OrgUserInfo... rows) {
-            Collections.addAll(inactiveRows, rows);
         }
 
         @Override

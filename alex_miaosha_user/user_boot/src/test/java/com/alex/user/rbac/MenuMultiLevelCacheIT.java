@@ -49,7 +49,7 @@ class MenuMultiLevelCacheIT {
         properties.setL1MaximumSize(500L);
         properties.setL1DefaultTtlSeconds(300L);
         HotKeyDetector detector = new HotKeyDetector(properties);
-        multiLevelCacheService = new MultiLevelCacheService(properties, null, detector);
+        multiLevelCacheService = new MultiLevelCacheService(properties, (RedisUtils) null, detector);
 
         menuInfoService = new MenuInfoServiceImp(menuInfoMapper, redisUtils, userUtils, multiLevelCacheService);
         ReflectionTestUtils.setField(menuInfoService, "baseMapper", menuInfoMapper);
