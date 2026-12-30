@@ -60,6 +60,7 @@ set_env_kv() {
 }
 
 ensure_auto_secrets() {
+  [ -z "${NACOS_PASSWORD:-}" ]             && set_env_kv NACOS_PASSWORD "$(openssl rand -hex 12)"
   [ -z "${NACOS_AUTH_TOKEN:-}" ]          && set_env_kv NACOS_AUTH_TOKEN "$(openssl rand -base64 32 | tr -d '\n')"
   [ -z "${NACOS_AUTH_IDENTITY_KEY:-}" ]   && set_env_kv NACOS_AUTH_IDENTITY_KEY "nacos_id_$(openssl rand -hex 4)"
   [ -z "${NACOS_AUTH_IDENTITY_VALUE:-}" ] && set_env_kv NACOS_AUTH_IDENTITY_VALUE "$(openssl rand -hex 16)"
@@ -128,6 +129,8 @@ build_and_run_java() {
 
   log_info "启动容器 ${name} (端口 ${port}, 内存 ${mem})..."
   docker rm -f "$name" >/dev/null 2>&1 || true
+  local env_args=()
+  [ -n "${NACOS_PASSWORD:-}" ] && env_args+=(-e "NACOS_PASSWORD=${NACOS_PASSWORD}")
   docker run -d \
     --name "$name" \
     --network alex_miaosha_net \
@@ -138,6 +141,7 @@ build_and_run_java() {
     --log-opt max-size=10m \
     --log-opt max-file=30 \
     --restart unless-stopped \
+    "${env_args[@]}" \
     -v "${LOG_ROOT}:/logs" \
     "alex_miaosha_${name}:latest" >/dev/null
 }

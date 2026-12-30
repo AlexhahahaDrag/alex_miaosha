@@ -15,10 +15,13 @@ services:
       - ./sql/init:/docker-entrypoint-initdb.d:ro
       - ./logs/mysql:/var/log/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      # 必须走 TCP 并真查一次：mysqladmin ping 在密码错误时退出码仍为 0，
+      # -h localhost 走 socket 会命中初始化临时 server，导致 nacos/xxl 抢跑
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" -e 'SELECT 1'"]
       interval: 5s
-      timeout: 5s
-      retries: 24
+      timeout: 3s
+      retries: 30
+      start_period: 30s
     networks:
       - alex_miaosha_net
 

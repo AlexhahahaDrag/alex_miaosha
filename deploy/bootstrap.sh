@@ -99,12 +99,27 @@ publish_nacos_configs() {
   log_info "登录 Nacos OpenAPI 并推送 ${NACOS_GROUP} 10 份配置..."
   local token
   token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/auth/login" \
-    -d "username=nacos&password=${INIT_ADMIN_PASSWORD}" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p')"
+    -d "username=nacos&password=${NACOS_PASSWORD}" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p' || true)"
+
+  if [ -z "$token" ] && [ "${NACOS_PASSWORD}" != "nacos" ]; then
+    log_info "首次初始化：使用默认凭据登录并更新 Nacos 管理员密码..."
+    token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/auth/login" \
+      -d "username=nacos&password=nacos" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p' || true)"
+    if [ -n "$token" ]; then
+      curl -sf -X PUT "http://127.0.0.1:8848/nacos/v1/auth/users?accessToken=${token}" \
+        --data-urlencode "username=nacos" \
+        --data-urlencode "newPassword=${NACOS_PASSWORD}" >/dev/null
+      token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/auth/login" \
+        -d "username=nacos&password=${NACOS_PASSWORD}" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p' || true)"
+    fi
+  fi
 
   if [ -z "$token" ]; then
-    log_error "Nacos 登录失败，请确认 .env 中 INIT_ADMIN_PASSWORD 与 nacos.users 凭据一致"
+    log_error "Nacos 登录失败，请确认 .env 中 NACOS_PASSWORD 与 nacos.users 凭据一致"
     exit 1
   fi
+
+  export DEFAULT_USER_PASSWORD="${DEFAULT_USER_PASSWORD:-1234@com}"
 
   # 幂等创建命名空间（若 01-nacos.sql 已预置则自动跳过）
   curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/console/namespaces?accessToken=${token}" \
