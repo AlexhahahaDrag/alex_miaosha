@@ -7,12 +7,12 @@ import com.alex.common.utils.string.StringUtils;
 import com.alex.finance.accountRecordInfo.entity.AccountRecordInfo;
 import com.alex.finance.accountRecordInfo.mapper.AccountRecordInfoMapper;
 import com.alex.finance.accountRecordInfo.service.AccountRecordInfoService;
+import com.alex.finance.config.AccountNoticeProperties;
 import com.alex.finance.wechat.service.WeChatService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import me.chanjar.weixin.common.error.WxErrorException;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -31,8 +31,7 @@ public class AccountRecordInfoServiceImp extends ServiceImpl<AccountRecordInfoMa
 
     private final AccountRecordInfoMapper accountRecordInfoMapper;
 
-    @Value("${accountNotice.difDay:3}")
-    private Integer difDay;
+    private final AccountNoticeProperties accountNoticeProperties;
 
     private final WeChatService weChatService;
 
@@ -76,7 +75,7 @@ public class AccountRecordInfoServiceImp extends ServiceImpl<AccountRecordInfoMa
     @Override
     public List<AccountCountInfoVo> queryRemindRecordInfo(Integer dif) {
         if (dif == null) {
-            dif = difDay;
+            dif = accountNoticeProperties.getDifDay();
         }
         List<AccountCountInfoVo> list = accountRecordInfoMapper.queryRemindRecordInfo(dif);
         if (list == null || list.isEmpty()) {

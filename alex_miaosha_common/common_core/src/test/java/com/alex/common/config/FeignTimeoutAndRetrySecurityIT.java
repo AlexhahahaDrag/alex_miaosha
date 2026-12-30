@@ -1,5 +1,6 @@
 package com.alex.common.config;
 
+import com.alex.common.utils.date.DateUtils;
 import feign.Logger;
 import feign.Request;
 import feign.RetryableException;
@@ -7,8 +8,6 @@ import feign.Retryer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -51,7 +50,7 @@ class FeignTimeoutAndRetrySecurityIT {
                 503,
                 "Service Unavailable",
                 Request.HttpMethod.POST,
-                new Date(),
+                DateUtils.getNowTimeLong(),
                 dummyRequest
         );
 

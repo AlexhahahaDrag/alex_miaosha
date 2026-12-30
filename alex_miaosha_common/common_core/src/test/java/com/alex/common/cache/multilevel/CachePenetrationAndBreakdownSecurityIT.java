@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
@@ -59,7 +60,7 @@ class CachePenetrationAndBreakdownSecurityIT {
         assertEquals(1, dbCallCount.get(), "首次查询应当调用 1 次 dbLoader");
 
         // 验证写入了空值哨兵
-        verify(valueOperations, times(1)).set(eq(nonExistentKey), eq(MultiLevelCacheService.NULL_SENTINEL), eq(30L), eq(TimeUnit.SECONDS));
+        verify(valueOperations, times(1)).set(eq(nonExistentKey), eq(MultiLevelCacheService.NULL_SENTINEL), eq(Duration.ofSeconds(30L)));
 
         // 第二次请求：同一不存在的 Key
         String result2 = cacheService.getWithLoader(

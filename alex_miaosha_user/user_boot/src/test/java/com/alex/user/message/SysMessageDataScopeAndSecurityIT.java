@@ -9,8 +9,6 @@ import com.alex.user.message.mapper.SysMessageInfoMapper;
 import com.alex.user.message.service.impl.UserNoticeConfigServiceImpl;
 import com.alex.user.message.wechat.service.WeChatService;
 import com.alex.user.message.service.impl.SysMessageInfoServiceImpl;
-import com.alex.api.user.message.MessageConstants;
-import com.alex.user.message.wechat.service.WeChatService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -119,7 +117,7 @@ class SysMessageDataScopeAndSecurityIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"abc", "1,xyz,2", "null", "---", "1,,2"})
+    @ValueSource(strings = { "abc", "1,xyz,2", "null", "---", "1,,2" })
     @DisplayName("删除参数防呆：deleteMessages 传入非法非数字字符串时友好提示参数错误，彻底杜绝 500")
     void deleteMessages_invalidNonNumericIds_mustThrowParamErrorNot500(String badIds) {
         when(scopeSupport.requireLoginUser()).thenReturn(normalUser);
@@ -131,7 +129,7 @@ class SysMessageDataScopeAndSecurityIT {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"   "})
+    @ValueSource(strings = { "   " })
     @DisplayName("删除空参数防御：ids 为空时明确提示参数异常")
     void deleteMessages_blankIds_mustThrow(String blankIds) {
         SystemException ex = assertThrows(SystemException.class, () -> service.deleteMessages(blankIds));

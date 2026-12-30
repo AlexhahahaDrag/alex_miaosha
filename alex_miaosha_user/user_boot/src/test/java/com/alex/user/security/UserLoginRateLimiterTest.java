@@ -93,7 +93,7 @@ class UserLoginRateLimiterTest {
 
         // 验证全局异常拦截器处理为 429
         ResponseEntity<Result<String>> responseEntity = exceptionHandler.handle(ex);
-        assertEquals(429, responseEntity.getStatusCodeValue());
+        assertEquals(429, responseEntity.getStatusCode().value());
         assertEquals("60", responseEntity.getHeaders().getFirst(HttpHeaders.RETRY_AFTER));
         assertEquals("登录过于频繁，请稍后再试", responseEntity.getBody().getMessage());
     }

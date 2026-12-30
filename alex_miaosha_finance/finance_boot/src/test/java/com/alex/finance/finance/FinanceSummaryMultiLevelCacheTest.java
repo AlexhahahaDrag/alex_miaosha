@@ -8,6 +8,7 @@ import com.alex.api.user.userInfo.vo.TUserVo;
 import com.alex.common.cache.multilevel.HotKeyDetector;
 import com.alex.common.cache.multilevel.MultiLevelCacheProperties;
 import com.alex.common.cache.multilevel.MultiLevelCacheService;
+import com.alex.common.utils.redis.RedisUtils;
 import com.alex.finance.finance.entity.FinanceInfo;
 import com.alex.finance.finance.mapper.FinanceInfoMapper;
 import com.alex.finance.finance.service.impl.FinanceInfoServiceImp;
@@ -66,7 +67,7 @@ class FinanceSummaryMultiLevelCacheTest {
         properties.setL1MaximumSize(1000L);
         properties.setL1DefaultTtlSeconds(300L);
         HotKeyDetector detector = new HotKeyDetector(properties);
-        multiLevelCacheService = new MultiLevelCacheService(properties, null, detector);
+        multiLevelCacheService = new MultiLevelCacheService(properties, (RedisUtils) null, detector);
 
         financeInfoService = new FinanceInfoServiceImp(
                 financeInfoMapper,

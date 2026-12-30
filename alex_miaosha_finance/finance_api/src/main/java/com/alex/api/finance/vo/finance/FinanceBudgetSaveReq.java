@@ -39,7 +39,7 @@ public class FinanceBudgetSaveReq implements Serializable {
     private Long belongTo;
 
     @NotBlank(message = "预算月份不能为空")
-    @Schema(description = "预算月份 (格式: YYYY-MM)", required = true, example = "2026-10")
+    @Schema(description = "预算月份 (格式: YYYY-MM)", requiredMode = Schema.RequiredMode.REQUIRED, example = "2026-10")
     private String budgetMonth;
 
     public void setYearMonth(String yearMonth) {
@@ -54,7 +54,7 @@ public class FinanceBudgetSaveReq implements Serializable {
 
     @NotNull(message = "预算金额不能为空")
     @DecimalMin(value = "0.00", message = "预算金额不能为负数")
-    @Schema(description = "月度零花钱预算金额", required = true)
+    @Schema(description = "月度零花钱预算金额", requiredMode = Schema.RequiredMode.REQUIRED)
     private BigDecimal budgetAmount;
 
     @Schema(description = "收支类型(expense:支出, income:收入，为空默认expense)")

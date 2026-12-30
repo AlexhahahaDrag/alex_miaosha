@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -87,7 +87,8 @@ class MultiLevelCacheHierarchyIT {
         assertNotNull(cacheService.getL1Cache().getIfPresent(key));
 
         // 验证 L2 set 调用
-        verify(valueOperations, times(1)).set(eq(key), anyString(), longThat(t -> t >= 300L), eq(TimeUnit.SECONDS));
+        verify(valueOperations, times(1)).set(eq(key), anyString(),
+                argThat((Duration d) -> d != null && d.getSeconds() >= 300L));
     }
 
     @Test
@@ -122,16 +123,28 @@ class MultiLevelCacheHierarchyIT {
         private String id;
         private String username;
 
-        public SampleUser() {}
+        public SampleUser() {
+        }
 
         public SampleUser(String id, String username) {
             this.id = id;
             this.username = username;
         }
 
-        public String getId() { return id; }
-        public void setId(String id) { this.id = id; }
-        public String getUsername() { return username; }
-        public void setUsername(String username) { this.username = username; }
+        public String getId() {
+            return id;
+        }
+
+        public void setId(String id) {
+            this.id = id;
+        }
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
     }
 }

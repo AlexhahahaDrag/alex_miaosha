@@ -23,22 +23,22 @@ import java.io.Serializable;
 @Schema(name = "UserRegisterReq", description = "手机号注册请求参数")
 public class UserRegisterReq implements Serializable {
 
-    @Schema(description = "手机号（11位）", required = true)
+    @Schema(description = "手机号（11位）", requiredMode = Schema.RequiredMode.REQUIRED)
     private String mobile;
 
-    @Schema(description = "登录密码（至少6位）", required = true)
+    @Schema(description = "登录密码（至少6位）", requiredMode = Schema.RequiredMode.REQUIRED)
     private String password;
 
     @Schema(description = "昵称（可选，默认取手机号）")
     private String nickName;
 
-    @Schema(description = "图形验证码标识ID", required = true)
+    @Schema(description = "图形验证码标识ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private String captchaId;
 
-    @Schema(description = "图形验证码内容", required = true)
+    @Schema(description = "图形验证码内容", requiredMode = Schema.RequiredMode.REQUIRED)
     private String captchaCode;
 
-    @Schema(description = "机构模式：CREATE(自建机构) | JOIN(申请加入已有机构)", required = true)
+    @Schema(description = "机构模式：CREATE(自建机构) | JOIN(申请加入已有机构)", requiredMode = Schema.RequiredMode.REQUIRED)
     private String orgMode;
 
     @Schema(description = "新建机构名称（orgMode=CREATE 时必填）")

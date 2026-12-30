@@ -1,6 +1,7 @@
 package com.alex.common.cache.multilevel;
 
 import com.alex.common.utils.bean.BeanUtils;
+import com.alex.common.utils.redis.RedisUtils;
 import com.alibaba.fastjson.JSON;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -31,7 +32,7 @@ public class MultiLevelCacheService {
     public static final String NULL_SENTINEL = "@@NULL_SENTINEL@@";
 
     private final MultiLevelCacheProperties properties;
-    private final StringRedisTemplate stringRedisTemplate;
+    private final RedisUtils redisUtils;
     private final HotKeyDetector hotKeyDetector;
     private final Cache<String, Object> l1Cache;
 
@@ -41,17 +42,17 @@ public class MultiLevelCacheService {
     private final ConcurrentHashMap<String, Object> mutexLocks = new ConcurrentHashMap<>();
 
     public MultiLevelCacheService(MultiLevelCacheProperties properties,
-            StringRedisTemplate stringRedisTemplate,
+            RedisUtils redisUtils,
             HotKeyDetector hotKeyDetector) {
-        this(properties, stringRedisTemplate, hotKeyDetector, null);
+        this(properties, redisUtils, hotKeyDetector, null);
     }
 
     public MultiLevelCacheService(MultiLevelCacheProperties properties,
-            StringRedisTemplate stringRedisTemplate,
+            RedisUtils redisUtils,
             HotKeyDetector hotKeyDetector,
             Cache<String, Object> customL1Cache) {
         this.properties = properties != null ? properties : new MultiLevelCacheProperties();
-        this.stringRedisTemplate = stringRedisTemplate;
+        this.redisUtils = redisUtils;
         this.hotKeyDetector = hotKeyDetector != null ? hotKeyDetector : new HotKeyDetector(this.properties);
         this.l1Cache = customL1Cache != null ? customL1Cache
                 : Caffeine.newBuilder()
@@ -59,6 +60,20 @@ public class MultiLevelCacheService {
                         .maximumSize(this.properties.getL1MaximumSize())
                         .expireAfterWrite(this.properties.getL1DefaultTtlSeconds(), TimeUnit.SECONDS)
                         .build();
+    }
+
+    public MultiLevelCacheService(MultiLevelCacheProperties properties,
+            StringRedisTemplate stringRedisTemplate,
+            HotKeyDetector hotKeyDetector) {
+        this(properties, stringRedisTemplate != null ? new RedisUtils(stringRedisTemplate) : null, hotKeyDetector, null);
+    }
+
+    public MultiLevelCacheService(MultiLevelCacheProperties properties,
+            StringRedisTemplate stringRedisTemplate,
+            HotKeyDetector hotKeyDetector,
+            Cache<String, Object> customL1Cache) {
+        this(properties, stringRedisTemplate != null ? new RedisUtils(stringRedisTemplate) : null, hotKeyDetector,
+                customL1Cache);
     }
 
     /**
@@ -100,11 +115,11 @@ public class MultiLevelCacheService {
     }
 
     private <T> T resolveFromL2(String key, Class<T> clazz) {
-        if (stringRedisTemplate == null) {
+        if (redisUtils == null) {
             return null;
         }
         try {
-            String l2Val = stringRedisTemplate.opsForValue().get(key);
+            String l2Val = redisUtils.get(key);
             if (l2Val == null) {
                 return null;
             }
@@ -165,11 +180,11 @@ public class MultiLevelCacheService {
     }
 
     private <T> List<T> resolveListFromL2(String key, Class<T> elemClazz) {
-        if (stringRedisTemplate == null) {
+        if (redisUtils == null) {
             return Collections.emptyList();
         }
         try {
-            String l2Val = stringRedisTemplate.opsForValue().get(key);
+            String l2Val = redisUtils.get(key);
             if (l2Val == null) {
                 return Collections.emptyList();
             }
@@ -239,13 +254,8 @@ public class MultiLevelCacheService {
                     // 4. 防穿透：写入空值哨兵，设置较短的过期时间
                     log.debug("回源查空，写入防穿透空值哨兵: key={}", key);
                     l1Cache.put(key, NULL_SENTINEL);
-                    if (stringRedisTemplate != null) {
-                        try {
-                            stringRedisTemplate.opsForValue().set(key, NULL_SENTINEL,
-                                    properties.getNullValueTtlSeconds(), TimeUnit.SECONDS);
-                        } catch (Exception e) {
-                            log.warn("写入 L2 空值哨兵失败: key={}, err={}", key, e.getMessage());
-                        }
+                    if (redisUtils != null) {
+                        redisUtils.setEx(key, NULL_SENTINEL, properties.getNullValueTtlSeconds(), TimeUnit.SECONDS);
                     }
                     return null;
                 }
@@ -255,10 +265,10 @@ public class MultiLevelCacheService {
 
                 // 6. 写入多级缓存
                 l1Cache.put(key, dbResult);
-                if (stringRedisTemplate != null) {
+                if (redisUtils != null) {
                     try {
                         String json = BeanUtils.beanToString(dbResult);
-                        stringRedisTemplate.opsForValue().set(key, json, finalTtl, TimeUnit.SECONDS);
+                        redisUtils.setEx(key, json, finalTtl, TimeUnit.SECONDS);
                     } catch (Exception e) {
                         log.warn("写入 L2 Redis 失败: key={}, err={}", key, e.getMessage());
                     }
@@ -284,11 +294,11 @@ public class MultiLevelCacheService {
         }
 
         l1Cache.put(key, value);
-        if (stringRedisTemplate != null) {
+        if (redisUtils != null) {
             try {
                 long finalTtl = calculateJitterTtl(baseTtlSeconds);
                 String json = BeanUtils.beanToString(value);
-                stringRedisTemplate.opsForValue().set(key, json, finalTtl, TimeUnit.SECONDS);
+                redisUtils.setEx(key, json, finalTtl, TimeUnit.SECONDS);
             } catch (Exception e) {
                 log.warn("写入 L2 Redis 失败: key={}, err={}", key, e.getMessage());
             }
@@ -306,12 +316,8 @@ public class MultiLevelCacheService {
         }
 
         l1Cache.invalidate(key);
-        if (stringRedisTemplate != null) {
-            try {
-                stringRedisTemplate.delete(key);
-            } catch (Exception e) {
-                log.warn("删除 L2 Redis key 失败: key={}, err={}", key, e.getMessage());
-            }
+        if (redisUtils != null) {
+            redisUtils.delete(key);
         }
     }
 
@@ -331,15 +337,9 @@ public class MultiLevelCacheService {
             log.warn("失效 L1 Caffeine keys 失败: prefix={}, err={}", prefix, e.getMessage());
         }
 
-        if (stringRedisTemplate != null) {
-            try {
-                Set<String> keys = stringRedisTemplate.keys(patternKey);
-                if (keys != null && !keys.isEmpty()) {
-                    stringRedisTemplate.delete(keys);
-                }
-            } catch (Exception e) {
-                log.warn("按前缀删除 L2 Redis keys 失败: pattern={}, err={}", patternKey, e.getMessage());
-            }
+        if (redisUtils != null) {
+            Set<String> keys = redisUtils.keys(patternKey);
+            redisUtils.delete(keys);
         }
     }
 

@@ -22,4 +22,4 @@ mybatis-plus:
 
 logging:
   level:
-    com.alex.oss.mapper: debug
+    "[com.alex.oss.mapper]": debug

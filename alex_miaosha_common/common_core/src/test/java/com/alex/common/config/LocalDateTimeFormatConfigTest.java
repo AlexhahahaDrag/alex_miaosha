@@ -1,10 +1,9 @@
 package com.alex.common.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -57,14 +56,14 @@ class LocalDateTimeFormatConfigTest {
     }
 
     @Test
-    @DisplayName("验证 Jackson2ObjectMapperBuilderCustomizer 定制的时间格式序列化与反序列化")
-    void testJacksonCustomizer() throws Exception {
+    @DisplayName("验证 JsonMapperBuilderCustomizer 定制的时间格式序列化与反序列化")
+    void testJacksonCustomizer() {
         LocalDateTimeFormatConfig config = new LocalDateTimeFormatConfig();
-        Jackson2ObjectMapperBuilderCustomizer customizer = config.jackson2ObjectMapperBuilderCustomizer();
+        JsonMapperBuilderCustomizer customizer = config.jsonMapperBuilderCustomizer();
 
-        Jackson2ObjectMapperBuilder builder = new Jackson2ObjectMapperBuilder();
+        JsonMapper.Builder builder = JsonMapper.builder();
         customizer.customize(builder);
-        ObjectMapper mapper = builder.build();
+        JsonMapper mapper = builder.build();
 
         LocalDateTime dt = LocalDateTime.of(2026, 9, 18, 14, 30, 45);
         LocalDate d = LocalDate.of(2026, 9, 18);

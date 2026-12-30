@@ -26,7 +26,7 @@ xxl:
     enabled: true
     executor:
       appname: xxl-product-prod
-      logretentiondays: 30
+      logRetentionDays: 30
       port: 8007
       logPath: /usr/local/soft/alex_miaosha/xxljob/logs
       accessToken: asdfghjkl

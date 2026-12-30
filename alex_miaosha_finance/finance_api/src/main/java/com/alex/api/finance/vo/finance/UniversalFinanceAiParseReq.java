@@ -29,7 +29,7 @@ public class UniversalFinanceAiParseReq implements Serializable {
     private String scene = "AUTO_DETECT";
 
     @NotBlank(message = "待解析文本内容不能为空")
-    @Schema(description = "自然语言流水、小票粘贴文本或转录文本", required = true, example = "昨天中午和同事聚餐微信付了128元，麦当劳汉堡")
+    @Schema(description = "自然语言流水、小票粘贴文本或转录文本", requiredMode = Schema.RequiredMode.REQUIRED, example = "昨天中午和同事聚餐微信付了128元，麦当劳汉堡")
     private String text;
 
     @Schema(description = "指定的归属人ID(可选，默认为当前登录用户)")

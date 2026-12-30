@@ -49,7 +49,7 @@ class RateLimiterFallbackAndSecurityIT {
         ResponseEntity<Result<String>> response = handler.handle(exception);
 
         assertNotNull(response);
-        assertEquals(429, response.getStatusCodeValue(), "HTTP 响应状态码必须为 429 Too Many Requests");
+        assertEquals(429, response.getStatusCode().value(), "HTTP 响应状态码必须为 429 Too Many Requests");
 
         HttpHeaders headers = response.getHeaders();
         assertEquals("45", headers.getFirst(HttpHeaders.RETRY_AFTER), "响应头中必须回显 Retry-After 等待秒数");

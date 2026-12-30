@@ -80,7 +80,7 @@ class ControllerRateLimiterIT {
 
         // 验证全局异常拦截器处理为 429
         ResponseEntity<Result<String>> responseEntity = exceptionHandler.handle(ex);
-        assertEquals(429, responseEntity.getStatusCodeValue());
+        assertEquals(429, responseEntity.getStatusCode().value());
         assertEquals("60", responseEntity.getHeaders().getFirst(HttpHeaders.RETRY_AFTER));
         assertNotNull(responseEntity.getBody());
         assertEquals(ex.getMessage(), responseEntity.getBody().getMessage());
@@ -108,7 +108,7 @@ class ControllerRateLimiterIT {
 
         // 验证全局异常处理器
         ResponseEntity<Result<String>> responseEntity = exceptionHandler.handle(ex);
-        assertEquals(429, responseEntity.getStatusCodeValue());
+        assertEquals(429, responseEntity.getStatusCode().value());
         verify(giftRecordInfoService, never()).exportGiftRecordInfo(any(), any());
     }
 

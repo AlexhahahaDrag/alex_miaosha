@@ -18,12 +18,12 @@ public class RoleAiRecommendReq implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "角色名称", required = true)
+    @Schema(description = "角色名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String roleName;
 
     @Schema(description = "角色编码")
     private String roleCode;
 
-    @Schema(description = "角色职责描述/工作内容", required = true)
+    @Schema(description = "角色职责描述/工作内容", requiredMode = Schema.RequiredMode.REQUIRED)
     private String description;
 }

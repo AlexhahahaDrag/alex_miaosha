@@ -7,7 +7,6 @@ import com.alex.user.message.enums.NoticeBizType;
 import com.alex.user.message.mapper.SysMessageInfoMapper;
 import com.alex.user.message.mapper.UserNoticeConfigMapper;
 import com.alex.user.message.service.impl.SysMessageInfoServiceImpl;
-import com.alex.api.user.message.MessageConstants;
 import com.alex.user.message.service.impl.UserNoticeConfigServiceImpl;
 import com.alex.user.message.wechat.service.WeChatService;
 import org.junit.jupiter.api.BeforeEach;

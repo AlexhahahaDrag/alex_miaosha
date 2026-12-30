@@ -11,7 +11,6 @@ import com.alex.user.message.service.impl.UserNoticeConfigServiceImpl;
 import com.alex.user.message.wechat.service.WeChatService;
 import com.alex.user.message.service.impl.SysMessageInfoServiceImpl;
 import com.alex.api.user.message.MessageConstants;
-import com.alex.user.message.wechat.service.WeChatService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;

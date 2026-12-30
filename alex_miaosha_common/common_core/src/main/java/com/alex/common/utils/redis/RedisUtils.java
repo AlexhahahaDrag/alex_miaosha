@@ -10,6 +10,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -21,6 +23,10 @@ import java.util.concurrent.TimeUnit;
 public class RedisUtils {
 
     private static final String SEGMENT = ":";
+
+    private static Duration toDuration(long timeout, TimeUnit timeUnit) {
+        return Duration.of(timeout, (timeUnit == null ? TimeUnit.SECONDS : timeUnit).toChronoUnit());
+    }
 
     final StringRedisTemplate redisTemplate;
 
@@ -107,8 +113,8 @@ public class RedisUtils {
                         JSON.toJSONString(value, SerializerFeature.DisableCircularReferenceDetect));
             } else {
                 redisTemplate.opsForValue().set(realKey,
-                        JSON.toJSONString(value, SerializerFeature.DisableCircularReferenceDetect), exTime,
-                        TimeUnit.SECONDS);
+                        JSON.toJSONString(value, SerializerFeature.DisableCircularReferenceDetect),
+                        Duration.ofSeconds(exTime));
             }
             return true;
         } catch (Exception e) {
@@ -125,13 +131,13 @@ public class RedisUtils {
      *                 author: majf
      *                 return: boolean
      */
-    public void setEx(String key, String value, int exTime, TimeUnit timeUnit) {
+    public void setEx(String key, String value, long exTime, TimeUnit timeUnit) {
         try {
             if (exTime == 0) {
                 // 不设置过期时间
                 redisTemplate.opsForValue().set(key, value);
             } else {
-                redisTemplate.opsForValue().set(key, value, exTime, timeUnit == null ? TimeUnit.SECONDS : timeUnit);
+                redisTemplate.opsForValue().set(key, value, toDuration(exTime, timeUnit));
             }
         } catch (Exception e) {
             log.error("设置对象失败，key为{}，value:{}, 异常为{}", key, value, e.getMessage());
@@ -153,8 +159,8 @@ public class RedisUtils {
                 // 不设置过期时间
                 redisTemplate.opsForValue().set(keyPrefix.getPrefix() + SEGMENT + key, value);
             } else {
-                redisTemplate.opsForValue().set(keyPrefix.getPrefix() + SEGMENT + key, value, exTime,
-                        timeUnit == null ? TimeUnit.SECONDS : timeUnit);
+                redisTemplate.opsForValue().set(keyPrefix.getPrefix() + SEGMENT + key, value,
+                        toDuration(exTime, timeUnit));
             }
         } catch (Exception e) {
             log.error("设置对象失败，key为{}，异常为{}", key, e.getMessage());
@@ -180,8 +186,7 @@ public class RedisUtils {
     public Boolean setIfAbsent(KeyPrefix prefix, String key, String value, long timeout, TimeUnit timeUnit) {
         try {
             String realKey = (prefix != null ? prefix.getPrefix() + SEGMENT : "") + key;
-            return redisTemplate.opsForValue().setIfAbsent(realKey, value, timeout,
-                    timeUnit == null ? TimeUnit.SECONDS : timeUnit);
+            return redisTemplate.opsForValue().setIfAbsent(realKey, value, toDuration(timeout, timeUnit));
         } catch (Exception e) {
             log.error("setIfAbsent设置失败，key为{}，异常为{}", key, e.getMessage());
             return false;
@@ -206,7 +211,7 @@ public class RedisUtils {
             String realKey = (prefix != null ? prefix.getPrefix() + SEGMENT : "") + key;
             Long count = redisTemplate.opsForValue().increment(realKey, 1);
             if (count != null && count == 1) {
-                redisTemplate.expire(realKey, timeout, timeUnit == null ? TimeUnit.SECONDS : timeUnit);
+                redisTemplate.expire(realKey, toDuration(timeout, timeUnit));
             }
             return count;
         } catch (Exception e) {
@@ -227,6 +232,34 @@ public class RedisUtils {
             redisTemplate.delete(prefix.getPrefix() + SEGMENT + key);
         } catch (Exception e) {
             log.error("删除key失败，key为{}，异常为{}", key, e.getMessage());
+        }
+    }
+
+    public void delete(String key) {
+        try {
+            redisTemplate.delete(key);
+        } catch (Exception e) {
+            log.error("删除key失败，key为{}，异常为{}", key, e.getMessage());
+        }
+    }
+
+    public void delete(Collection<String> keys) {
+        if (keys == null || keys.isEmpty()) {
+            return;
+        }
+        try {
+            redisTemplate.delete(keys);
+        } catch (Exception e) {
+            log.error("批量删除keys失败，异常为{}", e.getMessage());
+        }
+    }
+
+    public Set<String> keys(String pattern) {
+        try {
+            return redisTemplate.keys(pattern);
+        } catch (Exception e) {
+            log.error("查询keys失败，pattern为{}，异常为{}", pattern, e.getMessage());
+            return Collections.emptySet();
         }
     }
 

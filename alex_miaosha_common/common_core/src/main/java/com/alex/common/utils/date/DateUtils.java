@@ -87,7 +87,7 @@ public class DateUtils {
      * return:       java.lang.String
      */
     public static Long getNowTimeLong() {
-        return now().toInstant(ZoneOffset.of("+8")).toEpochMilli();
+        return Instant.now().toEpochMilli();
     }
 
     /**

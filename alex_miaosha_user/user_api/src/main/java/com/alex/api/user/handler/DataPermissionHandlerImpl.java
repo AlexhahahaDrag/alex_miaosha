@@ -21,7 +21,6 @@ import net.sf.jsqlparser.expression.operators.relational.InExpression;
 import net.sf.jsqlparser.expression.operators.relational.ParenthesedExpressionList;
 import net.sf.jsqlparser.schema.Column;
 import net.sf.jsqlparser.schema.Table;
-import net.sf.jsqlparser.statement.create.table.ColDataType;
 import net.sf.jsqlparser.statement.select.ParenthesedSelect;
 import net.sf.jsqlparser.statement.select.PlainSelect;
 import net.sf.jsqlparser.statement.select.SelectItem;
@@ -231,10 +230,7 @@ public class DataPermissionHandlerImpl implements DataPermissionHandler {
 
         EqualsTo roleIdCondition = new EqualsTo();
         roleIdCondition.setLeftExpression(new Column("roi.role_id"));
-        CastExpression castRoleId = new CastExpression();
-        castRoleId.setLeftExpression(new Column(new Table(roleTable), "id"));
-        castRoleId.setColDataType(new ColDataType("CHAR"));
-        castRoleId.setUseCastKeyword(true);
+        CastExpression castRoleId = new CastExpression("CAST", new Column(new Table(roleTable), "id"), "CHAR");
         roleIdCondition.setRightExpression(castRoleId);
 
         Expression orgScopeCondition = buildStringIdListExpression("roi", "org_id", orgScopeIds);

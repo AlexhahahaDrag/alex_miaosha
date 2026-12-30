@@ -21,7 +21,7 @@ mybatis-plus:
 
 logging:
   level:
-    com.alex.finance.mapper: debug
+    "[com.alex.finance.mapper]": debug
 
 xxl:
   job:

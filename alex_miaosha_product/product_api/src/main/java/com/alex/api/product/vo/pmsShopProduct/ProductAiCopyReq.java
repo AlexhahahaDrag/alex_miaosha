@@ -19,7 +19,7 @@ public class ProductAiCopyReq implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "商品名称", required = true)
+    @Schema(description = "商品名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String productName;
 
     @Schema(description = "商品品类/分类")

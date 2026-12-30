@@ -42,8 +42,8 @@ class GatewayFullRouteConfigIT {
     void allProfiles_verifyHttpClientTimeouts() {
         for (String profileFile : PROFILES) {
             Map<String, Object> root = loadYaml(profileFile);
-            Map<String, Object> gateway = nest(root, "spring", "cloud", "gateway");
-            assertNotNull(gateway, profileFile + " missing spring.cloud.gateway");
+            Map<String, Object> gateway = nest(root, "spring", "cloud", "gateway", "server", "webflux");
+            assertNotNull(gateway, profileFile + " missing spring.cloud.gateway.server.webflux");
 
             Map<String, Object> httpclient = castMap(gateway.get("httpclient"));
             assertNotNull(httpclient, profileFile + " missing httpclient config");
@@ -60,7 +60,7 @@ class GatewayFullRouteConfigIT {
     void allProfiles_verifyDiscoveryLocator() {
         for (String profileFile : PROFILES) {
             Map<String, Object> root = loadYaml(profileFile);
-            Map<String, Object> locator = nest(root, "spring", "cloud", "gateway", "discovery", "locator");
+            Map<String, Object> locator = nest(root, "spring", "cloud", "gateway", "server", "webflux", "discovery", "locator");
             assertNotNull(locator, profileFile + " missing discovery.locator");
             assertEquals(true, locator.get("enabled"), profileFile + " discovery.locator.enabled must be true");
             assertEquals(true, locator.get("lower-case-service-id"),
@@ -70,8 +70,8 @@ class GatewayFullRouteConfigIT {
 
     private void verifyProfileRoutes(String resourceFile, String env) {
         Map<String, Object> root = loadYaml(resourceFile);
-        Map<String, Object> gateway = nest(root, "spring", "cloud", "gateway");
-        assertNotNull(gateway, resourceFile + " missing spring.cloud.gateway");
+        Map<String, Object> gateway = nest(root, "spring", "cloud", "gateway", "server", "webflux");
+        assertNotNull(gateway, resourceFile + " missing spring.cloud.gateway.server.webflux");
 
         List<Map<String, Object>> routes = castList(gateway.get("routes"));
         assertNotNull(routes, resourceFile + " missing routes list");

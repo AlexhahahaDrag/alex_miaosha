@@ -10,7 +10,7 @@ spring:
 
 logging:
   level:
-    com.alex.ai: debug
+    "[com.alex.ai]": debug
 
 # AI 配置真相源：Nacos（服务 alex-ai / 对应 DataId）
 # 必填项见 docs/superpowers/specs/2026-08-26-ai-engine-governance-design.md §6

@@ -27,7 +27,7 @@ public class FinanceBudgetAiParseReq implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @NotBlank(message = "自然语言指令内容不能为空")
-    @Schema(description = "自然语言指令(如: 帮我设3000预算，只管餐饮和交通)", required = true)
+    @Schema(description = "自然语言指令(如: 帮我设3000预算，只管餐饮和交通)", requiredMode = Schema.RequiredMode.REQUIRED)
     @JsonAlias({"command"})
     private String text;
 

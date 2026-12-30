@@ -39,7 +39,7 @@ public class PrepaidCardConsumeVo extends BaseVo<PrepaidCardConsumeVo> {
     private BigDecimal consumeAmount;
 
     @NotBlank(message = "操作类型不能为空")
-    @Schema(description = "操作类型", required = true)
+    @Schema(description = "操作类型", requiredMode = Schema.RequiredMode.REQUIRED)
     private String type;
 
     @Schema(description = "消费日期")

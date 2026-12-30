@@ -23,7 +23,7 @@ mybatis-plus:
 
 logging:
   level:
-    com.alex.finance: debug
+    "[com.alex.finance]": debug
 
 xxl:
   job:

@@ -21,18 +21,18 @@ import java.time.LocalDateTime;
 @Schema(name = "CpnUserCouponRedeemReq", description = "用户消费券核销请求（按数量核销）")
 public class CpnUserCouponRedeemReq {
 
-    @Schema(description = "核销用户ID", required = true)
+    @Schema(description = "核销用户ID", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "userId 不能为空") // 入参校验
     private Long userId;
 
-    @Schema(description = "消费券ID（外键关联 cpn_coupon_info_t.id）", required = true)
+    @Schema(description = "消费券ID（外键关联 cpn_coupon_info_t.id）", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "couponId 不能为空") // 入参校验
     private Long couponId;
 
-    @Schema(description = "消费券ID（外键关联 cpn_user_coupon_info_t.id）", required = true)
+    @Schema(description = "消费券ID（外键关联 cpn_user_coupon_info_t.id）", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long userCouponId;
 
-    @Schema(description = "本次核销数量", required = true, example = "1")
+    @Schema(description = "本次核销数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     @NotNull(message = "redemptionQuantity 不能为空") // 入参校验
     private Integer redemptionQuantity;
 

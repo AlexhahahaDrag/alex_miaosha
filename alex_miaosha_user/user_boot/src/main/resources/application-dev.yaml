@@ -21,7 +21,7 @@ mybatis-plus:
 
 logging:
   level:
-    com.alex.user.mapper: debug
+    "[com.alex.user.mapper]": debug
 
 # 业务专属线程池配置
 thread-pool:
