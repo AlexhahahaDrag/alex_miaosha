@@ -309,3 +309,53 @@ INSERT INTO `t_role_permission_info` VALUES (1,'1746681960593309698','8768',NULL
 -- INSERT INTO `t_role_user_info` (...) VALUES (..., 'super_super', ...);
 -- -----------------------------------------------------------------------------
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- 系统消息中心：站内信与用户通知偏好
+DROP TABLE IF EXISTS `sys_message_info_t`;
+CREATE TABLE `sys_message_info_t` (
+  `id` bigint NOT NULL,
+  `org_id` bigint DEFAULT NULL,
+  `user_id` bigint DEFAULT NULL,
+  `msg_type` varchar(32) NOT NULL,
+  `sub_type` varchar(32) DEFAULT NULL,
+  `priority` varchar(16) NOT NULL DEFAULT 'NORMAL',
+  `title` varchar(200) NOT NULL,
+  `content` varchar(1000) NOT NULL,
+  `biz_id` varchar(64) DEFAULT NULL,
+  `biz_type` varchar(32) DEFAULT NULL,
+  `jump_url` varchar(255) DEFAULT NULL,
+  `read_status` tinyint(1) NOT NULL DEFAULT '0',
+  `read_time` datetime DEFAULT NULL,
+  `dedup_key` varchar(128) DEFAULT NULL,
+  `remind_date` date DEFAULT NULL,
+  `creator` bigint DEFAULT NULL,
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updater` bigint DEFAULT NULL,
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `operator` bigint DEFAULT NULL,
+  `operate_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `deleter` bigint DEFAULT NULL,
+  `delete_time` datetime DEFAULT NULL,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_sys_message_dedup` (`dedup_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+DROP TABLE IF EXISTS `user_notice_config_t`;
+CREATE TABLE `user_notice_config_t` (
+  `id` bigint NOT NULL,
+  `user_id` bigint DEFAULT NULL COMMENT '所属用户ID',
+  `notice_code` varchar(32) DEFAULT NULL COMMENT '业务类型编码 (对应枚举 NoticeBizType)',
+  `internal_enabled` tinyint(1) DEFAULT '1' COMMENT '是否接收站内信：1-是，0-否',
+  `wechat_enabled` tinyint(1) DEFAULT '1' COMMENT '是否接收微信模板消息：1-是，0-否',
+  `creator` bigint DEFAULT NULL,
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updater` bigint DEFAULT NULL,
+  `update_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `operator` bigint DEFAULT NULL,
+  `operate_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  `deleter` bigint DEFAULT NULL,
+  `delete_time` datetime DEFAULT NULL,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_notice_config` (`user_id`, `notice_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户个性化消息通知渠道配置表';

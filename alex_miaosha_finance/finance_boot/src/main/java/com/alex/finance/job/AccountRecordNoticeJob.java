@@ -1,7 +1,7 @@
 package com.alex.finance.job;
 
 import com.alex.finance.accountRecordInfo.service.AccountRecordInfoService;
-import com.alex.finance.message.service.SysMessageInfoService;
+import com.alex.finance.reminder.ReminderCollectService;
 import com.xxl.job.core.handler.annotation.XxlJob;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,13 +15,13 @@ import java.time.Duration;
 public class AccountRecordNoticeJob {
 
     private final AccountRecordInfoService accountRecordInfoService;
-    private final SysMessageInfoService sysMessageInfoService;
+    private final ReminderCollectService reminderCollectService;
 
     @XxlJob("accountRecordNoticeHandler")
     public void accountRecordNotice() {
         log.info("===============开始调用快过期账号查询与到期站内信巡检===================");
         long startTime = System.nanoTime();
-        sysMessageInfoService.executeRemindJob();
+        reminderCollectService.executeRemindJob();
         accountRecordInfoService.queryRemindRecordInfo(null);
         log.info("===============结束调用快过期账号查询与到期站内信巡检===================耗时：{}", Duration.ofNanos(System.nanoTime() - startTime));
     }

@@ -105,6 +105,11 @@
             <artifactId>JustAuth</artifactId>
             <version>1.16.5</version>
         </dependency>
+
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>weixin-java-mp</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

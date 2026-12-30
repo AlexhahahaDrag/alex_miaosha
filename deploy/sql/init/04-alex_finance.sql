@@ -435,35 +435,6 @@ CREATE TABLE `prepaid_consume_record_t` (
   UNIQUE KEY `uk_order_no` (`order_no`),
   KEY `idx_card_id` (`card_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='消费卡交易记录表';
-DROP TABLE IF EXISTS `sys_message_info_t`;
-CREATE TABLE `sys_message_info_t` (
-  `id` bigint NOT NULL,
-  `org_id` bigint DEFAULT NULL,
-  `user_id` bigint DEFAULT NULL,
-  `msg_type` varchar(32) NOT NULL,
-  `sub_type` varchar(32) DEFAULT NULL,
-  `priority` varchar(16) NOT NULL DEFAULT 'NORMAL',
-  `title` varchar(200) NOT NULL,
-  `content` varchar(1000) NOT NULL,
-  `biz_id` varchar(64) DEFAULT NULL,
-  `biz_type` varchar(32) DEFAULT NULL,
-  `jump_url` varchar(255) DEFAULT NULL,
-  `read_status` tinyint(1) NOT NULL DEFAULT '0',
-  `read_time` datetime DEFAULT NULL,
-  `dedup_key` varchar(128) DEFAULT NULL,
-  `remind_date` date DEFAULT NULL,
-  `creator` bigint DEFAULT NULL,
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
-  `updater` bigint DEFAULT NULL,
-  `update_time` datetime DEFAULT CURRENT_TIMESTAMP,
-  `operator` bigint DEFAULT NULL,
-  `operate_time` datetime DEFAULT CURRENT_TIMESTAMP,
-  `deleter` bigint DEFAULT NULL,
-  `delete_time` datetime DEFAULT NULL,
-  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_sys_message_dedup` (`dedup_key`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 DROP TABLE IF EXISTS `t_contacts_user`;
 CREATE TABLE `t_contacts_user` (
   `id` bigint NOT NULL COMMENT '主键',
