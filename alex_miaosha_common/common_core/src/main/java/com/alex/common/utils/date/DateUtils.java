@@ -52,6 +52,8 @@ public class DateUtils {
 
     public static final DateTimeFormatter FORMATTER_YYYY_MM_DD = DateTimeFormatter.ofPattern(YYYY_MM_DD);
 
+    public static final DateTimeFormatter FORMATTER_YYYY_MM_DD_HH_MM = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
     public static final DateTimeFormatter FORMATTER_MM_DD = DateTimeFormatter.ofPattern(MM_DD);
 
     public static final DateTimeFormatter FORMATTER_YYYYMMDD = DateTimeFormatter.ofPattern(YYYYMMDD);

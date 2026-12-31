@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -21,6 +22,9 @@ public class AiAnalyzeReq implements Serializable {
 
     @ApiModelProperty(value = "待分析内容（必填）")
     private String content;
+
+    @ApiModelProperty(value = "多模态图片列表（可选，base64 data URL 或裸 base64；仅视觉模型使用）")
+    private List<String> images;
 
     @ApiModelProperty(value = "上下文（可选，结构化参数）")
     private Map<String, Object> context;

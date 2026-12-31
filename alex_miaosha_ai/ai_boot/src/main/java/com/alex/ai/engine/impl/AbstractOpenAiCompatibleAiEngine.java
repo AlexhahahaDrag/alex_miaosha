@@ -105,11 +105,14 @@ public abstract class AbstractOpenAiCompatibleAiEngine implements AiEngine {
         if (llmContent == null || llmContent.trim().isEmpty()) {
             resp.setSummary(engineType().getDisplayName() + " 返回为空。");
             resp.setKeyPoints(List.of());
+            resp.setRawContent("");
             resp.setCostMs(System.currentTimeMillis() - start);
             return resp;
         }
 
         String cleaned = stripMarkdownFences(llmContent);
+        // 保留原始模型输出：OCR 等结构化契约由调用方解析 rawContent，不受 summary/keyPoints 结构限制
+        resp.setRawContent(cleaned);
         try {
             AiStructuredResult structured = objectMapper.readValue(cleaned, AiStructuredResult.class);
             resp.setSummary(structured.getSummary() == null ? "" : structured.getSummary());

@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import com.alex.common.utils.date.DateUtils;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
@@ -51,7 +52,7 @@ public class AiAnalyzeServiceImpl implements AiAnalyzeService {
         String content = req == null ? null : req.getContent();
         String bizType = req == null ? null : req.getBizType();
 
-        String requestId = buildRequestId(bizType, content);
+        String requestId = buildRequestId(bizType, content, req == null ? null : req.getImages());
         String cacheKey = CACHE_PREFIX + buildCacheFingerprint(req);
 
         // 1. 尝试从 Redis 语义指纹缓存命中（缓存命中不受限流额度惩罚）
@@ -61,8 +62,10 @@ public class AiAnalyzeServiceImpl implements AiAnalyzeService {
         }
 
         // 2. 检查租户/用户级调用配额与分钟限流
+        // 视觉请求不降级为纯文本规则引擎（无法识别图片，会产生错误结果）
         String userId = resolveUserId(req);
-        if (isRateLimitOrQuotaExceeded(userId)) {
+        boolean visionRequest = req != null && req.getImages() != null && !req.getImages().isEmpty();
+        if (!visionRequest && isRateLimitOrQuotaExceeded(userId)) {
             log.info("AI rate limit or quota exceeded for user {}. Degrading to RuleBased engine.", userId);
             AiAnalyzeReq degradedReq = new AiAnalyzeReq();
             degradedReq.setBizType(bizType);
@@ -125,7 +128,7 @@ public class AiAnalyzeServiceImpl implements AiAnalyzeService {
         long start = System.currentTimeMillis();
         String content = req == null ? null : req.getContent();
         String bizType = req == null ? null : req.getBizType();
-        String requestId = buildRequestId(bizType, content);
+        String requestId = buildRequestId(bizType, content, req == null ? null : req.getImages());
         aiEngineRouter.analyzeStream(req, requestId, start, sink);
     }
 
@@ -176,7 +179,8 @@ public class AiAnalyzeServiceImpl implements AiAnalyzeService {
                 Map<String, Object> sorted = new TreeMap<>(req.getContext());
                 contextJson = objectMapper.writeValueAsString(sorted);
             }
-            String raw = bizType + "|" + content + "|" + contextJson;
+            String imagesDigest = digestImages(req.getImages());
+            String raw = bizType + "|" + content + "|" + contextJson + "|" + imagesDigest;
             byte[] digest = md.digest(raw.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             for (byte b : digest) {
@@ -189,10 +193,36 @@ public class AiAnalyzeServiceImpl implements AiAnalyzeService {
         }
     }
 
-    private String buildRequestId(String bizType, String content) {
+    private String digestImages(List<String> images) {
+        if (images == null || images.isEmpty()) {
+            return "";
+        }
+        try {
+            MessageDigest imageMd = MessageDigest.getInstance("SHA-256");
+            for (String image : images) {
+                if (image != null) {
+                    imageMd.update(image.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+            return hex(imageMd.digest());
+        } catch (Exception e) {
+            return String.valueOf(images.hashCode());
+        }
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            sb.append(String.format("%02x", b));
+        }
+        return sb.toString();
+    }
+
+    private String buildRequestId(String bizType, String content, List<String> images) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            String raw = (bizType == null ? "" : bizType) + "|" + (content == null ? "" : content) + "|" + Instant.now().toEpochMilli();
+            String raw = (bizType == null ? "" : bizType) + "|" + (content == null ? "" : content)
+                    + "|" + digestImages(images) + "|" + Instant.now().toEpochMilli();
             byte[] digest = md.digest(raw.getBytes(StandardCharsets.UTF_8));
             // 取前 12 bytes 足够做追踪（避免超长）
             StringBuilder sb = new StringBuilder("ai-");

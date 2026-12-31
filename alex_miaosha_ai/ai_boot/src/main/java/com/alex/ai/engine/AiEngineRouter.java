@@ -36,8 +36,12 @@ public class AiEngineRouter {
                 aiProperties == null ? null : aiProperties.getEngine());
         AiEngine desiredEngine = findEngineOrNull(desiredKey);
 
-        // 找不到/不可用
+        // 找不到/不可用；视觉请求不可降级为纯文本规则引擎（会产生错误的识别结果）
         if (desiredEngine == null || !desiredEngine.isEnabled(aiProperties)) {
+            if (hasImages(req)) {
+                throw new AiException(ResultEnum.AI_ENGINE_UNAVAILABLE.getCode(),
+                        ResultEnum.AI_ENGINE_UNAVAILABLE.getValue() + ": vision engine required");
+            }
             if (isFallbackEnabled()) {
                 return ruleBasedAiEngine.analyze(req, requestId, start);
             }
@@ -68,6 +72,11 @@ public class AiEngineRouter {
         AiEngine desiredEngine = findEngineOrNull(desiredKey);
 
         if (desiredEngine == null || !desiredEngine.isEnabled(aiProperties)) {
+            if (hasImages(req)) {
+                sink.error(ResultEnum.AI_ENGINE_UNAVAILABLE.getCode(),
+                        ResultEnum.AI_ENGINE_UNAVAILABLE.getValue() + ": vision engine required");
+                return;
+            }
             if (isFallbackEnabled()) {
                 emitRuleFallback(req, requestId, start, sink, desiredKey);
                 return;
@@ -144,7 +153,7 @@ public class AiEngineRouter {
                                            String engineKey, Exception e) {
         String safeKey = engineKey == null ? "" : engineKey;
         log.error("AI 引擎调用失败。engine={}, requestId={}, err={}", safeKey, requestId, e.getMessage(), e);
-        if (!isFallbackEnabled()) {
+        if (!isFallbackEnabled() || hasImages(req)) {
             String detail = (e.getMessage() != null && !e.getMessage().isBlank())
                     ? e.getMessage()
                     : ResultEnum.AI_ENGINE_CALL_FAILED.getValue();
@@ -163,7 +172,7 @@ public class AiEngineRouter {
 
     private void handleLlmStreamFailure(AiAnalyzeReq req, String requestId, long start,
                                         AiStreamSink sink, String failedEngineKey, String detail) {
-        if (isFallbackEnabled()) {
+        if (isFallbackEnabled() && !hasImages(req)) {
             emitRuleFallback(req, requestId, start, sink, failedEngineKey);
             return;
         }
@@ -188,6 +197,10 @@ public class AiEngineRouter {
             sink.delta(resp.getSummary());
         }
         sink.done(resp);
+    }
+
+    private boolean hasImages(AiAnalyzeReq req) {
+        return req != null && req.getImages() != null && !req.getImages().isEmpty();
     }
 
     private boolean isFallbackEnabled() {

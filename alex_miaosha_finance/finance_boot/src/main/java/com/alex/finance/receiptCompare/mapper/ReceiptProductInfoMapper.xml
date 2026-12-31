@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.alex.finance.receiptCompare.mapper.ReceiptProductInfoMapper">
+
+    <sql id="columns">
+        p.id, p.brand, p.name, p.spec, p.category, p.unit, p.remark, p.create_time, p.operate_time
+    </sql>
+
+    <select id="search" resultType="com.alex.finance.receiptCompare.entity.ReceiptProductInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_product_info_t p
+        WHERE p.is_delete = 0
+        <if test="query.brand != null and query.brand != ''">
+            AND p.brand = #{query.brand}
+        </if>
+        <if test="query.category != null and query.category != ''">
+            AND p.category = #{query.category}
+        </if>
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (
+                p.name LIKE CONCAT('%', #{query.keyword}, '%')
+                OR p.brand LIKE CONCAT('%', #{query.keyword}, '%')
+                OR p.spec LIKE CONCAT('%', #{query.keyword}, '%')
+            )
+        </if>
+        ORDER BY p.operate_time DESC, p.id DESC
+        LIMIT 200
+    </select>
+
+    <select id="findByTriple" resultType="com.alex.finance.receiptCompare.entity.ReceiptProductInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_product_info_t p
+        WHERE p.is_delete = 0 AND p.brand = #{brand} AND p.name = #{name} AND p.spec = #{spec}
+        LIMIT 1
+    </select>
+</mapper>

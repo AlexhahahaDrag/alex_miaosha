@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.alex.finance.receiptCompare.mapper.ReceiptMarketCardTxnInfoMapper">
+
+    <sql id="columns">
+        t.id, t.org_id, t.user_id, t.market_card_id, t.txn_type, t.amount,
+        t.balance_after, t.receipt_id, t.txn_time, t.remark, t.create_time, t.operate_time
+    </sql>
+
+    <select id="listByCard" resultType="com.alex.api.finance.receiptCompare.vo.MarketCardTxnVo">
+        SELECT <include refid="columns"/>
+        FROM receipt_market_card_txn_info_t t
+        WHERE t.is_delete = 0 AND t.market_card_id = #{cardId}
+        ORDER BY t.txn_time DESC, t.id DESC
+    </select>
+
+    <select id="findByReceiptId" resultType="com.alex.finance.receiptCompare.entity.ReceiptMarketCardTxnInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_market_card_txn_info_t t
+        WHERE t.is_delete = 0 AND t.receipt_id = #{receiptId}
+        ORDER BY t.id ASC
+    </select>
+</mapper>

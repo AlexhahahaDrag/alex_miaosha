@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.alex.finance.receiptCompare.mapper.ReceiptProductAliasInfoMapper">
+
+    <sql id="columns">
+        a.id, a.org_id, a.user_id, a.raw_name, a.product_id, a.create_time, a.operate_time
+    </sql>
+
+    <select id="listScoped" resultType="com.alex.finance.receiptCompare.entity.ReceiptProductAliasInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_product_alias_info_t a
+        WHERE a.is_delete = 0
+    </select>
+
+    <select id="findByUserAndRawNames" resultType="com.alex.finance.receiptCompare.entity.ReceiptProductAliasInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_product_alias_info_t a
+        WHERE a.is_delete = 0 AND a.user_id = #{userId}
+        <if test="rawNames != null and rawNames.size() > 0">
+            AND a.raw_name IN
+            <foreach collection="rawNames" item="rawName" open="(" separator="," close=")">
+                #{rawName}
+            </foreach>
+        </if>
+    </select>
+
+    <insert id="insertIgnore" parameterType="com.alex.finance.receiptCompare.entity.ReceiptProductAliasInfo">
+        INSERT IGNORE INTO receipt_product_alias_info_t
+            (id, org_id, user_id, raw_name, product_id, creator, create_time, updater, update_time,
+             operator, operate_time, deleter, delete_time, is_delete)
+        VALUES
+            (#{alias.id}, #{alias.orgId}, #{alias.userId}, #{alias.rawName}, #{alias.productId},
+             #{alias.creator}, #{alias.createTime}, #{alias.updater}, #{alias.updateTime},
+             #{alias.operator}, #{alias.operateTime}, #{alias.deleter}, #{alias.deleteTime}, 0)
+    </insert>
+</mapper>

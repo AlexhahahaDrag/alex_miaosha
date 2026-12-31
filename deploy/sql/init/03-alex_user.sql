@@ -359,3 +359,33 @@ CREATE TABLE `user_notice_config_t` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_user_notice_config` (`user_id`, `notice_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户个性化消息通知渠道配置表';
+
+-- -----------------------------------------------------------------------------
+-- 小票比价 RBAC 菜单与权限基础数据
+-- -----------------------------------------------------------------------------
+INSERT INTO `t_menu_info` (`id`, `name`, `path`, `title`, `component`, `redirect`, `icon`, `hide_in_menu`, `parent_id`, `summary`, `status`, `creator`, `create_time`, `updater`, `update_time`, `deleter`, `delete_time`, `is_delete`, `operator`, `operate_time`, `order_by`, `show_in_home`, `permission_code`) VALUES
+(2026123100000000001,'receiptCompare','/selfFinance/receiptCompare','小票比价','/src/views/selfFinance/receiptCompare/index.vue',NULL,'receipt','0',6789,'小票比价与超市购物卡','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,45,'1','selfFinance:receiptCompare');
+
+INSERT INTO `t_permission_info` (`id`, `permission_code`, `permission_name`, `summary`, `status`, `creator`, `create_time`, `updater`, `update_time`, `deleter`, `delete_time`, `is_delete`, `operator`, `operate_time`, `options`, `parent_id`) VALUES
+(2026123100000000011,'selfFinance:receiptCompare:view','小票比价查看','查看小票列表/详情/比价走势与月度统计','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,'/selfFinance/receiptCompare',8768),
+(2026123100000000012,'selfFinance:receiptCompare:upload','小票上传识别','上传小票/价签照片并识别入库','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,'/selfFinance/receiptCompare',8768),
+(2026123100000000013,'selfFinance:receiptCompare:edit','小票纠错与归一','纠错小票、绑定超市、确认商品归一','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,'/selfFinance/receiptCompare',8768),
+(2026123100000000014,'selfFinance:receiptCompare:delete','小票作废','作废删除小票并自动冲正已扣卡余额','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,'/selfFinance/receiptCompare',8768),
+(2026123100000000015,'selfFinance:receiptCompare:card','超市购物卡管理','超市卡初始化、充值与余额校正','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL,'/selfFinance/receiptCompare',8768);
+
+INSERT INTO `t_role_permission_info` (`id`, `role_id`, `permission_id`, `summary`, `status`, `creator`, `create_time`, `updater`, `update_time`, `deleter`, `delete_time`, `is_delete`, `operator`, `operate_time`) VALUES
+(2026123100000000101,'1746681834919378946','2026123100000000011','init: grant receiptCompare to super_super','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000102,'1746681834919378946','2026123100000000012','init: grant receiptCompare to super_super','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000103,'1746681834919378946','2026123100000000013','init: grant receiptCompare to super_super','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000104,'1746681834919378946','2026123100000000014','init: grant receiptCompare to super_super','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000105,'1746681834919378946','2026123100000000015','init: grant receiptCompare to super_super','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000106,'1746681527472701441','2026123100000000011','init: grant receiptCompare to family_admin','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000107,'1746681527472701441','2026123100000000012','init: grant receiptCompare to family_admin','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000108,'1746681527472701441','2026123100000000013','init: grant receiptCompare to family_admin','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000109,'1746681527472701441','2026123100000000014','init: grant receiptCompare to family_admin','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000110,'1746681527472701441','2026123100000000015','init: grant receiptCompare to family_admin','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000111,'1746681960593309698','2026123100000000011','init: grant receiptCompare to finance_user','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000112,'1746681960593309698','2026123100000000012','init: grant receiptCompare to finance_user','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000113,'1746681960593309698','2026123100000000013','init: grant receiptCompare to finance_user','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000114,'1746681960593309698','2026123100000000014','init: grant receiptCompare to finance_user','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL),
+(2026123100000000115,'1746681960593309698','2026123100000000015','init: grant receiptCompare to finance_user','1',NULL,NULL,NULL,NULL,NULL,NULL,0,NULL,NULL);

@@ -28,6 +28,9 @@ public class OpenAiChatCompletionRequest {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public static class Message {
         private String role;
-        private String content;
+        /**
+         * 兼容纯文本 String 与 OpenAI 多模态 content part 数组 List&lt;Map&gt;。
+         */
+        private Object content;
     }
 }

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.alex.finance.receiptCompare.mapper.ReceiptItemInfoMapper">
+
+    <sql id="voColumns">
+        i.id, i.org_id, i.user_id, i.receipt_id, i.product_id, p.name AS product_name,
+        i.raw_name, i.unit_price, i.quantity, i.discount, i.amount, i.actual_amount, i.is_purchased,
+        i.create_time, i.operate_time
+    </sql>
+
+    <select id="listByReceipt" resultType="com.alex.api.finance.receiptCompare.vo.ReceiptItemVo">
+        SELECT <include refid="voColumns"/>
+        FROM receipt_item_info_t i
+        LEFT JOIN receipt_product_info_t p ON p.id = i.product_id AND p.is_delete = 0
+        WHERE i.is_delete = 0 AND i.receipt_id = #{receiptId}
+        ORDER BY i.id ASC
+    </select>
+
+    <select id="listPending" resultType="com.alex.api.finance.receiptCompare.vo.PendingItemVo">
+        SELECT i.receipt_id, i.id AS item_id, i.raw_name, i.unit_price,
+               r.receipt_type, r.purchase_time
+        FROM receipt_item_info_t i
+        INNER JOIN receipt_info_t r ON r.id = i.receipt_id AND r.is_delete = 0
+        WHERE i.is_delete = 0 AND i.product_id IS NULL
+        ORDER BY r.purchase_time DESC, i.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 历史价格走势：仅归一商品、仅单价有效；每次购买一个点，价签点 is_purchased=0 -->
+    <select id="priceTrend" resultType="com.alex.api.finance.receiptCompare.vo.PriceTrendPointVo">
+        SELECT IFNULL(r.purchase_time, i.create_time) AS purchase_time,
+               IFNULL(c.market_name, '未绑定超市') AS market_name,
+               i.unit_price, i.is_purchased, i.receipt_id
+        FROM receipt_item_info_t i
+        INNER JOIN receipt_info_t r ON r.id = i.receipt_id AND r.is_delete = 0
+        LEFT JOIN receipt_market_card_info_t c ON c.id = r.market_card_id AND c.is_delete = 0
+        WHERE i.is_delete = 0
+          AND i.product_id = #{productId}
+          AND i.unit_price IS NOT NULL
+          AND i.unit_price &gt; 0
+        ORDER BY purchase_time ASC, i.id ASC
+        LIMIT 1000
+    </select>
+
+    <!-- 各超市最近价与最低价（仅已购买记录） -->
+    <select id="bestPrice" resultType="com.alex.api.finance.receiptCompare.vo.BestPriceVo">
+        SELECT #{productId} AS product_id,
+               IFNULL(c.market_name, '未绑定超市') AS market_name,
+               MIN(i.unit_price) AS min_price,
+               SUBSTRING_INDEX(GROUP_CONCAT(i.unit_price ORDER BY IFNULL(r.purchase_time, i.create_time) DESC, i.id DESC), ',', 1) AS latest_price,
+               MAX(IFNULL(r.purchase_time, i.create_time)) AS latest_time
+        FROM receipt_item_info_t i
+        INNER JOIN receipt_info_t r ON r.id = i.receipt_id AND r.is_delete = 0
+        LEFT JOIN receipt_market_card_info_t c ON c.id = r.market_card_id AND c.is_delete = 0
+        WHERE i.is_delete = 0
+          AND i.product_id = #{productId}
+          AND i.is_purchased = 1
+          AND i.unit_price IS NOT NULL
+          AND i.unit_price &gt; 0
+        GROUP BY IFNULL(c.market_name, '未绑定超市')
+        ORDER BY min_price ASC
+    </select>
+
+    <select id="findByReceiptId" resultType="com.alex.finance.receiptCompare.entity.ReceiptItemInfo">
+        SELECT i.id, i.org_id, i.user_id, i.receipt_id, i.product_id, i.raw_name,
+               i.unit_price, i.quantity, i.discount, i.amount, i.actual_amount, i.is_purchased,
+               i.create_time, i.operate_time
+        FROM receipt_item_info_t i
+        WHERE i.is_delete = 0 AND i.receipt_id = #{receiptId}
+        ORDER BY i.id ASC
+    </select>
+
+    <update id="logicalDeleteByReceiptId">
+        UPDATE receipt_item_info_t
+        SET is_delete = 1, deleter = #{operator}, delete_time = #{now},
+            updater = #{operator}, update_time = #{now},
+            operator = #{operator}, operate_time = #{now}
+        WHERE receipt_id = #{receiptId} AND user_id = #{userId} AND is_delete = 0
+    </update>
+</mapper>

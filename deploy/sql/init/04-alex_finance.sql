@@ -709,4 +709,162 @@ INSERT INTO `gift_event_type_option_t` (
 (9100000000000000005, 0, 0, 'SYSTEM', 'BIRTHDAY', '寿宴', 5, NOW(), 0, NOW()),
 (9100000000000000006, 0, 0, 'SYSTEM', 'OTHER', '其他', 6, NOW(), 0, NOW());
 
+
+-- -----------------------------------------------------------------------------
+-- 小票比价模块（6 张表，统一 receipt_ 前缀，ENGINE/CHARSET 对齐 gift_record_info_t）
+-- 唯一键不含 is_delete；逻辑删除时由业务层偏移唯一字段释放占用
+-- -----------------------------------------------------------------------------
+DROP TABLE IF EXISTS `receipt_market_card_info_t`;
+CREATE TABLE `receipt_market_card_info_t` (
+  `id` bigint NOT NULL COMMENT 'id',
+  `org_id` bigint NOT NULL COMMENT '机构ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `market_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '超市名',
+  `aliases` varchar(512) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '别名，逗号分隔',
+  `has_card` tinyint NOT NULL DEFAULT '1' COMMENT '是否有储值卡：1-是，0-现金超市',
+  `current_balance` decimal(12,2) DEFAULT NULL COMMENT '当前余额（冗余快照，由流水维护）',
+  `status` varchar(1) DEFAULT '1' COMMENT '状态',
+  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+  `creator` bigint DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `updater` bigint DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `operator` bigint DEFAULT NULL COMMENT '操作人',
+  `operate_time` datetime DEFAULT NULL COMMENT '操作时间',
+  `deleter` bigint DEFAULT NULL COMMENT '删除人',
+  `delete_time` datetime DEFAULT NULL COMMENT '删除时间',
+  `is_delete` tinyint DEFAULT '0' COMMENT '是否删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_receipt_market_card_user_name` (`user_id`,`market_name`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='小票比价-超市购物卡';
+
+DROP TABLE IF EXISTS `receipt_market_card_txn_info_t`;
+CREATE TABLE `receipt_market_card_txn_info_t` (
+  `id` bigint NOT NULL COMMENT 'id',
+  `org_id` bigint NOT NULL COMMENT '机构ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `market_card_id` bigint NOT NULL COMMENT '超市购物卡ID',
+  `txn_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'INIT/RECHARGE/CONSUME/REVERSE/ADJUST',
+  `amount` decimal(12,2) NOT NULL COMMENT '变动金额（正负）',
+  `balance_after` decimal(12,2) NOT NULL COMMENT '变动后余额',
+  `receipt_id` bigint DEFAULT NULL COMMENT '关联小票ID',
+  `txn_time` datetime DEFAULT NULL COMMENT '交易时间',
+  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+  `creator` bigint DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `updater` bigint DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `operator` bigint DEFAULT NULL COMMENT '操作人',
+  `operate_time` datetime DEFAULT NULL COMMENT '操作时间',
+  `deleter` bigint DEFAULT NULL COMMENT '删除人',
+  `delete_time` datetime DEFAULT NULL COMMENT '删除时间',
+  `is_delete` tinyint DEFAULT '0' COMMENT '是否删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_receipt_card_txn_card_time` (`market_card_id`,`txn_time`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='小票比价-超市购物卡流水';
+
+DROP TABLE IF EXISTS `receipt_product_info_t`;
+CREATE TABLE `receipt_product_info_t` (
+  `id` bigint NOT NULL COMMENT 'id',
+  `brand` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '' COMMENT '品牌',
+  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '商品名',
+  `spec` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '' COMMENT '规格',
+  `category` varchar(128) DEFAULT NULL COMMENT '分类',
+  `unit` varchar(32) DEFAULT NULL COMMENT '单位',
+  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+  `creator` bigint DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `updater` bigint DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `operator` bigint DEFAULT NULL COMMENT '操作人',
+  `operate_time` datetime DEFAULT NULL COMMENT '操作时间',
+  `deleter` bigint DEFAULT NULL COMMENT '删除人',
+  `delete_time` datetime DEFAULT NULL COMMENT '删除时间',
+  `is_delete` tinyint DEFAULT '0' COMMENT '是否删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_receipt_product_brand_name_spec` (`brand`,`name`,`spec`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='小票比价-标准商品（全局共享）';
+
+DROP TABLE IF EXISTS `receipt_product_alias_info_t`;
+CREATE TABLE `receipt_product_alias_info_t` (
+  `id` bigint NOT NULL COMMENT 'id',
+  `org_id` bigint NOT NULL COMMENT '机构ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `raw_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '小票原文名',
+  `product_id` bigint NOT NULL COMMENT '标准商品ID',
+  `creator` bigint DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `updater` bigint DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `operator` bigint DEFAULT NULL COMMENT '操作人',
+  `operate_time` datetime DEFAULT NULL COMMENT '操作时间',
+  `deleter` bigint DEFAULT NULL COMMENT '删除人',
+  `delete_time` datetime DEFAULT NULL COMMENT '删除时间',
+  `is_delete` tinyint DEFAULT '0' COMMENT '是否删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_receipt_product_alias_user_raw` (`user_id`,`raw_name`) USING BTREE,
+  KEY `idx_receipt_product_alias_product` (`product_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='小票比价-商品别名';
+
+DROP TABLE IF EXISTS `receipt_info_t`;
+CREATE TABLE `receipt_info_t` (
+  `id` bigint NOT NULL COMMENT 'id',
+  `org_id` bigint NOT NULL COMMENT '机构ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `market_card_id` bigint DEFAULT NULL COMMENT '超市购物卡ID（价签可空）',
+  `receipt_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'PAPER/ELEC/TAKEOUT/PRICE_TAG',
+  `purchase_time` datetime DEFAULT NULL COMMENT '购买时间',
+  `total_amount` decimal(12,2) DEFAULT NULL COMMENT '折前总额（后端按Σitems.amount计算回填）',
+  `order_discount` decimal(12,2) NOT NULL DEFAULT '0.00' COMMENT '整单优惠',
+  `pay_amount` decimal(12,2) DEFAULT NULL COMMENT '实付',
+  `pay_way` varchar(16) DEFAULT NULL COMMENT 'CARD/CASH/OTHER',
+  `pay_way_source` varchar(16) DEFAULT NULL COMMENT 'OCR/DEFAULT/MANUAL',
+  `check_status` varchar(16) NOT NULL DEFAULT 'PENDING' COMMENT 'OK/DIFF/PENDING',
+  `file_info_id` bigint DEFAULT NULL COMMENT '原图OSS文件ID',
+  `image_hash` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '图片SHA-256幂等键',
+  `ocr_raw` longtext COMMENT '识别原始JSON',
+  `remark` varchar(255) DEFAULT NULL COMMENT '备注',
+  `creator` bigint DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `updater` bigint DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `operator` bigint DEFAULT NULL COMMENT '操作人',
+  `operate_time` datetime DEFAULT NULL COMMENT '操作时间',
+  `deleter` bigint DEFAULT NULL COMMENT '删除人',
+  `delete_time` datetime DEFAULT NULL COMMENT '删除时间',
+  `is_delete` tinyint DEFAULT '0' COMMENT '是否删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `uk_receipt_user_image_hash` (`user_id`,`image_hash`) USING BTREE,
+  KEY `idx_receipt_user_time` (`user_id`,`purchase_time`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='小票比价-小票主表';
+
+DROP TABLE IF EXISTS `receipt_item_info_t`;
+CREATE TABLE `receipt_item_info_t` (
+  `id` bigint NOT NULL COMMENT 'id',
+  `org_id` bigint NOT NULL COMMENT '机构ID',
+  `user_id` bigint NOT NULL COMMENT '用户ID',
+  `receipt_id` bigint NOT NULL COMMENT '小票ID',
+  `product_id` bigint DEFAULT NULL COMMENT '标准商品ID（未归一为空）',
+  `raw_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '小票原文名',
+  `unit_price` decimal(12,2) DEFAULT NULL COMMENT '单价',
+  `quantity` decimal(10,3) NOT NULL DEFAULT '1.000' COMMENT '数量（支持称重小数）',
+  `discount` decimal(12,2) NOT NULL DEFAULT '0.00' COMMENT '逐项折扣金额',
+  `amount` decimal(12,2) NOT NULL DEFAULT '0.00' COMMENT '折前小计（unit_price×quantity）',
+  `actual_amount` decimal(12,2) NOT NULL DEFAULT '0.00' COMMENT '折后小计（amount-discount，后端回填）',
+  `is_purchased` tinyint NOT NULL DEFAULT '1' COMMENT '是否购买：1-是，0-价签',
+  `creator` bigint DEFAULT NULL COMMENT '创建人',
+  `create_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `updater` bigint DEFAULT NULL COMMENT '更新人',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `operator` bigint DEFAULT NULL COMMENT '操作人',
+  `operate_time` datetime DEFAULT NULL COMMENT '操作时间',
+  `deleter` bigint DEFAULT NULL COMMENT '删除人',
+  `delete_time` datetime DEFAULT NULL COMMENT '删除时间',
+  `is_delete` tinyint DEFAULT '0' COMMENT '是否删除',
+  PRIMARY KEY (`id`) USING BTREE,
+  KEY `idx_receipt_item_receipt` (`receipt_id`) USING BTREE,
+  KEY `idx_receipt_item_product` (`product_id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='小票比价-小票明细';
+
+
 SET FOREIGN_KEY_CHECKS = 1;

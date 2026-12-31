@@ -54,9 +54,7 @@ public class OpenAiCompatibleClient {
         String url = buildUrl(props);
         OpenAiChatCompletionRequest body = buildRequestBody(req, props, false);
 
-        int timeoutMs = props.getTimeoutMs() == null || props.getTimeoutMs() <= 0
-                ? 15000
-                : props.getTimeoutMs();
+        int timeoutMs = resolveChatTimeoutMs(req, props);
         WebClient webClient = AiHttpConfig.buildAiWebClient(timeoutMs);
 
         OpenAiChatCompletionResponse data;
@@ -126,9 +124,7 @@ public class OpenAiCompatibleClient {
         String url = buildUrl(props);
         OpenAiChatCompletionRequest body = buildRequestBody(req, props, true);
 
-        int baseTimeoutMs = props.getTimeoutMs() == null || props.getTimeoutMs() <= 0
-                ? 15000
-                : props.getTimeoutMs();
+        int baseTimeoutMs = resolveChatTimeoutMs(req, props);
         int streamReadMs = readTimeoutMs > 0 ? readTimeoutMs : 120000;
         int timeoutMs = Math.max(baseTimeoutMs, streamReadMs);
         WebClient webClient = AiHttpConfig.buildAiWebClient(timeoutMs);
@@ -242,12 +238,21 @@ public class OpenAiCompatibleClient {
 
         OpenAiChatCompletionRequest.Message user = new OpenAiChatCompletionRequest.Message();
         user.setRole("user");
-        user.setContent(AiPromptBuilder.buildUserPrompt(req, objectMapper));
+        user.setContent(AiPromptBuilder.buildUserContent(req, objectMapper));
         messages.add(user);
 
         request.setMessages(messages);
         request.setStream(stream);
         return request;
+    }
+
+    /** 视觉请求（多商品小票识图）至少放宽到 60s，避免默认 15s 超时。 */
+    private int resolveChatTimeoutMs(AiAnalyzeReq req, OpenAiCompatibleProperties props) {
+        int configured = props.getTimeoutMs() == null || props.getTimeoutMs() <= 0
+                ? 15000
+                : props.getTimeoutMs();
+        boolean vision = req != null && req.getImages() != null && !req.getImages().isEmpty();
+        return vision ? Math.max(configured, 60000) : configured;
     }
 
     private String pickFirstNotBlank(String a, String b) {

@@ -30,6 +30,9 @@ public class AiAnalyzeResp implements Serializable {
 
     @ApiModelProperty(value = "耗时（毫秒）")
     private Long costMs;
+
+    @ApiModelProperty(value = "模型原始输出文本（供结构化 JSON 契约消费，如小票识别）")
+    private String rawContent;
 }
 
 

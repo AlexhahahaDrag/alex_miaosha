@@ -10,3 +10,5 @@ ai:
     model: deepseek-chat
   sensenova:
     api-key: ${AI_SENSENOVA_API_KEY}
+    # 小票/价签识图须使用支持视觉的 SenseNova 模型名，留空则回退默认模型
+    model: ${AI_SENSENOVA_VISION_MODEL}

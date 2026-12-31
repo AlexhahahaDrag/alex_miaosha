@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.alex.finance.receiptCompare.mapper.ReceiptMarketCardInfoMapper">
+
+    <sql id="columns">
+        c.id, c.org_id, c.user_id, c.market_name, c.aliases, c.has_card,
+        c.current_balance, c.status, c.remark, c.create_time, c.operate_time
+    </sql>
+
+    <select id="listScoped" resultType="com.alex.finance.receiptCompare.entity.ReceiptMarketCardInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_market_card_info_t c
+        WHERE c.is_delete = 0
+        <if test="keyword != null and keyword != ''">
+            AND (c.market_name LIKE CONCAT('%', #{keyword}, '%') OR c.aliases LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY c.operate_time DESC, c.id DESC
+    </select>
+
+    <select id="getScoped" resultType="com.alex.finance.receiptCompare.entity.ReceiptMarketCardInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_market_card_info_t c
+        WHERE c.is_delete = 0 AND c.id = #{id}
+    </select>
+
+    <select id="findByUserAndName" resultType="com.alex.finance.receiptCompare.entity.ReceiptMarketCardInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_market_card_info_t c
+        WHERE c.is_delete = 0 AND c.user_id = #{userId} AND c.market_name = #{marketName}
+        LIMIT 1
+    </select>
+
+    <select id="findByUserAndNames" resultType="com.alex.finance.receiptCompare.entity.ReceiptMarketCardInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_market_card_info_t c
+        WHERE c.is_delete = 0 AND c.user_id = #{userId}
+        <if test="names != null and names.size() > 0">
+            AND (
+            <foreach collection="names" item="name" separator=" OR ">
+                c.market_name = #{name} OR FIND_IN_SET(#{name}, REPLACE(IFNULL(c.aliases, ''), '，', ',')) &gt; 0
+            </foreach>
+            )
+        </if>
+    </select>
+
+    <select id="lockById" resultType="com.alex.finance.receiptCompare.entity.ReceiptMarketCardInfo">
+        SELECT <include refid="columns"/>
+        FROM receipt_market_card_info_t c
+        WHERE c.is_delete = 0 AND c.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <update id="updateBalance">
+        UPDATE receipt_market_card_info_t
+        SET current_balance = #{balance}, updater = #{operator}, update_time = #{now},
+            operator = #{operator}, operate_time = #{now}
+        WHERE id = #{id} AND user_id = #{userId} AND is_delete = 0
+    </update>
+</mapper>

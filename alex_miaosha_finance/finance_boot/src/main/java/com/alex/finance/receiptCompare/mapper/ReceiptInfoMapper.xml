@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.alex.finance.receiptCompare.mapper.ReceiptInfoMapper">
+
+    <sql id="voColumns">
+        r.id, r.org_id, r.user_id, r.market_card_id, c.market_name,
+        r.receipt_type, r.purchase_time, r.total_amount, r.order_discount, r.pay_amount,
+        r.pay_way, r.pay_way_source, r.check_status, r.file_info_id, r.image_hash,
+        r.ocr_raw, r.remark, r.create_time, r.operate_time
+    </sql>
+
+    <sql id="queryConditions">
+        <if test="query != null">
+            <if test="query.marketCardId != null">
+                AND r.market_card_id = #{query.marketCardId}
+            </if>
+            <if test="query.receiptType != null and query.receiptType != ''">
+                AND r.receipt_type = #{query.receiptType}
+            </if>
+            <if test="query.checkStatus != null and query.checkStatus != ''">
+                AND r.check_status = #{query.checkStatus}
+            </if>
+            <if test="query.startTime != null">
+                AND r.purchase_time &gt;= #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                AND r.purchase_time &lt;= #{query.endTime}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND (c.market_name LIKE CONCAT('%', #{query.keyword}, '%') OR r.remark LIKE CONCAT('%', #{query.keyword}, '%'))
+            </if>
+        </if>
+    </sql>
+
+    <select id="getPage" resultType="com.alex.api.finance.receiptCompare.vo.ReceiptInfoVo">
+        SELECT <include refid="voColumns"/>
+        FROM receipt_info_t r
+        LEFT JOIN receipt_market_card_info_t c
+            ON c.id = r.market_card_id AND c.is_delete = 0
+        <where>
+            r.is_delete = 0
+            <include refid="queryConditions"/>
+        </where>
+        ORDER BY r.purchase_time DESC, r.id DESC
+    </select>
+
+    <select id="getScoped" resultType="com.alex.api.finance.receiptCompare.vo.ReceiptInfoVo">
+        SELECT <include refid="voColumns"/>
+        FROM receipt_info_t r
+        LEFT JOIN receipt_market_card_info_t c
+            ON c.id = r.market_card_id AND c.is_delete = 0
+        WHERE r.is_delete = 0 AND r.id = #{id}
+    </select>
+
+    <select id="listEntities" resultType="com.alex.finance.receiptCompare.entity.ReceiptInfo">
+        SELECT r.id, r.org_id, r.user_id, r.market_card_id, r.receipt_type, r.purchase_time,
+               r.total_amount, r.order_discount, r.pay_amount, r.pay_way, r.pay_way_source,
+               r.check_status, r.file_info_id, r.image_hash, r.ocr_raw, r.remark,
+               r.create_time, r.operate_time
+        FROM receipt_info_t r
+        <where>
+            r.is_delete = 0
+            <include refid="queryConditions"/>
+        </where>
+        ORDER BY r.purchase_time DESC, r.id DESC
+    </select>
+
+    <!-- 月度超市汇总：价签不进消费统计（is_purchased 由明细决定，此处排除 PRICE_TAG 小票） -->
+    <select id="statsMonthly" resultType="com.alex.api.finance.receiptCompare.vo.MonthlyStatVo">
+        SELECT DATE_FORMAT(r.purchase_time, '%Y-%m') AS month,
+               IFNULL(c.market_name, '未绑定超市') AS market_name,
+               SUM(r.pay_amount) AS total_pay_amount,
+               COUNT(1) AS receipt_count
+        FROM receipt_info_t r
+        LEFT JOIN receipt_market_card_info_t c
+            ON c.id = r.market_card_id AND c.is_delete = 0
+        <where>
+            r.is_delete = 0
+            AND r.receipt_type != 'PRICE_TAG'
+            <if test="startTime != null">
+                AND r.purchase_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND r.purchase_time &lt;= #{endTime}
+            </if>
+        </where>
+        GROUP BY DATE_FORMAT(r.purchase_time, '%Y-%m'), IFNULL(c.market_name, '未绑定超市')
+        ORDER BY month DESC, market_name ASC
+    </select>
+
+    <select id="findByUserAndImageHash" resultType="com.alex.finance.receiptCompare.entity.ReceiptInfo">
+        SELECT r.id, r.org_id, r.user_id, r.market_card_id, r.receipt_type, r.purchase_time,
+               r.total_amount, r.order_discount, r.pay_amount, r.pay_way, r.pay_way_source,
+               r.check_status, r.file_info_id, r.image_hash, r.ocr_raw, r.remark,
+               r.create_time, r.operate_time
+        FROM receipt_info_t r
+        WHERE r.is_delete = 0 AND r.user_id = #{userId} AND r.image_hash = #{imageHash}
+        LIMIT 1
+    </select>
+
+    <select id="lockById" resultType="com.alex.finance.receiptCompare.entity.ReceiptInfo">
+        SELECT r.id, r.org_id, r.user_id, r.market_card_id, r.receipt_type, r.purchase_time,
+               r.total_amount, r.order_discount, r.pay_amount, r.pay_way, r.pay_way_source,
+               r.check_status, r.file_info_id, r.image_hash, r.ocr_raw, r.remark,
+               r.create_time, r.operate_time
+        FROM receipt_info_t r
+        WHERE r.is_delete = 0 AND r.id = #{id}
+        FOR UPDATE
+    </select>
+
+    <update id="updateFileInfoId">
+        UPDATE receipt_info_t
+        SET file_info_id = #{fileInfoId}, updater = #{operator}, update_time = #{now},
+            operator = #{operator}, operate_time = #{now}
+        WHERE id = #{id} AND user_id = #{userId} AND is_delete = 0
+    </update>
+
+    <update id="logicalDeleteWithHashOffset">
+        UPDATE receipt_info_t
+        SET is_delete = 1,
+            image_hash = CONCAT(#{imageHash}, '_del_', #{id}),
+            deleter = #{operator}, delete_time = #{now},
+            updater = #{operator}, update_time = #{now},
+            operator = #{operator}, operate_time = #{now}
+        WHERE id = #{id} AND user_id = #{userId} AND is_delete = 0
+    </update>
+</mapper>
