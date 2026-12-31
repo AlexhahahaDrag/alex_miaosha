@@ -96,20 +96,23 @@ init_garage() {
 }
 
 publish_nacos_configs() {
-  log_info "登录 Nacos OpenAPI 并推送 ${NACOS_GROUP} 10 份配置..."
+  # Nacos v3 Admin API（v1 OpenAPI 已在 3.2.0+ 移除，console 类 v1 在 3.1.x 已 410）
+  # 统一响应为 JSON：{"code":0,"message":"success","data":...}，accessToken 走请求头
+  log_info "登录 Nacos v3 OpenAPI 并推送 ${NACOS_GROUP} 10 份配置..."
   local token
-  token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/auth/login" \
+  token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v3/auth/user/login" \
     -d "username=nacos&password=${NACOS_PASSWORD}" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p' || true)"
 
   if [ -z "$token" ] && [ "${NACOS_PASSWORD}" != "nacos" ]; then
     log_info "首次初始化：使用默认凭据登录并更新 Nacos 管理员密码..."
-    token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/auth/login" \
+    token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v3/auth/user/login" \
       -d "username=nacos&password=nacos" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p' || true)"
     if [ -n "$token" ]; then
-      curl -sf -X PUT "http://127.0.0.1:8848/nacos/v1/auth/users?accessToken=${token}" \
+      curl -sf -X PUT "http://127.0.0.1:8848/nacos/v3/auth/user" \
+        -H "accessToken: ${token}" \
         --data-urlencode "username=nacos" \
         --data-urlencode "newPassword=${NACOS_PASSWORD}" >/dev/null
-      token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/auth/login" \
+      token="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v3/auth/user/login" \
         -d "username=nacos&password=${NACOS_PASSWORD}" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p' || true)"
     fi
   fi
@@ -121,9 +124,10 @@ publish_nacos_configs() {
 
   export DEFAULT_USER_PASSWORD="${DEFAULT_USER_PASSWORD:-1234@com}"
 
-  # 幂等创建命名空间（若 01-nacos.sql 已预置则自动跳过）
-  curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/console/namespaces?accessToken=${token}" \
-    --data-urlencode "customNamespaceId=${NACOS_NAMESPACE_ID}" \
+  # 幂等创建命名空间（若 01-nacos.sql 已预置则自动跳过；失败不阻断，由 SQL 兜底）
+  curl -sf -X POST "http://127.0.0.1:8848/nacos/v3/admin/core/namespace" \
+    -H "accessToken: ${token}" \
+    --data-urlencode "namespaceId=${NACOS_NAMESPACE_ID}" \
     --data-urlencode "namespaceName=${NACOS_GROUP}" \
     --data-urlencode "namespaceDesc=prod" >/dev/null 2>&1 || true
 
@@ -136,13 +140,14 @@ publish_nacos_configs() {
     envsubst "$subst_vars" < "$tpl" > "${RENDER_NACOS_DIR}/${filename}"
 
     local resp
-    resp="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v1/cs/configs?accessToken=${token}" \
-      --data-urlencode "tenant=${NACOS_NAMESPACE_ID}" \
-      --data-urlencode "group=${NACOS_GROUP}" \
+    resp="$(curl -sf -X POST "http://127.0.0.1:8848/nacos/v3/admin/cs/config" \
+      -H "accessToken: ${token}" \
+      --data-urlencode "namespaceId=${NACOS_NAMESPACE_ID}" \
+      --data-urlencode "groupName=${NACOS_GROUP}" \
       --data-urlencode "dataId=${filename}" \
       --data-urlencode "type=yaml" \
       --data-urlencode "content@${RENDER_NACOS_DIR}/${filename}")"
-    if [ "$resp" != "true" ]; then
+    if ! printf '%s' "$resp" | grep -q '"code":0'; then
       log_error "发布 Nacos 配置失败: ${filename} -> ${resp}"
       exit 1
     fi
