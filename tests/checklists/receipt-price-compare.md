@@ -1,6 +1,6 @@
 # 小票比价（receiptCompare）模块测试 Checklist
 
-> **关联项目**：`alex_miaosha_finance`（后端）+ `alex_miaosha_ai`（视觉识别）+ `alex_miaosha_front`（PC）
+> **关联项目**：`alex_miaosha_finance`（后端）+ `alex_miaosha_ai`（视觉识别）+ `alex_miaosha_front`（PC）+ `alex_miaosha_mobile`（移动端）
 > **关联文档**：根目录 `TESTING_STANDARD.md`；需求与方案见 `E:/data/muse/muse_data/receipt-price-compare-plan.md`
 > **基于代码版本**：分支 `feature-market-receipt`（2026-12-31）
 > **最后更新**：2026-12-31
@@ -16,6 +16,7 @@
 | 后端 VO 路径 | `alex_miaosha_finance/finance_api/src/main/java/com/alex/api/finance/receiptCompare/` |
 | AI 代码路径 | `alex_miaosha_ai/ai_api` + `ai_boot`（`AiAnalyzeReq.images` / `AiAnalyzeResp.rawContent` / 多模态 content part） |
 | PC 代码路径 | `alex_miaosha_front/src/views/selfFinance/receiptCompare/` |
+| 移动端代码路径 | `alex_miaosha_mobile/src/views/selfFinance/receiptCompare/` |
 | 后端 API 前缀 | `/receipt`、`/receipt-item`、`/receipt-product`、`/receipt-market-card` |
 | 数据库表 | `alex_finance`：`receipt_market_card_info_t`、`receipt_market_card_txn_info_t`、`receipt_product_info_t`、`receipt_product_alias_info_t`、`receipt_info_t`、`receipt_item_info_t` |
 | RBAC | `03-alex_user.sql`：菜单 `receiptCompare`；权限 `selfFinance:receiptCompare:{view,upload,edit,delete,card}` |
@@ -90,6 +91,9 @@ INIT（初始余额，正负 0）→ RECHARGE（+）→ CONSUME（−）→ REVE
 | `AiPromptBuilderMultimodalTest`（2） | `ai_boot/src/test/.../AiPromptBuilderMultimodalTest.java` | 纯文本向后兼容、多模态 content part 组装 |
 | `AiAnalyzeVisionCacheFingerprintTest`（1） | `ai_boot/src/test/.../AiAnalyzeVisionCacheFingerprintTest.java` | 不同图片不共用缓存指纹 |
 | `receiptNormalize.test.mts`（4） | `alex_miaosha_front/tests/unit/` | `*Id` 递归转 String 契约锁 |
+| `ReceiptPendingSummaryContractTest`（3） | `finance_boot/src/test/.../ReceiptPendingSummaryContractTest.java` | `pendingSummary` 数据权限注解、`i.user_id = r.user_id` 关联约束、去重计数、VO 零值 |
+| `receiptCompareMobile.test.ts`（7） | `alex_miaosha_mobile/tests/unit/` | 移动端 ID 归一化、徽章优先级、金额/称重单价、筛选映射、多超市分组走势与空心价签点几何 |
+| `haptics.test.ts`（7） | `alex_miaosha_mobile/tests/unit/` | `triggerHaptic` 各模式 `navigator.vibrate` pattern 与静默降级 |
 
 ### 4.2 集成（待联调环境）
 - `IT-1` 上传真实纸质小票：明细（名/单价/数量/逐项折扣/折前与折后小计）+ 整单优惠 + 实付正确入库，原图签名直链可查看。
@@ -102,9 +106,11 @@ INIT（初始余额，正负 0）→ RECHARGE（+）→ CONSUME（−）→ REVE
 - `IT-8` 已扣卡小票改金额 → `REVERSE` + 重扣流水，余额与走势同步；仅改商品归一不产生多余流水；作废后余额退回且同图可重传。
 - `IT-9` 跨用户/跨机构访问：普通用户传他人小票/卡 ID 修改或删除返回 403；列表不返回他人数据。
 - `IT-10` 别名跨卡冲突拒绝保存；待归一确认沉淀别名，冲突映射拒绝。
+- `IT-11` `GET /receipt/pending-summary` 与 `pendingOnly=true` 分页：DIFF/PENDING/待归一并集去重准确，跨用户数据不泄漏（`@DataPermission` 生效）。
 
 ### 4.3 E2E / AI（待真机与视觉模型就绪）
-- Midscene + Playwright 按 `data-testid` 走查 5 个 Tab 与 `detailLoading` 骨架屏防穿透，禁用中文文案精确匹配与 `waitForTimeout`。
+- PC 端 Midscene + Playwright 按 `data-testid` 走查 5 个 Tab 与 `detailLoading` 骨架屏防穿透，禁用中文文案精确匹配与 `waitForTimeout`。
+- 移动端 Midscene + Playwright 在 `390×844`（`isMobile` + `hasTouch`）下走查：上传原图 → 列表/详情原图 → `detailLoading` 骨架屏 → 待归一确认 → 作废退卡 → 多超市走势空心价签点 → 购物卡横向切换与充值/流水；`installHapticProbe` 断言触感副作用，测试数据 try/finally 经 API 清理。
 - 真实小票 + 价签照片跑通第 9 节验收六条，测试数据 try/finally 通过 API 清理。
 
 ---
@@ -116,11 +122,11 @@ INIT（初始余额，正负 0）→ RECHARGE（+）→ CONSUME（−）→ REVE
 | 第三方 SenseNova 视觉模型识别准确率 | 外部模型输出非确定性；仅锁 `ReceiptOcrVo` JSON 契约与后端金额/归一逻辑，准确率由人工验收真实小票样本覆盖 |
 | OSS Garage 真实对象存储读写 | 由 OSS 模块自身测试与现网联调覆盖；本模块以 Mockito 锁 `OssApi.add/getFileInfo/delete` 调用与补偿分支 |
 | 前端价格走势 SVG 像素级视觉回归 | 纯 SVG 渲染无复杂交互，用 `data-testid="price-trend-svg"` + 断言点数量/颜色/空心标记即可，不做截图快照比对 |
-| 移动端页面 | 方案明确 mobile 二期，本轮不交付移动端页面 |
+| 移动端物理振动马达振幅与弱网真实上传耗时 | 仅通过 `installHapticProbe` 拦截 `navigator.vibrate` 断言调用次数与 pattern，不测硬件振幅；弱网上传耗时由真机人工验收，E2E 不注入随机网络抖动 |
 | 数据库唯一键与行锁在 H2 上的行为 | H2 与 MySQL  InnoDB 行锁/唯一键语义不同，必须在现网 MySQL 集成环境验证，不用 H2 假阳性替代 |
 
 ---
 
 ## 6. 覆盖率目标
 
-按 `TESTING_STANDARD.md` 后端 70% 单元 / 25% 集成 / 5% AI，PC 端 60% / 25% / 15%。核心必达：`ReceiptAmountSupport`（金额与状态机）100% 分支、`ReceiptMarketCardServiceImp`（扣卡/冲正/余额不足）≥85% 行、`ReceiptAiService`（契约校验）≥90% 行、前端 `normalizeReceiptIds` 100% 分支。
+按 `TESTING_STANDARD.md` 后端 70% 单元 / 25% 集成 / 5% AI，PC 端 60% / 25% / 15%，移动端 55% / 25% / 20%。核心必达：`ReceiptAmountSupport`（金额与状态机）100% 分支、`ReceiptMarketCardServiceImp`（扣卡/冲正/余额不足）≥85% 行、`ReceiptAiService`（契约校验）≥90% 行、PC 与移动端 `normalizeReceiptIds` 100% 分支、移动端 `buildTrendGeometry` 价签空心点不跨超市串线 100% 覆盖。

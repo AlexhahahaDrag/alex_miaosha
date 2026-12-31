@@ -29,6 +29,12 @@
             <if test="query.keyword != null and query.keyword != ''">
                 AND (c.market_name LIKE CONCAT('%', #{query.keyword}, '%') OR r.remark LIKE CONCAT('%', #{query.keyword}, '%'))
             </if>
+            <if test="query.pendingOnly != null and query.pendingOnly">
+                AND (r.check_status IN ('DIFF', 'PENDING')
+                     OR EXISTS (SELECT 1 FROM receipt_item_info_t i
+                                WHERE i.receipt_id = r.id AND i.is_delete = 0
+                                  AND i.user_id = r.user_id AND i.product_id IS NULL))
+            </if>
         </if>
     </sql>
 
@@ -86,6 +92,18 @@
         </where>
         GROUP BY DATE_FORMAT(r.purchase_time, '%Y-%m'), IFNULL(c.market_name, '未绑定超市')
         ORDER BY month DESC, market_name ASC
+    </select>
+
+    <!-- 待处理汇总：r 受 @DataPermission 约束，明细 JOIN 同步约束 i.user_id = r.user_id -->
+    <select id="pendingSummary" resultType="com.alex.api.finance.receiptCompare.vo.ReceiptPendingSummaryVo">
+        SELECT IFNULL(SUM(CASE WHEN r.check_status = 'DIFF' THEN 1 ELSE 0 END), 0) AS diff_count,
+               IFNULL(SUM(CASE WHEN r.check_status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pending_count,
+               COUNT(DISTINCT CASE WHEN i.id IS NOT NULL AND i.product_id IS NULL THEN i.id END) AS unmatched_item_count,
+               COUNT(DISTINCT CASE WHEN r.check_status IN ('DIFF', 'PENDING') OR i.product_id IS NULL THEN r.id END) AS pending_receipt_count
+        FROM receipt_info_t r
+        LEFT JOIN receipt_item_info_t i
+            ON i.receipt_id = r.id AND i.is_delete = 0 AND i.user_id = r.user_id
+        WHERE r.is_delete = 0
     </select>
 
     <select id="findByUserAndImageHash" resultType="com.alex.finance.receiptCompare.entity.ReceiptInfo">

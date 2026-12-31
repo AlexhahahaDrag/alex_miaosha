@@ -5,6 +5,7 @@ import com.alex.api.finance.receiptCompare.query.ReceiptUpdateReq;
 import com.alex.api.finance.receiptCompare.vo.MonthlyStatVo;
 import com.alex.api.finance.receiptCompare.vo.ReceiptDetailVo;
 import com.alex.api.finance.receiptCompare.vo.ReceiptInfoVo;
+import com.alex.api.finance.receiptCompare.vo.ReceiptPendingSummaryVo;
 import com.alex.base.common.Result;
 import com.alex.common.annotations.AvoidRepeatableCommit;
 import com.alex.finance.receiptCompare.service.ReceiptService;
@@ -87,5 +88,12 @@ public class ReceiptController {
             @RequestParam(value = "startTime", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime startTime,
             @RequestParam(value = "endTime", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime) {
         return Result.success(receiptService.statsMonthly(startTime, endTime));
+    }
+
+    @ApiOperationSupport(order = 70, author = "alex")
+    @ApiOperation(value = "待处理小票与待归一明细汇总", response = Result.class)
+    @GetMapping(value = "/pending-summary")
+    public Result<ReceiptPendingSummaryVo> pendingSummary() {
+        return Result.success(receiptService.pendingSummary());
     }
 }

@@ -6,6 +6,7 @@ import com.alex.api.finance.receiptCompare.query.ReceiptUpdateReq;
 import com.alex.api.finance.receiptCompare.vo.MonthlyStatVo;
 import com.alex.api.finance.receiptCompare.vo.ReceiptDetailVo;
 import com.alex.api.finance.receiptCompare.vo.ReceiptInfoVo;
+import com.alex.api.finance.receiptCompare.vo.ReceiptPendingSummaryVo;
 import com.alex.api.finance.receiptCompare.vo.ReceiptOcrVo;
 import com.alex.api.oss.fileInfo.api.OssApi;
 import com.alex.api.oss.fileInfo.vo.FileInfoVo;
@@ -192,6 +193,11 @@ public class ReceiptServiceImp implements ReceiptService {
     @Override
     public List<MonthlyStatVo> statsMonthly(LocalDateTime startTime, LocalDateTime endTime) {
         return receiptMapper.statsMonthly(startTime, endTime);
+    }
+
+    @Override
+    public ReceiptPendingSummaryVo pendingSummary() {
+        return receiptMapper.pendingSummary();
     }
 
     // ── 纠错 / 补扣 / 冲正联动 ────────────────────────────────────────────────

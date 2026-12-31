@@ -30,4 +30,7 @@ public class ReceiptQuery {
 
     @ApiModelProperty(value = "超市名/备注关键字")
     private String keyword;
+
+    @ApiModelProperty(value = "仅查待处理小票（DIFF/PENDING/含待归一明细）")
+    private Boolean pendingOnly;
 }

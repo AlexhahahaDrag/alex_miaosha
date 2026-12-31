@@ -3,6 +3,7 @@ package com.alex.finance.receiptCompare.mapper;
 import com.alex.api.finance.receiptCompare.query.ReceiptQuery;
 import com.alex.api.finance.receiptCompare.vo.MonthlyStatVo;
 import com.alex.api.finance.receiptCompare.vo.ReceiptInfoVo;
+import com.alex.api.finance.receiptCompare.vo.ReceiptPendingSummaryVo;
 import com.alex.api.user.annotation.DataPermission;
 import com.alex.finance.receiptCompare.entity.ReceiptInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -28,6 +29,10 @@ public interface ReceiptInfoMapper extends BaseMapper<ReceiptInfo> {
     @DataPermission(table = "receipt_info_t", alias = "r", field = "user_id")
     List<MonthlyStatVo> statsMonthly(@Param("startTime") java.time.LocalDateTime startTime,
                                      @Param("endTime") java.time.LocalDateTime endTime);
+
+    /** 待处理角标汇总：明细关联同时约束 i.user_id = r.user_id，避免子查询绕过数据权限。 */
+    @DataPermission(table = "receipt_info_t", alias = "r", field = "user_id")
+    ReceiptPendingSummaryVo pendingSummary();
 
     /** 内部查询：仅传当前登录 userId 与图片 hash，用于上传幂等。 */
     ReceiptInfo findByUserAndImageHash(@Param("userId") Long userId, @Param("imageHash") String imageHash);
