@@ -299,7 +299,7 @@ steps: # 定义流水线执行步骤，这些步骤将顺序执行
       - |
         if [ "$$FEISHU_SIGN" = "disabled" ]; then FEISHU_SIGN=""; fi
         TIMESTAMP=$$(date +%s)
-        TEXT=$$(printf 'Drone 构建 #%s 状态: %s\n仓库: %s\n分支: %s\n提交信息: %s\n构建链接: %s' "${DRONE_BUILD_NUMBER}" "${DRONE_BUILD_STATUS}" "${DRONE_REPO}" "${DRONE_BRANCH}" "${DRONE_COMMIT_MESSAGE}" "${DRONE_BUILD_LINK}")
+        TEXT=$$(printf 'Drone 构建 #%s 状态: %s\n仓库: %s\n分支: %s\n提交信息: %s\n构建链接: %s' "$$DRONE_BUILD_NUMBER" "$$DRONE_BUILD_STATUS" "$$DRONE_REPO" "$$DRONE_BRANCH" "$$DRONE_COMMIT_MESSAGE" "$$DRONE_BUILD_LINK")
         if [ -n "$$FEISHU_SIGN" ]; then
           SIGN=$$(printf '%s\n%s' "$$TIMESTAMP" "$$FEISHU_SIGN" | openssl dgst -sha256 -hmac "$$FEISHU_SIGN" -binary | base64)
           BODY=$$(jq -n --arg ts "$$TIMESTAMP" --arg sign "$$SIGN" --arg t "$$TEXT" '{timestamp:$$ts,sign:$$sign,msg_type:"text",content:{text:$$t}}')

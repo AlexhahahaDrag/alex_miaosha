@@ -20,7 +20,7 @@
 ## Learned User Preferences
 
 - 用户说「git提交代码」时，默认执行 **commit + push 到 GitHub (`origin`)**（推送到当前分支的 remote tracking branch，不推 `gitee`）；仅当用户明确说「只 commit / 不要 push」时才跳过 push。
-- 用户说「git提交代码并发布版本」时，默认执行 **commit + push 当前分支到 GitHub (`origin`) → 切换到 `master` 合并当前分支（先同步 `origin/master` 与 `gitee/master` 避免冲突/分叉）→ 同时推送 `origin/master`（GitHub）与 `gitee/master`（Gitee）→ 切回原分支**。三端 Gitee remote 均为 `gitee`（后端 `AlexhahahaDrug/alex_miaosha_backend.git`、PC `AlexhahahaDrug/alex_miaosha_front.git`、移动 `AlexhahahaDrug/alex_miaosha_mobile.git`）。
+- 用户说「git提交代码并发布版本」时，默认执行 **commit + push 当前分支到 GitHub (`origin`) → 切换到 `master` 合并当前分支（先同步 `origin/master` 与 `gitee/master` 避免冲突/分叉）→ 同时推送 `origin/master`（GitHub）与 `gitee/master`（Gitee）→ 切回原分支 → 自动校验并兜底触发 Drone CI**（推完 `gitee/master` 后检查服务器 Drone 是否已为最新提交生成构建；若 Gitee Webhook 异常未触发，则通过服务器 `127.0.0.1:8612` Drone API 自动触发对应仓库 `master` 构建并汇报构建号，严禁打印任何凭据）。三端 Gitee remote 均为 `gitee`（后端 `AlexhahahaDrug/alex_miaosha_backend.git`、PC `AlexhahahaDrug/alex_miaosha_front.git`、移动 `AlexhahahaDrug/alex_miaosha_mobile.git`）。
 - 提交时禁止写入/暂存 `.git-commit-msg.txt`、`.merge-commit-msg.txt` 等临时 commit message 文件；消息一律通过 `git commit -m`（或等价管道/heredoc）直接传入，提交后也不在仓库里残留这类文件。
 - 为绕过环境限制而创建的临时脚本（如 `%TEMP%\git-*-commit.bat`）必须在用完后立即删除，不得留在 TEMP、工作区或被 Git 跟踪。
 - 提交 Git 记录时，切勿在提交信息中携带 `Co-authored-by: Cursor <cursoragent@cursor.com>` 尾缀信息，并且在 Windows 环境下提交时注意避免中文注释产生乱码。
