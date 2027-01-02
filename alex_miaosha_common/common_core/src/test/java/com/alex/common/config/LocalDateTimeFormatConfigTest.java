@@ -91,6 +91,11 @@ class LocalDateTimeFormatConfigTest {
         SampleTimeModel isoMillisDeserialized = mapper.readValue(isoMillisJson, SampleTimeModel.class);
         assertEquals(LocalDateTime.of(2024, 8, 25, 12, 30, 45, 123000000), isoMillisDeserialized.getDateTime());
 
+        // 验证兼容反序列化带毫秒的 ISO 格式（含前端 dayjs 重写的末尾 'Z'）
+        String isoMillisZJson = "{\"dateTime\":\"2027-01-02T14:57:27.528Z\",\"date\":\"2027-01-02\",\"time\":\"14:57:27\"}";
+        SampleTimeModel isoMillisZDeserialized = mapper.readValue(isoMillisZJson, SampleTimeModel.class);
+        assertEquals(LocalDateTime.of(2027, 1, 2, 14, 57, 27, 528000000), isoMillisZDeserialized.getDateTime());
+
         // 验证兼容反序列化纯日期格式（自动补齐 00:00:00）
         String dateOnlyJson = "{\"dateTime\":\"2024-08-25\",\"date\":\"2024-08-25\",\"time\":\"00:00:00\"}";
         SampleTimeModel dateOnlyDeserialized = mapper.readValue(dateOnlyJson, SampleTimeModel.class);
